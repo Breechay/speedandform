@@ -336,3 +336,10 @@ Total: 24:00, 3.832 mi at 6:16/mi rounded; whole outing 8.55 mi, 1:00:38 timer, 
 **Longitudinal context:** Oct 13: 7:05, 6:40, 6:48 mile repetitions; Oct 22: 17:23 faster work at 5:49/mi in shorter mixed reps; Oct 31: 40 min at 7:24/mi with jog recoveries. Different workouts demonstrate available capacities, not a like-for-like estimate of fitness improvement.
 
 **Next observation:** Compare another already-planned session at similar pace, duration, recovery format and conditions. Track final-five-minute HR, RPE, pace retention, running dynamics and 24–48-hour lower-leg response (pending). Lower HR at comparable output and effort would support the hypothesis; similar or higher HR would leave it open. No new pace assignment, phase promotion or race forecast.
+
+
+## November 29 · Full-mile exposure reconciliation
+
+FORM watch-derived mile splits, 14.01 mi in 1:56:58. Miles 10 and 11 are the only full-mile laps within the selected exposure range (7:42/mi or faster): 7:10 (430 s, HR 140), 7:03 (423 s, HR 146). Together 14:13 over two miles, mean 7:06.5/mi. Added once to the road scope; exclude the other full miles and the final partial from this selected metric. No sample-level distribution or mechanical trace available in this receipt. See LONG-RUN-COMPARISON.md and the November 29 field note on the study landing page for the longer-run hypothesis.
+
+Weekly measured selected exposure, Nov 23–29: 24:00 at 6:00–6:59 (three Nov 26 work bouts) and 14:13 at 7:00–7:42 (two Nov 29 miles); total 38:13, five non-overlapping segments. Coverage is not a complete pace histogram. Cumulative through Nov 29: 74 selected segments, 17649.976 s; under 5:00 = 184.937 s, 5:00–5:59 = 3177.879 s, 6:00–6:59 = 5275.160 s, 7:00–7:42 = 9012 s. Half-open boundaries 0/300/360/420/463 seconds per mile; source precision retained, with nominal-distance calculations where supported. Precision correction: Oct 22 mile at 5:59.5 moves its 359.548 s from the 6-minute band to the 5-minute band; this is a classification correction, not new training. No historical whole-run or partial-lap duplication.
