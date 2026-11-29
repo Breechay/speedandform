@@ -355,3 +355,27 @@ Nov 25 was 52 seconds/mile faster at the same reported mean HR, but also 35 minu
 **Separate cross-training · Nov 22:** Elliptical 1:10:24, average HR 124, max 150, Garmin activity 25165475040. No running distance; record separately from mileage. No recorded RPE or delayed response.
 
 The November 5 and 22 speed sessions are in the [speed evidence ledger](SPEED-EXPOSURE-LEDGER-20261018.md). The November 26 run is already filed there. No new training prescription, gate promotion or medical conclusion follows from this backfill.
+
+
+## November 29 · Long run, steady work and subsequent fade
+
+Source: FORM completion and linked watch-derived full-mile splits, read November 29; no new raw FIT or mechanics available. The existing landing-page field note records the athlete's no-fuel/no-water account and proposed muscular-endurance hypothesis. Assigned 11 mi (9 easy at 8:00/mi or slower, then 2 steady at 7:04–7:19/mi); actual 14.01 mi, 1:56:58 recorded duration, 8:21/mi overall, HR 135 average / 152 maximum. Actual dose and assignment are distinct.
+
+| Full mile | Pace | Avg HR |
+| ---: | ---: | ---: |
+| 1 | 8:30 | 138 |
+| 2 | 8:29 | 140 |
+| 3 | 8:29 | 144 |
+| 4 | 8:31 | 144 |
+| 5 | 8:30 | 136 |
+| 6 | 8:30 | 133 |
+| 7 | 8:21 | 127 |
+| 8 | 8:21 | 129 |
+| 9 | 8:26 | 131 |
+| 10 | 7:10 | 140 |
+| 11 | 7:03 | 146 |
+| 12 | 9:17 | 124 |
+| 13 | 9:01 | 121 |
+| 14 | 8:16 | 136 |
+
+First nine miles are all within the easy speed ceiling; the two steady miles total 14:13, the latter just outside the literal fast edge. The slowing afterwards occurs in miles beyond the prescribed distance, with falling HR; mile 14 quickens again. This is a useful late-run durability observation, not isolation of a muscular, aerobic, fueling or hydration cause. The plan did not require holding the steady pace past mile 11. Earlier Nov 14 and 19 long runs had different structure and duration; the Nov 29 run offers no matched late-pace mechanics comparison or recorded next-day recovery. Only miles 10–11 qualify for the selected pace exposure chart. Run the authored plan normally; compare the later fueled long run and subsequent response without adding in-run checks. No changes to FORM.
