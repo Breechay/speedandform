@@ -34,7 +34,7 @@
 
   <p class="eyebrow">Legal</p>
   <h1>Privacy Policy</h1>
-  <p class="updated">Effective date: November 29, 2026</p>
+  <p class="updated">Effective date: November 30, 2026</p>
 
   <hr>
 
@@ -127,7 +127,8 @@
     <h2>What We Don&rsquo;t Do</h2>
     <p>
       We don&rsquo;t use third-party analytics or advertising SDKs in the app, and we don&rsquo;t track you across
-      apps or websites owned by other companies. We don&rsquo;t receive or store your location. We don&rsquo;t read your
+      apps or websites owned by other companies. We don&rsquo;t store your location. If you connect Garmin, what Garmin sends can include your
+      route; FORM discards positions and never stores them (see section 10). We don&rsquo;t read your
       contacts. The camera is used only when you take a portrait or progress photo, the microphone only when you
       or your coach record a voice note in Messages, and the photo library only to save an image you choose or to pick one you
       choose. FORM can add a run you&rsquo;re going to your calendar; it never reads your calendar.
@@ -224,7 +225,7 @@
     <h2>Services We Use</h2>
     <p>
       Apple (Sign in with Apple, the App Store and in-app purchases, iCloud Key-Value Storage, notifications, Apple
-      Health, MetricKit and Apple Weather), Google (if you sign in with Google), Supabase (which hosts the FORM service), Strava (if
+      Health, MetricKit and Apple Weather), Google (if you sign in with Google), Supabase (which hosts the FORM service), Netlify (which hosts this website and receives what Garmin sends to FORM), Garmin (if you connect it), Strava (if
       you connect it) and an email delivery service (for sign-in codes). Each handles information under its own
       policy; Apple&rsquo;s is at <a href="https://www.apple.com/legal/privacy/"
       target="_blank" style="color: var(--body-ink);">apple.com/legal/privacy</a>.
@@ -248,14 +249,17 @@
   <hr>
   <div class="section" id="garmin">
     <p class="section-label">10</p>
-    <h2>Garmin Connect &mdash; planned integration</h2>
-    <p>FORM is preparing an optional Garmin Connect integration. It is not yet available to athletes and is subject to Garmin approval. Before enabling it, we will ask for your authorization and explain which information will be shared and why.</p>
-    <p>Depending on your choices and approved permissions, FORM may receive completed workouts (including activity type, start time, duration, distance, pace, heart rate and interval details), and recovery information such as sleep, resting heart rate and heart rate variability. We plan to use this information to record training, compare completed work with your plan, and support coaching and preparation. We do not plan to collect recorded GPS routes in the initial integration.</p>
-    <p>FORM's existing voluntary cycle tracking is separate from Garmin. If you use it, the information you enter is stored locally on your device.</p>
-    <p>FORM will not collect menstrual cycle or pregnancy tracking information through Garmin in the initial integration. If we add this option later, we will update this policy and ask for separate authorization before collecting or sharing this information.</p>
-    <p>If you choose to send a workout or course to Garmin, FORM will transfer the relevant prescription, date, targets or route to your Garmin Connect account with your express permission. Garmin handles information it receives under its <a href="https://www.garmin.com/privacy/connect">Garmin Connect privacy policy</a>. Only send content you have the right to share.</p>
-    <p>Before launch, FORM will provide controls to disconnect Garmin and withdraw consent for future collection or transfers. You will also be able to request access, correction, export or deletion of Garmin-derived information held by FORM by contacting <a href="mailto:brice@speedandform.com">brice@speedandform.com</a>. Data retention and deletion arrangements will be stated before you connect. Disconnecting FORM will not delete records in your Garmin account.</p>
-    <p>Garmin-derived athlete data will not be sold or used for advertising. We plan to keep it in FORM's restricted service, hosted by Supabase, with access limited to the athlete and authorized coaching personnel according to their chosen permissions. No other processor will receive Garmin data until its use is specifically disclosed and any required approval and consent obtained. Public website analytics and advertising services will not receive Garmin data.</p>
+    <h2>Garmin Connect</h2>
+    <p>Connecting Garmin to FORM is optional. You choose what to share: your activities, your sleep and recovery data, and whether FORM may send workouts or courses to your watch. Garmin asks you to confirm.</p>
+    <p><strong>Activities.</strong> If you allow activities, FORM receives and keeps your recorded activities: type, start time, duration, distance, pace, heart rate, laps and watch model, and through the activity the readings of time, distance, heart rate, cadence, elevation, air temperature and power. Where your watch records them, FORM may also receive running dynamics such as ground contact time, stride length, vertical oscillation and vertical ratio.</p>
+    <p><strong>Sleep and recovery.</strong> If you allow sleep and recovery, FORM may receive and keep, by day, your sleep and sleep stages, sleep score, heart rate variability, resting heart rate, steps, active time, stress, Body Battery, VO2 max and fitness age.</p>
+    <p><strong>What we do with it.</strong> We use it to record your training, compare it with your plan and support your coaching. From it FORM works out splits and measures over time, such as pace at an easy heart rate or your recent sleep against your own normal. Some of this is shown only to your coach. It does not change your plan on its own.</p>
+    <p><strong>Location.</strong> Garmin&rsquo;s messages and activity files can contain your recorded route. FORM discards positions and does not store your route.</p>
+    <p><strong>Who handles it.</strong> Netlify receives what Garmin sends and passes it to FORM&rsquo;s service, which is hosted by Supabase. Access is limited to you and authorized coaching personnel, according to the permissions you choose. Garmin data is not sold or used for advertising, and public website analytics and advertising services do not receive it. No other processor will receive Garmin data until its use is specifically disclosed and any required approval and consent obtained.</p>
+    <p><strong>How long we keep it.</strong> We keep the activity readings while Garmin stays connected with activities allowed, and the sleep and recovery data while that permission stands. Disconnecting Garmin in FORM, or removing a permission there, deletes the data held under it. Sessions already filed in your training record, including their distance, time, pace, heart rate and splits, remain part of that record until you ask us to delete them or delete your account. Deleting your account removes your data as described in section 05. Disconnecting FORM does not delete records in your Garmin account.</p>
+    <p><strong>Your choices.</strong> You can disconnect in FORM at any time, and ask for access, correction, export or deletion of Garmin-derived information held by FORM by contacting <a href="mailto:brice@speedandform.com">brice@speedandform.com</a>.</p>
+    <p>If you choose to send a workout or course to Garmin, FORM transfers the relevant prescription, date, targets or route to your Garmin Connect account with your express permission. Garmin handles information it receives under its <a href="https://www.garmin.com/privacy/connect">Garmin Connect privacy policy</a>. Only send content you have the right to share.</p>
+    <p>FORM&rsquo;s existing voluntary cycle tracking is separate from Garmin; what you enter there is stored locally on your device. FORM does not collect menstrual cycle or pregnancy tracking information through Garmin. If we add this, we will update this policy and ask for separate authorization first.</p>
   </div>
   <hr>
   <div class="section" id="ai-transparency">
