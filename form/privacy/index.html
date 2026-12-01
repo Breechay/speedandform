@@ -225,7 +225,7 @@
     <h2>Services We Use</h2>
     <p>
       Apple (Sign in with Apple, the App Store and in-app purchases, iCloud Key-Value Storage, notifications, Apple
-      Health, MetricKit and Apple Weather), Google (if you sign in with Google), Supabase (which hosts the FORM service), Netlify (which hosts this website and receives what Garmin sends to FORM), Garmin (if you connect it), Strava (if
+      Health, MetricKit and Apple Weather), Google (if you sign in with Google), Supabase (which hosts the FORM service), Netlify (which hosts this website and receives what Garmin sends to FORM), Garmin (if you connect it), Anthropic (the Claude AI service your coach uses, as described under <a href="#ai-transparency">AI and your Garmin data</a>), Strava (if
       you connect it) and an email delivery service (for sign-in codes). Each handles information under its own
       policy; Apple&rsquo;s is at <a href="https://www.apple.com/legal/privacy/"
       target="_blank" style="color: var(--body-ink);">apple.com/legal/privacy</a>.
@@ -255,7 +255,7 @@
     <p><strong>Sleep and recovery.</strong> If you allow sleep and recovery, FORM may receive and keep, by day, your sleep and sleep stages, sleep score, heart rate variability, resting heart rate, steps, active time, stress, Body Battery, VO2 max and fitness age.</p>
     <p><strong>What we do with it.</strong> We use it to record your training, compare it with your plan and support your coaching. From it FORM works out splits and measures over time, such as pace at an easy heart rate or your recent sleep against your own normal. Some of this is shown only to your coach. It does not change your plan on its own.</p>
     <p><strong>Location.</strong> Garmin&rsquo;s messages and activity files can contain your recorded route. FORM discards positions and does not store your route.</p>
-    <p><strong>Who handles it.</strong> Netlify receives what Garmin sends and passes it to FORM&rsquo;s service, which is hosted by Supabase. Access is limited to you and authorized coaching personnel, according to the permissions you choose. Garmin data is not sold or used for advertising, and public website analytics and advertising services do not receive it. No other processor will receive Garmin data until its use is specifically disclosed and any required approval and consent obtained.</p>
+    <p><strong>Who handles it.</strong> Netlify receives what Garmin sends and passes it to FORM&rsquo;s service, which is hosted by Supabase. Anthropic processes Garmin data when your coach uses Claude, as described under <a href="#ai-transparency">AI and your Garmin data</a>. Access is limited to you and authorized coaching personnel, according to the permissions you choose. Garmin data is not sold or used for advertising, and public website analytics and advertising services do not receive it. No other processor will receive Garmin data until its use is specifically disclosed and any required approval and consent obtained.</p>
     <p><strong>How long we keep it.</strong> We keep the activity readings while Garmin stays connected with activities allowed, and the sleep and recovery data while that permission stands. Disconnecting Garmin in FORM, or removing a permission there, deletes the data held under it. Sessions already filed in your training record, including their distance, time, pace, heart rate and splits, remain part of that record until you ask us to delete them or delete your account. Deleting your account removes your data as described in section 05. Disconnecting FORM does not delete records in your Garmin account.</p>
     <p><strong>Your choices.</strong> You can disconnect in FORM at any time, and ask for access, correction, export or deletion of Garmin-derived information held by FORM by contacting <a href="mailto:brice@speedandform.com">brice@speedandform.com</a>.</p>
     <p>If you choose to send a workout or course to Garmin, FORM transfers the relevant prescription, date, targets or route to your Garmin Connect account with your express permission. Garmin handles information it receives under its <a href="https://www.garmin.com/privacy/connect">Garmin Connect privacy policy</a>. Only send content you have the right to share.</p>
@@ -264,8 +264,13 @@
   <hr>
   <div class="section" id="ai-transparency">
     <p class="section-label">11</p>
-    <h2>AI transparency &mdash; Garmin data</h2>
-    <p>FORM is not launching external AI processing of Garmin API data as part of the initial integration. If we later introduce such processing for individualized training analysis, we will first describe the purpose, data and providers, obtain any required Garmin approvals and ask for separate, explicit consent. Declining or withdrawing this consent will not prevent use of the basic Garmin connection. We do not intend to use Garmin-derived athlete data to train or fine-tune general-purpose AI models.</p>
+    <h2>AI and your Garmin data</h2>
+    <p>If you are in FORM Core and have told your coach yes, your coach uses Claude, an AI service from Anthropic, to help read your Garmin data and coach you.</p>
+    <p><strong>What Claude may read.</strong> Your runs and workouts, including splits, pace, heart rate, cadence, running form, elevation, temperature and power, your VO2 max and fitness age, and your sleep, heart rate variability, steps and other daily readings. FORM does not store your route.</p>
+    <p><strong>What it does with it.</strong> It summarizes and compares your training and recovery, and helps your coach spot changes and plan. Your coach makes the coaching decisions.</p>
+    <p>Your Garmin data, and anything written from it, is not used to train AI models.</p>
+    <p><strong>To stop it,</strong> tell your coach, or email <a href="mailto:brice@speedandform.com">brice@speedandform.com</a>. AI then stops reading your Garmin data. Your Garmin connection and your coaching continue.</p>
+    <p>If you are not in FORM Core, AI does not read your Garmin data.</p>
   </div>
 
   <div class="contact">
