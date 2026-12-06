@@ -379,3 +379,23 @@ Source: FORM completion and linked watch-derived full-mile splits, read November
 | 14 | 8:16 | 136 |
 
 First nine miles are all within the easy speed ceiling; the two steady miles total 14:13, the latter just outside the literal fast edge. The slowing afterwards occurs in miles beyond the prescribed distance, with falling HR; mile 14 quickens again. This is a useful late-run durability observation, not isolation of a muscular, aerobic, fueling or hydration cause. The plan did not require holding the steady pace past mile 11. Earlier Nov 14 and 19 long runs had different structure and duration; the Nov 29 run offers no matched late-pace mechanics comparison or recorded next-day recovery. Only miles 10–11 qualify for the selected pace exposure chart. Run the authored plan normally; compare the later fueled long run and subsequent response without adding in-run checks. No changes to FORM.
+
+
+## December 6 · Shortened long run and half-pace exposure
+
+FORM completion and watch-derived full-mile splits, read Dec 6, 18:56 Miami time. Assigned 14 mi with 4 mi warm-up, 20 min at 6:40–6:45/mi and 7 mi cool-down. Actual 10.65 mi, 1:26:28, approximately 8:07/mi by receipt, HR 137/169. Actual is 3.35 mi (23.9%) shorter than written. No reported reason, RPE, linked mechanics, or subsequent recovery in the inspected receipt.
+
+| Mile | Pace | Average HR |
+| ---: | ---: | ---: |
+| 1 | 8:44 | 116 |
+| 2 | 8:38 | 127 |
+| 3 | 8:35 | 129 |
+| 4 | 6:54 | 151 |
+| 5 | 6:37 | 159 |
+| 6 | 6:35 | 166 |
+| 7 | 11:24 | 140 |
+| 8 | 9:01 | 131 |
+| 9 | 8:36 | 128 |
+| 10 | 8:26 | 140 |
+
+Three adjacent faster miles total 20:06 at 6:42/mi with time-weighted mean lap HR ~159; the average falls in the prescribed band, but each full-mile average lies outside it and the exact timed work boundaries and pauses are unknown. Do not label this an exact work-bout pass or failure. Full-mile splits sum to 5010 s; the final 0.65 mi field is excluded from selected exposure and its timing basis is not independently reconciled. No forced sum adjustment. The seven other full miles respect 8:00/mi ceiling. Mile seven slows and later miles recover pace; cause and actual stops are unknown. Compare Nov 29's two 7:06.5/mi steady miles at HR 140/146 and Oct 26's approximately 20:01 at 6:27/mi only as different exposures, not matched-cost tests. Lower B was performed the preceding day; contribution to shorter distance is unestablished. No programming or scoring modification.
