@@ -55,8 +55,8 @@ Use actual shipped capabilities. A local/TestFlight feature, research hypothesis
 Current owning surfaces:
 - Website: `form/index.html`
 - Website share metadata: `data/public-share.json`
-- App Store copy: [FORM-iOS canonical packet](https://github.com/Breechay/FORM-iOS/blob/main/docs/FORM_APP_STORE_PACKET_CANONICAL.md)
-- App Store paste-ready fields: [en-US copy](https://github.com/Breechay/FORM-iOS/blob/main/docs/app-store/en-US/copy.json)
+- App Store copy: [FORM-iOS canonical packet](https://github.com/Breechay/FORM-iOS/blob/codex/form-app-store-audience-20261207/docs/FORM_APP_STORE_PACKET_CANONICAL.md)
+- App Store paste-ready fields: [en-US copy](https://github.com/Breechay/FORM-iOS/blob/codex/form-app-store-audience-20261207/docs/app-store/en-US/copy.json)
 
 ## Learning without a new publication gate
 
