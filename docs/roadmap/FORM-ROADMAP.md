@@ -1,3 +1,11 @@
+## December 7 · App audience and public copy
+
+Prepared `/form/` and share metadata around a clear week for running and strength. App use is optional for belonging to FORM; personal coaching is explained separately. Removed the expired 44.5 review notice. Root agent instructions now point to [the audience and product direction](../strategy/FORM_AUDIENCE_AND_PRODUCT_DOCTRINE_20261207.md). The companion App Store copy is in the FORM-iOS documentation branch `codex/form-app-store-audience-20261207`.
+
+Validation: landing-page contract, public-copy law, editorial contract, editorial scan (134 pages) and public-share checks pass. Browser QA could not run locally: the Chromium launcher has no binary, and the Playwright download returned HTTP 403. The existing FORM landing CI workflow runs browser acceptance and uploads screenshots; its result must be checked before release. No CSS, media or app code changed.
+
+Release state: source prepared on `codex/form-app-audience-copy-20261207`; commit and CI receipt belong in the PR. Website production is unchanged. App Store Connect required sign-in and no metadata was saved. Publishing follows the standing deployment rule; athlete interviews are useful follow-up, not a prerequisite for this requested correction.
+
 ## November 14 · The Pass
 
 Seven jobs replace twelve: Head Coach, Programming, Athlete Read, Voice, Record, The Pass, Builder. Programming owns run and lift together, so the paired read happens inside one job. The Compound tab opens on The Pass: one light per surface from `coach_pass` (Running, Watch, Stopped), then seven rules (one owner, one voice, readback, stop the line, hand-off note, the record wins, Brice first). Each surface now says when it is done.

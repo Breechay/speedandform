@@ -1,5 +1,7 @@
 name: FORM landing release checks
 on:
+  pull_request:
+    paths: ['form/index.html','css/form-landing.css','js/form-landing.js','assets/form/store-20260917/**','scripts/form-landing-state.cjs','scripts/verify-form-landing-production.cjs','tests/form-landing*','docs/audits/FORM-LANDING*','.github/workflows/form-landing.yml']
   push:
     branches: [work/form-landing-pass5a, main]
     paths: ['form/index.html','css/form-landing.css','js/form-landing.js','assets/form/store-20260917/**','scripts/form-landing-state.cjs','scripts/verify-form-landing-production.cjs','tests/form-landing*','docs/audits/FORM-LANDING*','.github/workflows/form-landing.yml']

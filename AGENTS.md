@@ -1,3 +1,5 @@
+> **FORM audience rule · December 7, 2026:** People belong to FORM whether or not they use the app. No chasing, sign-in deadlines or roster removal for software non-use. Improve the software for people who choose it. Separate why people choose Brice/the team, why they use the app, and why they pay/renew. Read [the audience and product direction](docs/strategy/FORM_AUDIENCE_AND_PRODUCT_DOCTRINE_20261207.md) before app positioning, retention analysis or adoption proposals. Athlete replies refine copy; they do not block the accurate copy update Brice requested. Keep personal coaching separate from app access, and private athlete evidence out of this public repository.
+
 # Start here: Speed & Form
 
 > **FORM intelligence system · November 4, 2026:** Read
