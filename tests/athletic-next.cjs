@@ -8,13 +8,15 @@ assert.deepEqual(data.sections.map(s=>s.id).filter(id=>id!=='released'),['testin
 assert.ok(!data.sections.some(s=>s.id==='released'&&!s.items.length),'Released appears only when something has shipped');
 for(const item of items)for(const key of ['title','line'])assert.ok(item[key]?.trim(),item.title+': needs '+key);
 assert.ok(data.sections[1].items.every(item=>item.when?.trim()),'Every up-next item says when');
-assert.equal(data.sections[0].when,'Next update','Testing carries one timing');
+assert.ok(data.sections[0].items.every(item=>item.when?.trim()),'Current direction carries scoped status for each item');
 const words=JSON.stringify(data);
 assert.doesNotMatch(words,/—/,'No em dashes');
 assert.doesNotMatch(words,/Brice/,'No coach name on an athlete-facing page');
 assert.equal(data.sections[2].when,'No date','Ideas carry no date');
 assert.ok(data.sections[2].items.every(item=>!item.when),'No idea carries its own date');
-assert.match(items.find(item=>item.title==='Garmin').when,/Waiting on Garmin/,'Garmin stays conditional');
+assert.match(items.find(item=>item.title==='Watch connections').when,/Supported accounts and pilot work/,'Watch access stays scoped');
+assert.match(items.find(item=>item.title==='Food that fits the day').when,/not generally released/,'Lean does not imply general release');
+assert.doesNotMatch(words,/Waiting on Garmin's developer program/,'Retired November status cannot return');
 const page=makePage(data);
 assert.equal(read('the-athletic-life/next/thanks/index.html'),makeThanks(),'Thanks page is generated');
 assert.match(read('the-athletic-life/next/index.html'),/<title>What's next \| Speed &amp; Form<\/title>/,'Generated page is committed');
