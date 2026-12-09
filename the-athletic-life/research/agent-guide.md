@@ -1,12 +1,12 @@
 # The Athletic Life: agent guide
 
-Updated November 2, 2026 · Research context for app audits and opportunity work
+Updated December 9, 2026 · Research context for app audits and opportunity work
 
 ## Start here
 
 The central question is: **What could FORM make possible in an athlete's life that probably would not have happened, or would have been significantly harder, without FORM?**
 
-Use this collection to understand the ambition, test assumptions and recognize opportunities. It is not a feature specification, an approved backlog, a training prescription or proof of athlete demand.
+Use this collection to understand the ambition, test assumptions and recognize opportunities. The source reports are preserved as October 2026 research, not an inventory of the December app. Check the current native product definition and science ledger before repeating older feature or research claims. It is not a feature specification, an approved backlog, a training prescription or proof of athlete demand.
 
 1. [North star](https://speedandform.com/the-athletic-life/): what FORM is for, who it serves and what it protects.
 2. [First discoveries](https://speedandform.com/the-athletic-life/discoveries/): the edited companion, with five primary research references.
@@ -77,7 +77,9 @@ When two documents disagree, use this order:
 - No athlete-facing mention of the coach by name, except the note the coach writes on the FORM tab.
 - The words FORM and Speed & Form are never slanted. In a logo, FORM sits under the SF mark edge to edge.
 - The FORM tab sets its own type first. Good ideas move to the rest of the app after that.
-- The athlete app has three places: FORM, Week and Races. The account opens from the portrait.
+- The October/November three-place app description is historical. Current athlete experiences include Week, FORM (development), Speed, Strength, Fuel or Lean where enabled, and team/run/race experiences according to the athlete's access. Do not infer a universal tab order. The account opens from the portrait. See the native [product definition](https://github.com/Breechay/FORM-iOS/blob/chatgpt/form-product-lean-doctrine-20261209/docs/FORM_APP_PRODUCT_DEFINITION.md) and current release evidence.
+- The approved Lean pilot has Today (food and preparation around the actual training day) and Body (physical development). It replaces Fuel's navigation position for eligible athletes and reuses its records. It is not a general release claim.
+- Food, body and wearable data are private; health and performance take precedence over physique targets. Training, meal records and coaching decisions have distinct owners. Missing data is not poor recovery.
 - A group run never replaces a personal prescription. Saturday training does not imply a meetup unless a run is published.
 - One divider per boundary. Never crop a head.
 - Commit freely, deploy deliberately. Tested, merged, deployed, device-verified and backend-live are separate facts.
