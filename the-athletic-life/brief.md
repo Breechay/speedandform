@@ -25,6 +25,8 @@ I ran a café for years, and I still think about a training morning the way a go
 
 The app is not the whole product. It is the surface of a service, and it should feel like one person remembered every detail.
 
+We are building a fuller athletic life: running well, getting stronger, eating enough for the work, recovering and seeing what changes over a season. The app brings the week, the work and the record together. Food and recovery should fit the athlete's real day, just as training does.
+
 FORM stays small on purpose. I would rather be extraordinarily valuable to the people who choose it than be big.
 
 ---
@@ -53,6 +55,10 @@ Open the app, see the work, do it, file it. No decoding and no extra taps. Plans
 
 Results matter. So does understanding why. A good week should make sense, and a bad one should too.
 
+### Build a body that can do the work
+
+Running and strength belong in the same week. Food should support both, not compete with them. Know what to eat before an early run, what to have afterward, and how to prepare for tomorrow. The aim is a strong, capable athlete, not a smaller number at any cost.
+
 ### Have people to run with
 
 Familiar faces make the early alarm easier. Post a run, say I'm in, and someone goes with you. Company stays a choice.
@@ -67,7 +73,7 @@ A race in another city, a long run off the usual routes, one door you always wan
 
 ### Keep the history
 
-Every run, photo and race stays. A season should be worth coming back to.
+Runs, lifts, photos and races become a record of the work. A season should be worth coming back to.
 
 ### Have a way back
 
@@ -99,7 +105,7 @@ Build at Apple-level ease. If something saves five minutes and takes ten to expl
 
 ## 7. Where we are
 
-Next, I am talking to athletes. What they tell me outranks anything written here.
+The original research began in October 2026. As of December 9, the app has moved toward a connected training week and a clearer view of development. We are also designing a small nutrition and physical-development pilot. What athletes tell me and what they actually use still outrank our assumptions. A design is not a released feature.
 
 - [What's next](/the-athletic-life/next/): what is being tested, what is coming and what is still an idea.
 - [First discoveries](/the-athletic-life/discoveries/): what the research taught us.
