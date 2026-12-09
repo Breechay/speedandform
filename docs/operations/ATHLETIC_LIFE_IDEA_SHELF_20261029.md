@@ -125,3 +125,8 @@ On November 2, 2026, Brice approved a public list of app ideas and updates at [W
 - [FORM-iOS PR #174](https://github.com/Breechay/FORM-iOS/pull/174): draft restoration of the coach calendar's large people-first portrait hierarchy and shorter published event briefs.
 - Neither draft PR is a verified native release. Existing photo, result and race-experience proposals are not automatic shipped behaviors.
 - No new opportunity, calendar occurrence, athlete communication, booking, training prescription or public publication is authorized by this document.
+
+
+## December 9 status reconciliation
+
+The November 2 public list is preserved in `docs/operations/ATHLETIC_LIFE_PUBLIC_LIST_20261102.json`. Its old release promises are not current. The public list now separates current direction (scoped availability), development and ideas; a released section requires actual distribution evidence. Earlier items not carried into the current short list are not declared shipped or cancelled; reconcile them against current native ownership and release evidence before re-listing. The October research and private idea shelf remain intact.
