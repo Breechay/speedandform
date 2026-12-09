@@ -73,7 +73,7 @@ function makePage(md) {
 <meta name="twitter:image" content="https://speedandform.com/og/public-index-20261006.jpg">
 <meta name="form-brief-source" content="the-athletic-life/brief.md">
 <meta name="form-brief-check" content="${digest}">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"The Athletic Life","datePublished":"2026-10-28","dateModified":"2026-11-02","author":{"@type":"Organization","name":"Speed & Form"},"publisher":{"@type":"Organization","name":"Speed & Form"},"mainEntityOfPage":"https://speedandform.com/the-athletic-life/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"The Athletic Life","datePublished":"2026-10-28","dateModified":"2026-12-09","author":{"@type":"Organization","name":"Speed & Form"},"publisher":{"@type":"Organization","name":"Speed & Form"},"mainEntityOfPage":"https://speedandform.com/the-athletic-life/"}</script>
 </head>
 <body class="al-page">
 <a class="al-skip" href="#brief">Skip to content</a>
