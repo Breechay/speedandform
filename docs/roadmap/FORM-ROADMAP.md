@@ -1,3 +1,11 @@
+## December 7 · App audience and public copy
+
+Prepared `/form/` and share metadata around a clear week for running and strength. App use is optional for belonging to FORM; personal coaching is explained separately. Removed the expired 44.5 review notice. Root agent instructions now point to [the audience and product direction](../strategy/FORM_AUDIENCE_AND_PRODUCT_DOCTRINE_20261207.md). The companion App Store copy is in the FORM-iOS documentation branch `codex/form-app-store-audience-20261207`.
+
+Validation: landing-page contract, public-copy law, editorial contract, editorial scan (134 pages) and public-share checks pass. The existing App pages design review passed all 86 running-page browser checks for commit `0c6ccaf035ecac341674f2e2132f9b4953ec2cdd` (run `47866150831`), including six widths, 200% zoom, keyboard, reduced motion and no-JS; the 390px and 1440px renders were visually reviewed. Later edits in this batch are documentation/workflow cleanup only. Local browser QA was unavailable because the Chromium binary was missing and its download returned HTTP 403. Broader checks fail on unchanged training-guide and athlete-study source/snapshot expectations; the production build's study projection guard must be resolved before release. No CSS, media or app code changed. The PR records the final evidence and remaining CI limitations.
+
+Release state: source committed in [website PR #610](https://github.com/Breechay/speedandform/pull/610), with [App Store / Claude companion #325](https://github.com/Breechay/FORM-iOS/pull/325). Website production is unchanged. App Store Connect required sign-in and no metadata was saved. Publishing follows the standing deployment rule; athlete interviews are useful follow-up, not a prerequisite for this requested correction.
+
 ## November 14 · The Pass
 
 Seven jobs replace twelve: Head Coach, Programming, Athlete Read, Voice, Record, The Pass, Builder. Programming owns run and lift together, so the paired read happens inside one job. The Compound tab opens on The Pass: one light per surface from `coach_pass` (Running, Watch, Stopped), then seven rules (one owner, one voice, readback, stop the line, hand-off note, the record wins, Brice first). Each surface now says when it is done.
