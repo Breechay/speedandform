@@ -1,71 +1,50 @@
 {
-  "updated": "November 2, 2026",
+  "updated": "December 9, 2026",
   "sections": [
     {
       "id": "testing",
-      "title": "Testing now",
+      "title": "The current direction",
       "items": [
         {
-          "title": "A new Home",
-          "line": "The next Long Run and Thursday track, first thing when you open the app."
+          "title": "Your training week",
+          "line": "Running and strength together, with your own assignments and a record of the work.",
+          "when": "Availability depends on your program and app version"
         },
         {
-          "title": "The Field",
-          "line": "Recent work from the team, one athlete at a time. Turn sharing off in Settings any time."
+          "title": "See your development",
+          "line": "The work you do and the progress it supports, on the road toward your goal.",
+          "when": "Continuing to refine"
         },
         {
-          "title": "File any run",
-          "line": "Log a run on any day, even if it was not on your plan."
+          "title": "Watch connections",
+          "line": "Garmin integration and ongoing work to support more watches. Connection and successful imports depend on the athlete and provider.",
+          "when": "Supported accounts and pilot work"
         },
         {
-          "title": "Move a workout",
-          "line": "Move a session to another day, and undo it if plans change."
-        },
-        {
-          "title": "Look around first",
-          "line": "See the runs before you sign in."
+          "title": "Runs and races",
+          "line": "Find company, see the practice and keep the days that matter.",
+          "when": "Availability varies"
         }
-      ],
-      "when": "Next update"
+      ]
     },
     {
       "id": "next",
-      "title": "Up next",
+      "title": "Being developed",
       "items": [
         {
-          "title": "Strength in your Week",
-          "line": "Strength sessions next to your runs. Your loads are remembered.",
-          "when": "In pilot"
+          "title": "Food that fits the day",
+          "line": "A small Lean pilot: food around running and strength, practical portions, preparation for tomorrow, and a separate view of physical development.",
+          "when": "Limited pilot; not generally released"
         },
         {
-          "title": "Garmin",
-          "line": "Your runs arrive on their own.",
-          "when": "Waiting on Garmin's developer program"
+          "title": "More useful coaching review",
+          "line": "Bring running and strength records together for the coach, while keeping personal information private.",
+          "when": "In development"
         },
         {
-          "title": "Athlete runs",
-          "line": "Post your run, your time and your spot. Anyone in FORM can say I'm in.",
-          "when": "After the next update"
-        },
-        {
-          "title": "Run reminders",
-          "line": "A heads-up before your run, and when someone joins yours.",
-          "when": "After the next update"
-        },
-        {
-          "title": "Past runs on Home",
-          "line": "Every run we have done, with the photos and who came.",
-          "when": "After the next update"
-        },
-        {
-          "title": "Events in one place",
-          "line": "Track, long runs, strength, yoga and socials, next to your training.",
-          "when": "Planned"
-        },
-        {
-          "title": "More ways in",
-          "line": "Make a plan, bring a plan, or just come run.",
-          "when": "Planned"
+          "title": "More watch support",
+          "line": "Extend the same training record to more compatible watches, after connection and filing checks.",
+          "when": "In development"
         }
       ]
     },
@@ -104,10 +83,6 @@
         {
           "title": "A long run somewhere new",
           "line": "An optional run outside the usual routes."
-        },
-        {
-          "title": "Nutrition in Strength",
-          "line": "Simple guidelines inside the Strength app."
         },
         {
           "title": "Your own opening",
