@@ -1,7 +1,7 @@
 # FORM — ECOSYSTEM STATE
 ## v4 · 2026-09-20 · Plan 03 frozen
 
-Supersedes `FORM_ECOSYSTEM_STATE_v3.md`. This file records current public-product state. Operational milestone authority remains in the Bridge Season roadmap.
+Supersedes `FORM_ECOSYSTEM_STATE_v3.md`. This file records the September 20, 2026 public-product state as a historical checkpoint. For the current product direction, see [The Athletic Life](../the-athletic-life/brief.md); for availability, check the owning release records. Operational milestone authority remains in the Bridge Season roadmap.
 
 ## Public running ecosystem
 
