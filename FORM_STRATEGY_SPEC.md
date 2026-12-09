@@ -1,7 +1,7 @@
 # FORM Strategy Spec
 **Version 1.2 · April 3, 2026**
 
-**Authority: This document is the strategic source of truth for FORM — the product, the business, the trajectory. It is written for AI agents and collaborators working on any part of the system. Read this before touching anything.**
+**Historical strategy snapshot — April 3, 2026.** Retained for the evolution of FORM. The April app architecture, training schedules, roster, commercial model and product rules below must not be treated as current. For current purpose and product direction read [The Athletic Life](the-athletic-life/brief.md), the repository's [AGENTS.md](AGENTS.md) and the [current native product definition](https://github.com/Breechay/FORM-iOS/blob/chatgpt/form-product-lean-doctrine-20261209/docs/FORM_APP_PRODUCT_DEFINITION.md). Current coaching, commercial, privacy and release records remain authoritative for their own decisions. This archive is not a release or pricing instruction. (Dec 9, 2026.)
 
 ---
 
