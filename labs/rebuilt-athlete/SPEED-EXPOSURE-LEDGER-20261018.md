@@ -369,3 +369,20 @@ All 87 selected graph entries independently recalculated: 20919.976 s total (5:4
 ## December 9 · Precision reconciliation of December 8 work
 
 FORM linked FIT-derived lap rows 4/6/8/10 report pace 373.7 / 373.5 / 371.8 / 362.6 s/mi, timer 359/360/360/360 s. These are the same four previously selected pieces; replace the rounded displayed pace values in the graph, not the segments or their duration. Use the recorded decimal lap pace rather than dividing by rounded distance. All four remain in the 360–419 s/mi band; count and cumulative seconds unchanged (87; 20919.976 s). FIT elapsed work-lap times 918/360/360/360 s; inter-rep timer 2/2/1 s versus elapsed 65/67/82 s. Work timer, not elapsed or prescribed recovery, is counted. The first work lap includes excluded elapsed time; uninterrupted running and actual recovery movement remain unknown. The linked lap-mechanics correction is documented in FORM-METHOD-STUDY-20261126.md. No new activity or sample-based histogram.
+
+
+## December 10 · Five pyramid work laps
+
+FORM read December 10, 18:55 Miami time. Filed 6.36 mi / 2763 s (46:03), HR 129/179; linked FIT-derived run aggregate 2763 s timer and 3915 s elapsed. Filed prescription: 400/800/1200/800/400 m at 5:00–5:06 / 5:04–5:10 / 5:07–5:11 / 5:04–5:10 / 5:00–5:06 per mile. Prescribed standing recoveries 90/120/150/120 s.
+
+| Work | Timer (s) | Recorded pace (s/mi) | HR mean/max | Cadence (spm) | Contact (ms) | Step (m) |
+|---|---:|---:|---:|---:|---:|---:|
+| 400 m | 78 | 308.5 | 106.6/148 | 185.5 | 195.1 | 1.697 |
+| 800 m | 157 | 313.2 | 140.2/157 | 183.7 | 197.1 | 1.679 |
+| 1200 m | 241 | 321.8 | 146.4/167 | 181.5 | 199.7 | 1.648 |
+| 800 m | 159 | 317.8 | 135.7/162 | 182.9 | 197.8 | 1.643 |
+| 400 m | 74 | 292.6 | 148.2/179 | 185.8 | 193.7 | 1.767 |
+
+Use linked work laps 4/6/8/10/12, 709 s (11:49), recorded distances 406.8/806.7/1205.1/805.1/407.1 m. Recorded decimal pace retained, not rederived from rounded distance. Four intervening transition laps contain 1/1/2/2 s timer and 103/158/191/145 s elapsed. Do not infer posture or count elapsed recovery as work; exclude all overlapping mile/km and whole-run totals, warm-up and transitions. No sample histogram. November 22 work timer was 699.315 s; today's linked lap timer is 9.685 s longer. Source timer precision differs; effort and conditions are not matched.
+
+All 92 selected segments recomputed: 21628.976 s, bands 258.937 / 4437.879 / 7920.160 / 9012 s in [0,300), [300,360), [360,420), [420,463) s/mi. Today adds 74 s under 5:00 and 635 s at 5:00–5:59. Week to date: 2148 s over nine pieces. Public published snapshot read back with these totals, through Dec 10; selected segment means, not instantaneous time at pace.
