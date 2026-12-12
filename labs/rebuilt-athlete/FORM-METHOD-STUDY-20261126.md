@@ -223,3 +223,26 @@ FORM read December 11, 18:52 Miami time. Active Speed Reserve and scheduled Fast
 All 92 selected graph entries independently summed: 21628.976 s, bands 258.937 / 4437.879 / 7920.160 / 9012 s, through Dec 10. No new sample histogram or qualifying segment; no change to pace exposure. §68 remains 17 distinct receipts and 28 preserved revisions, 13 receipts flagged non-retrospective, eight presentation-bearing revisions. Dec 10 final pyramid quality remains 0/5 literal, 2/5 tolerant, grade 40, Threshold logged; completion credit read today is score 32, full false, separate from lane credit. Reviewed contract still lacks documented full capture acceptance; no prospective start or observed behavior change. No study-driven prescription or game change.
 
 Reviewed snapshot SQL refreshed one published singleton through Dec 11, checked 18:52 Miami time, 14 assignment days and 24 rolling evidence records. Only assignment days and strength templates changed; static historical plan and pace graph retained. No website deployment. Live projection still uses legacy mechanics join, with detailed lap evidence retained in dated ledger.
+
+
+## December 12 · Weekend placement and upper-body receipt
+
+FORM read December 12, 18:29 Miami time. Active Speed Reserve and scheduled Fast Half · 305, next week's running and strength assignments, and 480 s/mi easy ceiling unchanged. The optional Saturday 5 mi with bridge strides is withdrawn; Sunday's published version 21 now assigns 10 mi at 8:00/mi or slower followed by 4 × 20 s bridge strides with 90 s easy recovery. The separate 20 min mobility assignment remains. This reduces this week's assigned running by five miles while retaining the stride dose, consolidating it with the long run before Thursday's mile assessment. The change was made in FORM, not by the study. Saturday is no longer an eligible assigned run; do not count it as missed or infer that Sunday is completed.
+
+**New strength evidence:** Upper · chest & back performed and matched to December 11 (Miami local date), filed after yesterday's read. One set receipt, 14 sets, about 47 minutes from recorded start/end. No duplicate duration-only receipt. Native set fields establish pounds and load conventions for 11 loaded sets; three pull-up sets have entered reps and no recorded external load. Preserve as-written confirmation rather than treating it as independent measured repetitions.
+
+| Movement | Recorded work | Load basis | Rep provenance |
+|---|---|---|---|
+| Incline dumbbell press | 3 × 8 at 60 lb | Per hand | As written |
+| Pull-up | 8, 5, 7 reps | External load unrecorded | Entered |
+| Standing DB press | 3 × 8 at 45 lb | Per hand | As written |
+| Chest-supported row | 3 × 8 at 60 lb | Total | As written |
+| Cable lateral raise | 12 at 20 lb, 12 at 30 lb | Stack | As written |
+
+Last recorded reps-left: incline press 2, standing press 0, lateral raise 2. Other sets' proximity to failure unknown. Do not assume bilateral tonnage, added pull-up load, comparable prior best, or measured strength improvement. Earlier press records lacked unit/rep provenance, so current loads do not establish a comparable best. Bodyweight is a separate scoring input; measurement provenance is not established by the decision view. No new running/aerobic completion or unsuperseded duration-only strength receipt, no new linked work-lap evidence. December 8 and 10 linked work timers and mechanics reread unchanged. Subsequent recovery unknown.
+
+All 92 graph entries independently recalculated with distinct date/family/piece keys (older entries retain their within-family order): 21628.976 s total; 258.937 / 4437.879 / 7920.160 / 9012 s across half-open bands, through December 10. Week to date 2148 s over nine pieces. No new sample-based exposure. Pace projection left intact.
+
+**Product:** 18 distinct receipts, 29 revisions, 14 distinct receipts flagged non-retrospective, nine presentation-bearing revisions across nine receipts. New December 11 strength decision: 14 sets with reps, 11 with unit and weight, 11 as-written; close-enough effort flag, Strength counted, separate completion score 37/full false. A Week reveal event from build 186 is associated with the receipt; its recorded presentation timestamp precedes server filing/evaluation, so this is presentation evidence, not proof the finalized verdict was displayed in that order. No observed behavior change or adaptation; the schedule revision is a coach/athlete plan decision, not evidence of game causation. Full capture acceptance remains undocumented in the reviewed contract; prospective windows not started.
+
+Reviewed refresh SQL returned one published schema-1 singleton through December 12, 14 assignment days and 24 rolling evidence records. One new strength receipt entered and November 14 rolled out of the 28-day display window, not deleted from historical evidence. Only current week placements and rolling evidence changed. Live projection retains legacy mechanics join and omits native weight units/load conventions; the above evidence preserves source scope. Static plan fallback and editorial graph unchanged. No deployment, FORM training, readiness or game change by the study.
