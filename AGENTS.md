@@ -1,5 +1,7 @@
 # Start here: Speed & Form
 
+> **Shared FORM studio (Dec 13):** ChatGPT, Claude Code, Codex and Claude Browser start from the [current FORM release ledger](https://github.com/Breechay/FORM-iOS/blob/claude/release-ledger/docs/next/FORM_RELEASE_LEDGER.md) and [Agent Operating Doctrine §10b](https://github.com/Breechay/FORM-iOS/blob/main/docs/canon/FORM_AGENT_OPERATING_DOCTRINE.md#10b-shared-studio-and-independent-review-december-13-2026-brice-directed). For cross-surface work publish scoped branch/design/evidence links, dependencies and review results into that coordination process; don't invent a second native release status. Website/backend owners retain their existing publication gates and canonical data ownership. Never publish private athlete or credential data in Git.
+
 > **FORM build and release law (Dec 13, binding across repos):** Follow [FORM Agent Operating Doctrine §10a](https://github.com/Breechay/FORM-iOS/blob/main/docs/canon/FORM_AGENT_OPERATING_DOCTRINE.md#10a-build-and-release-law-december-13-2026-brice-approved). Parallelize isolated development, serialize release integration, require evidence-backed quality above 9/10 in each applicable dimension, batch coherent increments, preserve production and privacy gates, and record actual release/readback status. iPhone, TestFlight and Apple distribution apply to native work; web/backend retain their own deployment authorization and verification. Do not deploy every edit or treat a commit as a live release.
 
 > **FORM intelligence system · November 4, 2026:** Read
