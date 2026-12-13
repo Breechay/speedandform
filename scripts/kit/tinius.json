@@ -1,0 +1,230 @@
+{
+  "name": "Tinius",
+  "reviewed": "2026-12-13",
+  "measurementSource": "https://www.selectmodel.com/miami/model/tinius",
+  "products": {
+    "tank": {
+      "brand": "Tracksmith",
+      "name": "Twilight Tank",
+      "price": 65,
+      "url": "https://www.tracksmith.com/products/m-twilight-tank",
+      "category": "Top",
+      "color": "Ivory or Cabernet",
+      "match": "Similar silhouette. Fine micro-mesh, not the exact knit in the concept.",
+      "fit": "Compare a favorite tank with the garment chart. With a listed 41″ chest, start by comparing M (41.5″ garment chest) and L (43.5″). M has very little spare room; L is the roomier starting point.",
+      "fabric": "85% polyester, 15% elastane. Lightweight micro-mesh.",
+      "care": "Delicate warm wash with like colors; hang dry."
+    },
+    "shorts": {
+      "brand": "Tracksmith",
+      "name": "Session Shorts · 5″",
+      "price": 85,
+      "url": "https://www.tracksmith.com/products/m-session-shorts",
+      "category": "Shorts",
+      "color": "Navy or Black",
+      "match": "A longer, soft-knit alternative to the 3–4″ woven running shorts shown.",
+      "fit": "M is the starting point for the listed 33″ waist: Tracksmith’s body chart gives M as 32–34″. Confirm hip measurement and liner comfort.",
+      "fabric": "92% polyester, 8% spandex shell; nylon/elastane liner. Secure zip pocket.",
+      "care": "Cold wash with like colors. No softener or bleach. Low dryer permitted; air drying is gentler."
+    },
+    "tee": {
+      "brand": "Vuori",
+      "name": "Strato Tech Tee",
+      "price": 58,
+      "url": "https://vuoriclothing.com/products/strato-tech-tee-white-sage-heather",
+      "fallback": "https://vuoriclothing.com/products/strato-tech-tee-white",
+      "category": "Top",
+      "color": "White Sage Heather; white fallback",
+      "match": "Close color direction. Sage is an older listing; size availability is unconfirmed. White works with the same shorts.",
+      "fit": "Use the chest chart, then check body length against a tee you like. At 6′3″, length matters as much as chest width. Do not copy the model’s size.",
+      "fabric": "96% polyester, 4% elastane. Soft stretch jersey for everyday training.",
+      "care": "Cold wash with like colors; remove promptly. Low dryer permitted. No bleach or iron."
+    },
+    "olive": {
+      "brand": "Vuori",
+      "name": "Banks Session Short · 5″",
+      "price": 88,
+      "url": "https://vuoriclothing.com/products/banks-session-short-unlined-5-olive-frontier",
+      "category": "Shorts",
+      "color": "Olive Frontier",
+      "match": "Close color and length. Unlined, so add your preferred training underwear.",
+      "fit": "Relaxed through hips and thighs. Match the 33″ waist to Vuori’s own size chart and try a deep squat before removing tags.",
+      "fabric": "88% recycled polyester, 12% elastane. Midweight stretch woven with a hidden zip pocket.",
+      "care": "Cold wash with like colors; remove promptly. Low dryer permitted. No bleach or iron."
+    },
+    "budget": {
+      "brand": "Under Armour",
+      "name": "UA Tech 2.0 Tee",
+      "price": 25,
+      "url": "https://www.basspro.com/p/under-armour-ua-tech-short-sleeve-t-shirt-for-men",
+      "category": "Top",
+      "color": "Steel Light Heather or a muted blue",
+      "match": "Lower-cost substitute for a training tee. Looser cut and a visible logo; not a match for the singlets.",
+      "fit": "Use the retailer’s size chart and check regular versus tall length. Choose the fit you like, rather than sizing down to imitate the picture.",
+      "fabric": "100% polyester; quick-drying training fabric.",
+      "care": "Machine washable. Follow the sewn-in label for temperature and drying."
+    },
+    "cap": {
+      "brand": "Tracksmith",
+      "name": "Session Hat",
+      "price": 55,
+      "url": "https://www.tracksmith.com/products/session-hat",
+      "category": "Hat",
+      "color": "Ivory/Navy or Navy/Ivory",
+      "match": "Closest palette. Flat brim and signature stripe differ from the curved, plain cap shown.",
+      "fit": "Adjustable does not mean every head fits. Check head circumference and preferred crown depth before choosing.",
+      "fabric": "90% nylon, 10% spandex shell; polyester mesh lining.",
+      "care": "Cold wash with like colors; no softener or bleach. Line dry."
+    },
+    "oncap": {
+      "brand": "On",
+      "name": "Lightweight Cap",
+      "price": 45,
+      "url": "https://www.on.com/en-us/products/lightweight-cap-u-2uf1033/unisex/rock-accessories-2UF10330122",
+      "category": "Hat",
+      "color": "Rock",
+      "match": "A grey alternative to the warm stone concept. Ventilated, with a visible On logo.",
+      "fit": "Check the brand’s cap size range against head circumference. The brim should sit comfortably above your eyebrows.",
+      "fabric": "Lightweight, ventilated running construction.",
+      "care": "Follow the cap’s label. Reshape and air dry; avoid high heat."
+    },
+    "ciele": {
+      "brand": "Ciele",
+      "name": "GOCap SC",
+      "price": null,
+      "url": "https://cieleathletics.com/collections/gocapsc",
+      "category": "Hat",
+      "color": "Choose navy or a quiet neutral",
+      "match": "Similar soft five-panel direction. This link opens the collection; colors and prices vary.",
+      "fit": "Choose a size using the specific cap’s chart. SC is the soft curved-brim option.",
+      "fabric": "Check the selected version’s panel fabric and mesh coverage.",
+      "care": "Follow the selected cap’s washing instructions; reshape after washing."
+    },
+    "socks": {
+      "brand": "Feetures",
+      "name": "Elite Light Cushion Mini Crew",
+      "price": 21,
+      "url": "https://feetures.com/products/elite-light-cushion-mini-crew",
+      "category": "Socks",
+      "color": "White",
+      "match": "A similar white sock, with light cushioning and a visible logo. One pair can work with every look.",
+      "fit": "If your running shoes are US 12, Feetures L covers 9–12. If they are US 12.5 or above, compare XL (12.5–15.5). Use your running size, not only the agency listing.",
+      "fabric": "Technical running sock with left/right shaping. Choose light cushioning unless you already prefer another thickness.",
+      "care": "Follow the pack label. Wash with similar colors; avoid bleach and fabric softener."
+    },
+    "runshoe": {
+      "brand": "On",
+      "name": "Cloudsurfer 2",
+      "price": 160,
+      "url": "https://www.on.com/en-us/products/cloudsurfer-2-3mf1012/",
+      "category": "Running shoes",
+      "color": "Ore / White",
+      "match": "A grey-and-white everyday running option. The illustrated shoes are not this product. $110 was displayed for the linked color when reviewed; budget uses $160 regular price.",
+      "fit": "Agency lists US 12, not a confirmed running size. Check your current model, size and width. Try these with running socks; try them on before committing if you are unsure.",
+      "fabric": "Mesh upper and cushioned running platform. Selected for daily running, not as a lifting shoe.",
+      "care": "Brush loose dirt away, spot clean gently and air dry away from heat. Follow On’s care instructions."
+    },
+    "gymshoe": {
+      "brand": "Reebok",
+      "name": "Nano X5",
+      "price": 150,
+      "url": "https://www.reebok.com/products/reebok-nano-x5-ftwr-white-black-reebok-rubber-gum-04-118837",
+      "category": "Gym shoes",
+      "color": "White / Black / Gum",
+      "match": "A training-specific alternative with a gum sole and stronger branding. Check the current price and men’s size availability.",
+      "fit": "Use the men’s size in the unisex selector. Try on for heel security and toe room; do not choose solely to match the outfit.",
+      "fabric": "Flexweave upper and a firmer heel platform for gym work. Keep a dedicated running shoe for longer runs.",
+      "care": "Spot clean and air dry away from direct heat; follow the label."
+    }
+  },
+  "looks": [
+    {
+      "id": "ivory",
+      "title": "Ivory + navy",
+      "use": "Everyday running",
+      "description": "The first choice. A light top, dark shorts and an ivory cap. Clean proportions that work just as well after the run.",
+      "colors": [
+        "#eee9dd",
+        "#242e43"
+      ],
+      "items": [
+        "tank",
+        "shorts",
+        "cap",
+        "socks",
+        "runshoe"
+      ],
+      "choices": {
+        "tank": "Ivory",
+        "shorts": "Navy",
+        "cap": "Ivory/Navy"
+      },
+      "note": "Start with the hat and socks. Add the tank and shorts once the fit is confirmed."
+    },
+    {
+      "id": "sage",
+      "title": "Sage + olive",
+      "use": "Strength & easy days",
+      "description": "Soft green against deeper olive. A little more coverage and room to move through a full gym session.",
+      "colors": [
+        "#adb19e",
+        "#4f5342"
+      ],
+      "items": [
+        "tee",
+        "olive",
+        "oncap",
+        "socks",
+        "gymshoe"
+      ],
+      "choices": {},
+      "note": "White is the easy substitute if sage is unavailable. These shorts are unlined."
+    },
+    {
+      "id": "blue",
+      "title": "Blue + midnight",
+      "use": "Faster running",
+      "description": "Pale blue brings lightness; navy keeps the outfit grounded. The shorter split shorts in the concept leave the legs free.",
+      "colors": [
+        "#afc2d0",
+        "#222b3c"
+      ],
+      "items": [
+        "tank",
+        "shorts",
+        "ciele",
+        "socks",
+        "runshoe"
+      ],
+      "choices": {
+        "tank": "Urban, if the current swatch suits; otherwise Ivory",
+        "shorts": "Navy",
+        "ciele": "Navy, if available"
+      },
+      "note": "The exact pale blue and 3″ shorts are concept choices. The linked top may differ in color, and the linked shorts are 5″. Use the store photographs before deciding."
+    },
+    {
+      "id": "wine",
+      "title": "Wine + charcoal",
+      "use": "Strength & training",
+      "description": "A richer top with a quiet dark base. A useful fourth color once the everyday pieces are covered.",
+      "colors": [
+        "#6e3f43",
+        "#414142"
+      ],
+      "items": [
+        "tank",
+        "shorts",
+        "oncap",
+        "socks",
+        "gymshoe"
+      ],
+      "choices": {
+        "tank": "Cabernet",
+        "shorts": "Black",
+        "oncap": "Rock; lighter than the concept"
+      },
+      "note": "Cabernet and black approximate this palette. The linked tank has narrower shoulders than the concept."
+    }
+  ]
+}
