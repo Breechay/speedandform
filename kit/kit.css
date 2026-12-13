@@ -19,3 +19,9 @@ dialog{color:var(--ink);background:var(--paper);border:0;border-radius:12px;padd
 h2,h3,h4{overflow-wrap:anywhere}.section-nav a{flex:1}.look-tab span{min-width:0;overflow-wrap:anywhere}.product-top>div{min-width:0}.product-actions{flex-wrap:wrap}.shop{min-width:0;flex-basis:180px}.hat-grid .price{white-space:normal;max-width:110px;flex-shrink:0}
 
 body:has(.saved-float:not([hidden])){padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+
+/* Full-resolution individual portraits; no enlarged board crops. */
+.portrait-shell{padding-top:max(26px,8%);background:#b5a89f}
+.portrait{aspect-ratio:2/3}
+.portrait img,.p1 img,.p2 img,.p3 img{position:static;display:block;width:100%;height:auto;max-width:100%;transform:none}
+@media(min-width:1000px){.portrait-shell,.look-art .art-caption{max-width:min(100%,calc((100svh - 230px)*2/3))}}
