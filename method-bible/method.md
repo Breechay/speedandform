@@ -497,3 +497,14 @@ Everything I read, hear and see becomes one line: the source, the takeaway in my
 For the shorter Run Development introduction, read [The Method](https://speedandform.com/the-method). For the training elements, see the [Training Map](https://speedandform.com/training-map). To work directly with me, visit [Run Development](https://speedandform.com/coaching/miami/).
 
 > More speed to draw from as we build the endurance to sustain it.
+
+
+### Six bridge strides · December 13, 2026
+
+For athletes whose program includes them, the recurring finish after easy running is six bridge strides every other suitable week. Start with **6 × 100 m uphill on a gentle bridge**. Build speed gradually, keep the shoulders down and feet under the body, then walk or jog back down. Take at least 90 seconds between climbs, longer until breathing settles.
+
+Use an existing easy run; an optional easy day is often the best fit. The calendar, longer runs, other hill work, lifting and recovery decide the exact day. Keep race-pace long runs and race weeks clear of an added bridge set. Shift or omit a conflicting occurrence instead of making it up. Warm-up strides before a workout or race have a different purpose and remain separately prescribed.
+
+The six climbs are brief fast practice, not six all-out hill efforts. Do not quietly stretch them to 200 m, add extra repetitions or race downhill. Stop for pain or a change in movement, and preserve any individual clinical guidance. Uphill training has research support, but this exact dose and frequency are a coaching choice. We judge it by useful execution, the athlete's experience and how the following training goes.
+
+An easy-pace ceiling is the fastest allowed pace, never a pace to chase. Individual pace changes belong to the athlete's current plan and do not change everybody's band.
