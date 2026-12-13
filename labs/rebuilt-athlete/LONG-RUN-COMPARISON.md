@@ -399,3 +399,23 @@ FORM completion and watch-derived full-mile splits, read Dec 6, 18:56 Miami time
 | 10 | 8:26 | 140 |
 
 Three adjacent faster miles total 20:06 at 6:42/mi with time-weighted mean lap HR ~159; the average falls in the prescribed band, but each full-mile average lies outside it and the exact timed work boundaries and pauses are unknown. Do not label this an exact work-bout pass or failure. Full-mile splits sum to 5010 s; the final 0.65 mi field is excluded from selected exposure and its timing basis is not independently reconciled. No forced sum adjustment. The seven other full miles respect 8:00/mi ceiling. Mile seven slows and later miles recover pace; cause and actual stops are unknown. Compare Nov 29's two 7:06.5/mi steady miles at HR 140/146 and Oct 26's approximately 20:01 at 6:27/mi only as different exposures, not matched-cost tests. Lower B was performed the preceding day; contribution to shorter distance is unestablished. No programming or scoring modification.
+
+
+## December 13 · Easy long run with planned bridge strides
+
+FORM receipt version 22: 10.01 mi / 4913 s, average/max HR 145/188, approximately 8:11/mi overall. Prescribed 10 mi at 8:00/mi or slower, then four 20 s strides, 90 s easy recovery; distinct stride receipts not readable. Linked FIT aggregate: 4909 s timer, 6014 s elapsed, HR 145.2, cadence 163.2 spm, contact 268.6 ms, step 1.199 m. Timer excludes 1105 s of elapsed time; movement or reason for pauses unknown.
+
+| Full-mile bin | Pace s/mi | Avg HR | Cadence | Contact ms | Step m |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 494.6 | 135.4 | 162.0 | 269.6 | 1.211 |
+| 2 | 500.8 | 142.4 | 161.2 | 273.2 | 1.183 |
+| 3 | 519.2 | 135.5 | 160.0 | 277.4 | 1.167 |
+| 4 | 509.1 | 135.8 | 161.1 | 275.3 | 1.162 |
+| 5 | 471.9 | 144.4 | 165.3 | 260.5 | 1.256 |
+| 6 | 479.6 | 148.9 | 165.3 | 264.0 | 1.213 |
+| 7 | 472.0 | 167.7 | 165.6 | 262.1 | 1.227 |
+| 8 | 504.6 | 163.4 | 163.1 | 271.4 | 1.165 |
+| 9 | 446.7 | 130.0 | 166.9 | 258.4 | 1.251 |
+| 10 | 510.0 | 148.1 | 163.3 | 269.9 | 1.173 |
+
+Whole-run mean respects assignment-time 480 s/mi ceiling; four of ten bins faster (5, 6, 7, 9), with no sample-level or easy-versus-stride separation. The guardrail changed to 465 s/mi after filing; do not apply it retrospectively. At nearly equal mile 5 and 7 pace, HR differs by 23.3 bpm despite similar cadence and contact. Different elapsed/paused conditions (mile 5: 738.9 s elapsed vs mile 7: 472.0 s); no economy or drift mechanism established. Mile 9 includes 380 s off timer, so low mean HR at faster pace is not evidence of improved cardiovascular cost. RPE and next-day recovery unfiled. Prior Dec 6 10.65 mi / 86:28 at HR 137 was a different workout containing faster miles; no matched conditions. Only mile 9 enters selected exposure; no overlapping lap or km totals.
