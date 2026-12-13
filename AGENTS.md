@@ -1,5 +1,7 @@
 # Start here: Speed & Form
 
+> **FORM build and release law (Dec 13, binding across repos):** Follow [FORM Agent Operating Doctrine §10a](https://github.com/Breechay/FORM-iOS/blob/main/docs/canon/FORM_AGENT_OPERATING_DOCTRINE.md#10a-build-and-release-law-december-13-2026-brice-approved). Parallelize isolated development, serialize release integration, require evidence-backed quality above 9/10 in each applicable dimension, batch coherent increments, preserve production and privacy gates, and record actual release/readback status. iPhone, TestFlight and Apple distribution apply to native work; web/backend retain their own deployment authorization and verification. Do not deploy every edit or treat a commit as a live release.
+
 > **FORM intelligence system · November 4, 2026:** Read
 > [the current architecture](docs/operations/FORM_INTELLIGENCE_ARCHITECTURE_20261104.md),
 > [coach agent contract](coach/AGENT_OPERATIONS.md) and
