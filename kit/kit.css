@@ -25,3 +25,6 @@ body:has(.saved-float:not([hidden])){padding-bottom:calc(72px + env(safe-area-in
 .portrait{aspect-ratio:2/3}
 .portrait img,.p1 img,.p2 img,.p3 img{position:static;display:block;width:100%;height:auto;max-width:100%;transform:none}
 @media(min-width:1000px){.portrait-shell,.look-art .art-caption{max-width:min(100%,calc((100svh - 230px)*2/3))}}
+
+.variant-controls{display:flex;justify-content:center;gap:6px;padding:0 16px 14px}.variant-controls button{min-height:44px;min-width:90px;border:1px solid #766c63;border-radius:24px;padding:10px 18px;font-size:14px;background:transparent}.variant-controls button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}.variant-fallback{padding:12px;font-size:14px}.wardrobe-overview{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.wardrobe-overview img{width:100%;height:auto;border-radius:6px}.portrait-shell .image-note{top:auto;bottom:12px;left:auto;right:12px;font-size:10px}.portrait-shell{padding-top:14px}.portrait{border-radius:0 0 12px 12px}.image-note{pointer-events:none}@media(max-width:760px){.wardrobe-overview{grid-template-columns:repeat(2,1fr)}}
+.portrait-shell .image-note{top:76px;bottom:auto;left:12px;right:auto}

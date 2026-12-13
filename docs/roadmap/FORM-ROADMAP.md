@@ -1,6 +1,6 @@
 ## December 13 · FORM Kit / Tinius
 
-Prepared `/kit/` and `/kit/tinius/`: a warm-stone wardrobe section with four outfit concepts, US retailer links, three wardrobe budgets, color-aware saved lists, public measurement guidance and fabric/care notes. The owner explicitly requested a distinct aesthetic matching the supplied images. Mobile and accessibility checks pass; production is unchanged. The existing whole-site study-summary hash gate blocks the full build and must be resolved before a batched, owner-approved release. See [scope, sources, audit and release evidence](../kit/TINIUS_2026-12-13.md).
+Prepared `/kit/` and `/kit/tinius/`: a warm-stone wardrobe section with four outfit concepts, US retailer links, three wardrobe budgets, color-aware saved lists, public measurement guidance and fabric/care notes. The owner explicitly requested a distinct aesthetic matching the supplied images. The owner approved publication and the ivory cap-in-hand likeness. Eight hat-on/off variations and 100 browser checks are complete. The study-summary hash was reviewed against the existing source and refreshed; the full site build passes. Release is in progress. See [scope, sources, audit and release evidence](../kit/TINIUS_2026-12-13.md).
 
 ## November 14 · The Pass
 
