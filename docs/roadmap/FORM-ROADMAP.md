@@ -1,3 +1,7 @@
+## December 13 · FORM Kit / Tinius
+
+Prepared `/kit/` and `/kit/tinius/`: a warm-stone wardrobe section with four outfit concepts, US retailer links, three gift budgets, color-aware saved lists, public measurement guidance and fabric/care notes. The owner explicitly requested a distinct aesthetic matching the supplied images. Mobile and accessibility checks pass; production is unchanged. The existing whole-site study-summary hash gate blocks the full build and must be resolved before a batched, owner-approved release. See [scope, sources, audit and release evidence](../kit/TINIUS_2026-12-13.md).
+
 ## November 14 · The Pass
 
 Seven jobs replace twelve: Head Coach, Programming, Athlete Read, Voice, Record, The Pass, Builder. Programming owns run and lift together, so the paired read happens inside one job. The Compound tab opens on The Pass: one light per surface from `coach_pass` (Running, Watch, Stopped), then seven rules (one owner, one voice, readback, stop the line, hand-off note, the record wins, Brice first). Each surface now says when it is done.
