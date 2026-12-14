@@ -1,6 +1,6 @@
-// Where a coach lets an assistant (ChatGPT, or another MCP client) read and revise plans as them, approves each
-// change before it is saved, and takes the connection back. The assistant never sees this session: the database
-// issues it a token of its own, and only this signed-in page can approve a change.
+// Where a coach lets an assistant (ChatGPT, or another MCP client) read and revise plans as them, and takes the
+// connection back. What the coach asks for in the chat is saved from the chat; the page that approves a single
+// change stays for older previews. The assistant never sees this session: it gets a token of its own.
 import { supabase } from '/private/supabase-client.js';
 import { authErrorMessage, getAccessContext, renderDoorway } from '/private/auth.js';
 import { returnAddress } from './return-address.mjs';
@@ -31,7 +31,7 @@ function choice(type, name, value, text, checked = false) {
 
 async function consent(status) {
   const info = await rpc('coaching_connector_request', { p_request: request });
-  const write = info.asks_write ? choice('checkbox', 'write', 'yes', 'Also save changes I approve') : null;
+  const write = info.asks_write ? choice('checkbox', 'write', 'yes', 'Also save the changes I ask for in chat') : null;
   // Athletes are named one by one. There is no "everyone", so a new athlete is never included by default.
   const scope = el('fieldset', {}, el('legend', { textContent: 'Which athletes' }),
     info.test_athletes_only && el('p', { className: 'fine', textContent: 'Test accounts only for now.' }),
@@ -65,7 +65,8 @@ async function consent(status) {
     el('h1', { textContent: `Let ${info.client_name} read your athletes’ plans?` }),
     el('p', { textContent: `You will be sent back to ${info.sends_to}.` }),
     el('p', { className: 'fine', textContent: 'Allow this only if you just started it yourself. It can read plans, week explanations and athlete notes.' }),
-    write && el('fieldset', {}, el('legend', { textContent: 'Changes' }), write),
+    write && el('fieldset', {}, el('legend', { textContent: 'Changes' }), write,
+      el('p', { className: 'fine', textContent: 'It saves without asking you here. Athletes see saved changes, and a session change can be undone.' })),
     scope,
     el('div', { className: 'actions' }, allow, refuse));
 }
