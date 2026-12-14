@@ -77,7 +77,12 @@ for (const file of ['library.html','search.html','404.html']) {
 assert.equal(share.meta(read('search.html'),'robots'),'noindex,follow');
 assert.equal(share.meta(read('404.html'),'robots'),'noindex,follow');
 assert.ok(!read('js/discovery-search.js').includes('innerHTML'), 'Never inject search input as HTML');
-assert.match(read('_redirects'), /^\/app(?:\.html)?\s+\/form\/\s+301!/m, 'App aliases still redirect to Running');
+const appRules = read('_redirects').split('\n').filter(line => /^\/app\/?\s/.test(line));
+assert.deepEqual(appRules.map(line => line.trim().split(/\s+/)), [
+  ['/app', 'https://apps.apple.com/us/app/speed-form/id6761313085', '302!'],
+  ['/app/', 'https://apps.apple.com/us/app/speed-form/id6761313085', '302!'],
+], 'One forced, changeable App Store shortcut per URL, with no stale duplicate');
+assert.match(read('_redirects'), /^\/app\.html\s+\/form\/\s+301!/m, 'Legacy HTML alias preserves the product page');
 assert.equal(search.rank(index,'hyrox')[0].url, '/labs/hyrox/');
 assert.ok(search.rank(index,'why are my easy runs hard').slice(0,3)
   .some(entry => entry.url === '/library/easy-days/'));

@@ -1,3 +1,7 @@
+## December 14 · Branded app download shortcut
+
+Owner-approved release: `/app` and `/app/` now have forced 302 rules to the existing FORM App Store listing, app ID `6761313085`, for the Instagram profile. `/form/` remains the product page and `/app.html` preserves its legacy product-page redirect. Removed the duplicate old `/app` rule and updated source and live discovery checks. Apple returned HTTP 200 at the canonical `https://apps.apple.com/us/app/speed-form/id6761313085` destination during preparation. Production verification and the tested commit are recorded in the release PR; source alone is not a live claim. Instagram edits and a physical iPhone tap remain owner-side checks.
+
 ## December 13 · FORM Kit / Tinius
 
 Prepared `/kit/` and `/kit/tinius/`: a warm-stone wardrobe section with four outfit concepts, US retailer links, three wardrobe budgets, color-aware saved lists, public measurement guidance and fabric/care notes. The owner explicitly requested a distinct aesthetic matching the supplied images. The owner approved publication and the ivory cap-in-hand likeness. Eight hat-on/off variations and 100 browser checks are complete. The study-summary hash was reviewed against the existing source and refreshed; the full site build passes. Release is in progress. See [scope, sources, audit and release evidence](../kit/TINIUS_2026-12-13.md).
