@@ -1,3 +1,11 @@
+# ── Coaching connector: an assistant a coach has approved (function coaching-mcp) ──
+/mcp/coaching  https://pbgsjjegycacodiltbhn.supabase.co/functions/v1/coaching-mcp/mcp  200!
+/mcp/oauth/*  https://pbgsjjegycacodiltbhn.supabase.co/functions/v1/coaching-mcp/oauth/:splat  200!
+/.well-known/oauth-protected-resource  https://pbgsjjegycacodiltbhn.supabase.co/functions/v1/coaching-mcp/.well-known/oauth-protected-resource  200!
+/.well-known/oauth-protected-resource/*  https://pbgsjjegycacodiltbhn.supabase.co/functions/v1/coaching-mcp/.well-known/oauth-protected-resource  200!
+/.well-known/oauth-authorization-server  https://pbgsjjegycacodiltbhn.supabase.co/functions/v1/coaching-mcp/.well-known/oauth-authorization-server  200!
+/.well-known/openid-configuration  https://pbgsjjegycacodiltbhn.supabase.co/functions/v1/coaching-mcp/.well-known/openid-configuration  200!
+
 # Commercial landing pages · one canonical trailing-slash URL each
 /coaching/miami.html /coaching/miami/ 301!
 /coaching/strength.html /coaching/strength/ 301!
