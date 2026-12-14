@@ -30,6 +30,8 @@ test('the connector addresses on the site reach the function, ahead of every oth
   const fn = 'https://pbgsjjegycacodiltbhn.supabase.co/functions/v1/coaching-mcp';
   assert.deepEqual(rules.slice(0, 6), [
     ['/mcp/coaching', `${fn}/mcp`, '200!'],
+    // The function advertises <site>/oauth/<name>, so the site must forward exactly these.
+    ...['authorize', 'token', 'register', 'revoke'].map((n) => [`/oauth/${n}`, `${fn}/oauth/${n}`, '200!']),
     ['/mcp/oauth/*', `${fn}/oauth/:splat`, '200!'],
     ['/.well-known/oauth-protected-resource', `${fn}/.well-known/oauth-protected-resource`, '200!'],
     ['/.well-known/oauth-protected-resource/*', `${fn}/.well-known/oauth-protected-resource`, '200!'],

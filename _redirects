@@ -1,5 +1,9 @@
 # ── Coaching connector: an assistant a coach has approved (function coaching-mcp) ──
 /mcp/coaching  https://pbgsjjegycacodiltbhn.supabase.co/functions/v1/coaching-mcp/mcp  200!
+/oauth/authorize  https://pbgsjjegycacodiltbhn.supabase.co/functions/v1/coaching-mcp/oauth/authorize  200!
+/oauth/token  https://pbgsjjegycacodiltbhn.supabase.co/functions/v1/coaching-mcp/oauth/token  200!
+/oauth/register  https://pbgsjjegycacodiltbhn.supabase.co/functions/v1/coaching-mcp/oauth/register  200!
+/oauth/revoke  https://pbgsjjegycacodiltbhn.supabase.co/functions/v1/coaching-mcp/oauth/revoke  200!
 /mcp/oauth/*  https://pbgsjjegycacodiltbhn.supabase.co/functions/v1/coaching-mcp/oauth/:splat  200!
 /.well-known/oauth-protected-resource  https://pbgsjjegycacodiltbhn.supabase.co/functions/v1/coaching-mcp/.well-known/oauth-protected-resource  200!
 /.well-known/oauth-protected-resource/*  https://pbgsjjegycacodiltbhn.supabase.co/functions/v1/coaching-mcp/.well-known/oauth-protected-resource  200!
