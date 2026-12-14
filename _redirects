@@ -17,8 +17,10 @@
 /work/photo-video.html /work/photo-video/ 301!
 /work/ai-setup.html /work/ai-setup/ 301!
 /work.html /work/ 301!
-# Pass 2: verified app alias; the static legacy file must not shadow it.
-/app /form/ 301!
+# Branded download link for Instagram. Keep the destination changeable.
+/app https://apps.apple.com/us/app/speed-form/id6761313085 302!
+/app/ https://apps.apple.com/us/app/speed-form/id6761313085 302!
+# The legacy HTML alias still opens the product page.
 /app.html /form/ 301!
 
 /labs/hyrox-workbench /labs/hyrox/ 301!
@@ -149,7 +151,6 @@
 /race-strategy          /race-strategy.html         200
 /taper-key-biscayne     /taper-key-biscayne.html    200
 /races/key-biscayne-2026  /races/key-biscayne-2026.html  200
-/app                    /form/                      301
 /privacy                /form/privacy/              301
 /terms                  /form/terms/                301
 /support                /form/support/              301
