@@ -21,7 +21,8 @@
 // Nothing in this file writes a style attribute into a template string.
 
 import { authErrorMessage, getAccessContext, rememberWorkspace } from '/private/auth.js';
-import { addAthleteMeasurement, addObservation, addPrivateNote, createRead, fileForAthlete, loadAthleteRecord, loadAttentionFor, loadCoachBench, loadConsolePreferences, reviseSession, rungFor, saveConsolePreferences, savePortrait, setExceptionStatus, setSessionAsk } from '/private/data.js?v=4';
+import { addAthleteMeasurement, addObservation, addPrivateNote, createRead, fileForAthlete, loadAthleteRecord, loadAttentionFor, loadCoachBench, loadConsolePreferences, reviseSession, rungFor, saveConsolePreferences, savePortrait, setExceptionStatus, setSessionAsk } from '/private/data.js?v=5';
+import { quickRevision } from './quick-revision.mjs';
 import { escapeHtml } from '/private/record.js';
 import { coachNoteReadingHtml } from '/private/coach-note-reading.mjs';
 import { filingVersionContext, filingVersionExplanation } from '/private/filing-version-context.mjs';
@@ -2508,56 +2509,19 @@ async function keepRevision() {
 
   const doseField = document.getElementById('rvDose');
   const dose = soleWorkDistance(version);
-  let components = null;
-  let total = authoredMiles(version);
-  if (dose && doseField) {
-    const next = Number(doseField.value);
-    if (!(next > 0)) { error.textContent = 'The work needs a distance.'; return; }
-    components = (version.components || []).slice().sort((a, b) => a.position - b.position)
-      .map((part) => {
-        const wire = {
-          role: part.role, shape: part.shape, position: part.position,
-          ...(part.distance != null ? { distance: Number(part.distance), distanceUnit: part.distance_unit } : {}),
-          ...(part.duration_seconds != null ? { durationSeconds: part.duration_seconds } : {}),
-          ...(part.pace_low_seconds != null ? { paceLowSeconds: part.pace_low_seconds } : {}),
-          ...(part.pace_high_seconds != null ? { paceHighSeconds: part.pace_high_seconds } : {}),
-          ...(part.recovery_kind ? { recoveryKind: part.recovery_kind } : {}),
-          ...(part.recovery_seconds != null ? { recoverySeconds: part.recovery_seconds } : {}),
-          ...(part.repeat_count != null ? { repeatCount: part.repeat_count } : {}),
-          // Eligibility travels with the piece. Without this a dose edit would
-          // silently un-eligible the component and the number would only be seen
-          // to be wrong when a rung failed to land.
-          ...(part.counts_toward_mark_id ? { countsTowardMarkId: part.counts_toward_mark_id } : {})
-        };
-        if (part.id === dose.id) wire.distance = next;
-        return wire;
-      });
-    // The total follows the parts. This is the rule the whole 4 September
-    // normalisation existed to establish, and the editor must not be the one
-    // place that breaks it.
-    total = components.reduce((sum, part) => {
-      const reps = part.shape === 'repetitions' ? (part.repeatCount || 1) : 1;
-      if (part.distance != null) {
-        return sum + (part.distanceUnit === 'km' ? part.distance * 0.621371 : part.distance) * reps;
-      }
-      if (part.durationSeconds != null) return sum + (part.durationSeconds * reps) / (part.paceLowSeconds || 525);
-      return sum;
-    }, 0);
-    total = Number(total.toFixed(2));
-  }
+  if (dose && doseField && !(Number(doseField.value) > 0)) { error.textContent = 'The work needs a distance.'; return; }
+  const payload = quickRevision(version, dose, {
+    title,
+    reason,
+    dose: doseField ? Number(doseField.value) : null,
+    intent: document.getElementById('rvIntent').value.trim(),
+    details: document.getElementById('rvDetails').value.trim()
+  });
 
   const button = document.getElementById('shSave');
   button.disabled = true; error.textContent = '';
   try {
-    await reviseSession(pending.sessionId, {
-      title,
-      intent: document.getElementById('rvIntent').value.trim() || null,
-      changeReason: reason,
-      details: document.getElementById('rvDetails').value.trim() || null,
-      prescribedDistance: total,
-      distanceUnit: version?.distance_unit || 'mi',
-      components
-    });
+    await reviseSession(pending.sessionId, payload);
     // The question, after the work. A revision that changed the session and left
     // the ask behind is the failure this guard exists for.
     if (askField && askField.value !== 'keep') {

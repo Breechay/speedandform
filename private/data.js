@@ -1,6 +1,7 @@
 import { supabase } from './supabase-client.js';
 import { deliveryOverviewFor } from './delivery-status.js';
 import { selfAuditSessionCopy, prescriptionPresentationIssues } from './session-editorial-standard.mjs';
+import { revisionArguments } from './revision-arguments.mjs';
 import { normalizeNewAthlete, existingAthleteMatch, normalizeInviteEmail } from './athlete-onboarding.mjs';
 
 // Shared publication boundary: both the Console editor and Labs call these
@@ -31,6 +32,16 @@ async function preflightSessionPublication(payload, previousSessionId = null) {
   }
 }
 
+// The version being revised: whatever a save does not mention is sent back from here.
+async function currentVersion(sessionId) {
+  const { data, error } = await supabase.from('planned_session_versions')
+    .select('intent,details,prescribed_distance,distance_unit,prescribed_duration_minutes,rpe_low,rpe_high')
+    .eq('planned_session_id', sessionId).order('version_number', { ascending: false }).limit(1).maybeSingle();
+  if (error) throw error;
+  if (!data) throw new Error('Publication hold: the session has no current version. Reread the athlete.');
+  return data;
+}
+
 async function readbackSessionPublication(sessionId, payload, expectedVersionId = null) {
   const { data: versions, error } = await supabase.from('planned_session_versions')
     .select('id,version_number,planned_session_id,title,intent,details,prescribed_distance,distance_unit')
@@ -39,7 +50,7 @@ async function readbackSessionPublication(sessionId, payload, expectedVersionId 
   const latest = versions?.[0];
   if (!latest || (expectedVersionId && latest.id !== expectedVersionId) ||
       latest.title !== String(payload.title || '').trim() ||
-      latest.intent !== String(payload.intent || '').trim()) {
+      String(latest.intent || '').trim() !== String(payload.intent || '').trim()) {
     throw new Error('Saved; publication readback disagrees with the returned version. Reread before retrying; do not duplicate the write.');
   }
   return { sessionId, versionId: latest.id, versionNumber: latest.version_number,
@@ -1308,19 +1319,10 @@ export async function setSessionAsk(plannedSessionId, checkpointId) {
 
 export async function reviseSession(plannedSessionId, payload) {
   await preflightSessionPublication(payload, plannedSessionId);
-  const { data, error } = await supabase.rpc('revise_session', {
-    p_planned_session_id: plannedSessionId,
-    p_title: payload.title,
-    p_intent: payload.intent,
-    p_change_reason: payload.changeReason || '',
-    p_prescribed_distance: payload.prescribedDistance || null,
-    p_distance_unit: payload.prescribedDistance ? (payload.distanceUnit || 'mi') : null,
-    p_prescribed_duration_minutes: payload.prescribedDurationMinutes || null,
-    p_rpe_low: payload.rpeLow || null,
-    p_rpe_high: payload.rpeHigh || null,
-    p_components: payload.components ?? null,
-    p_details: payload.details || null
-  });
+  const previous = await currentVersion(plannedSessionId);
+  // A blank intent keeps the sentence the session already had.
+  if (!payload.intent) payload = { ...payload, intent: previous.intent };
+  const { data, error } = await supabase.rpc('revise_session', revisionArguments(plannedSessionId, payload, previous));
   if (error) throw error;
   return { id: data, publication: await readbackSessionPublication(plannedSessionId, payload, data) };
 }

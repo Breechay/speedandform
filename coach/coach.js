@@ -1,6 +1,7 @@
 import { selfAuditSessionCopy, prescriptionPresentationIssues } from '/private/session-editorial-standard.mjs';
 import { bindAccountSecurity, authErrorMessage, getAccessContext, rememberWorkspace, renderDoorway, signOut } from '/private/auth.js';
 import { activatePublishedGlutePriority, addPrivateNote, authorInitialTrainingBlock, authorSession, canAuthorCoachAthletes, createCoachAthlete, createAthleteInvite, decideConfidence, proofCoverage, setConfidence, setEstablishedProofState, createDirection, createRead, editFiledSession, fileForAthlete, fileCoachStrengthDuration, loadCoachStrengthDays, judgeClaim, moveCheckpoint, loadAthleteRecord, loadAttentionFor, loadCoachRoster, loadCoachCopyReview, publishCoachEditorialCopy, publishRecordExcerpt, publishReviewAndDirection, rescheduleSession, resolveCoachTask, reviseSession, scheduleTrainingBlock } from '/private/data.js';
+import { emptiedFields } from '/private/revision-arguments.mjs';
 import { existingAthleteMatch, newYorkWeekMonday, normalizeNewAthlete } from '/private/athlete-onboarding.mjs';
 import { buildEditorialProposal, STRENGTH_EMPHASIS, suggestRunIntent, validateAthleteCopy } from '/private/editorial-copy.js';
 import { directionWords, escapeHtml, formatDate } from '/private/record.js';
@@ -2332,6 +2333,9 @@ sessionForm.addEventListener('submit', async (event) => {
     status.className = 'status-message error';
     return;
   }
+  // The form opens filled in, so a field now empty was emptied on purpose.
+  if (revisingSessionId) payload.clear = emptiedFields(
+    selectedRecord.sessions.find(session => session.id === revisingSessionId)?.currentVersion, payload);
   button.disabled = true; status.textContent = 'Saving.';
   try {
     if (revisingSessionId) await reviseSession(revisingSessionId, payload);
