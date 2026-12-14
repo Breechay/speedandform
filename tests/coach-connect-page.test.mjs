@@ -28,7 +28,7 @@ test('refusal carries the error and no code', () => {
 test('the connector addresses on the site reach the function, ahead of every other rule', () => {
   const rules = read('_redirects').split('\n').filter((line) => line && !line.startsWith('#')).map((line) => line.split(/\s+/));
   const fn = 'https://pbgsjjegycacodiltbhn.supabase.co/functions/v1/coaching-mcp';
-  assert.deepEqual(rules.slice(0, 6), [
+  assert.deepEqual(rules.slice(0, 10), [
     ['/mcp/coaching', `${fn}/mcp`, '200!'],
     // The function advertises <site>/oauth/<name>, so the site must forward exactly these.
     ...['authorize', 'token', 'register', 'revoke'].map((n) => [`/oauth/${n}`, `${fn}/oauth/${n}`, '200!']),
