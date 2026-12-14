@@ -32,15 +32,21 @@ function choice(type, name, value, text, checked = false) {
 async function consent(status) {
   const info = await rpc('coaching_connector_request', { p_request: request });
   const write = info.asks_write ? choice('checkbox', 'write', 'yes', 'Also save the changes I ask for in chat') : null;
-  // Athletes are named one by one. There is no "everyone", so a new athlete is never included by default.
+  // Athletes are named one by one unless the coach ticks "all", which also takes in athletes who join later.
+  const all = info.athletes.length ? choice('checkbox', 'all', 'all', 'All my athletes, including new ones') : null;
   const scope = el('fieldset', {}, el('legend', { textContent: 'Which athletes' }),
     info.test_athletes_only && el('p', { className: 'fine', textContent: 'Test accounts only for now.' }),
+    all,
     el('div', { className: 'people' },
       ...info.athletes.map((a) => choice('checkbox', 'athlete', a.id, a.test ? `${a.name} (test account)` : a.name))),
     !info.athletes.length && el('p', { textContent: 'None available.' }));
 
+  const boxes = () => [...scope.querySelectorAll('input[name="athlete"]')];
+  all?.querySelector('input').addEventListener('change', (event) => {
+    boxes().forEach((input) => { input.checked = event.target.checked; input.disabled = event.target.checked; });
+  });
   const answer = async (approve) => {
-    const chosen = [...scope.querySelectorAll('input:checked')].map((input) => input.value);
+    const chosen = boxes().filter((input) => input.checked).map((input) => input.value);
     if (approve && !chosen.length) { status.textContent = 'Choose at least one athlete.'; return; }
     allow.disabled = refuse.disabled = true;
     try {
@@ -51,6 +57,7 @@ async function consent(status) {
         p_approve: approve,
         p_allow_write: Boolean(write?.querySelector('input').checked),
         p_athletes: approve ? chosen : null,
+        p_all: Boolean(all?.querySelector('input').checked),
       });
       window.location.assign(returnAddress(decided, issuer));
     } catch (error) {
@@ -124,7 +131,7 @@ async function connections(status) {
   }
   section.append(el('ul', {}, ...grants.map((g) => {
     const reach = [g.can_write ? 'reads and saves' : 'reads only',
-      g.athletes === 1 ? '1 athlete' : `${g.athletes} athletes`,
+      g.all ? `all your athletes (${g.athletes})` : g.athletes === 1 ? '1 athlete' : `${g.athletes} athletes`,
       g.last_used_at ? `last used ${new Date(g.last_used_at).toLocaleDateString()}` : 'not used yet'].join(' · ');
     const item = el('li', {}, el('span', {}, el('strong', { textContent: g.client_name }), el('br'), el('span', { className: 'fine', textContent: reach })));
     item.append(el('button', { type: 'button', className: 'button', textContent: 'Disconnect', onclick: async () => {
