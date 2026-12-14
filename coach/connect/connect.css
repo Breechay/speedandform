@@ -4,9 +4,14 @@
 .connect fieldset { border: 0; padding: 0; margin: 24px 0 0; }
 .connect legend { font-weight: 650; padding: 0; margin-bottom: 6px; }
 .connect label.choice { display: flex; gap: 10px; align-items: baseline; padding: 7px 0; font-size: 16px; }
-.connect .people { margin-left: 26px; max-height: 260px; overflow: auto; }
+.connect .people { max-height: 260px; overflow: auto; }
 .connect .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
 .connect .actions button, .connect li button { min-height: 44px; }
 .connect .fine { font-size: 14px; opacity: .75; }
 .connect ul { list-style: none; padding: 0; }
 .connect li { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 10px 0; }
+.connect dl { margin: 24px 0; }
+.connect dt { font-weight: 650; margin-top: 16px; }
+.connect dd { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.connect dd span { display: block; }
+.connect dd .was { text-decoration: line-through; opacity: .55; }

@@ -1,11 +1,15 @@
-// Where a coach lets an assistant (ChatGPT, or another MCP client) read and revise plans as them, and takes it back.
-// The assistant never sees this session: the database issues it a token of its own.
+// Where a coach lets an assistant (ChatGPT, or another MCP client) read and revise plans as them, approves each
+// change before it is saved, and takes the connection back. The assistant never sees this session: the database
+// issues it a token of its own, and only this signed-in page can approve a change.
 import { supabase } from '/private/supabase-client.js';
 import { authErrorMessage, getAccessContext, renderDoorway } from '/private/auth.js';
 import { returnAddress } from './return-address.mjs';
+import { changeRows } from './change-rows.mjs';
 
 const root = document.getElementById('connect');
-const request = new URLSearchParams(window.location.search).get('request');
+const query = new URLSearchParams(window.location.search);
+const request = query.get('request');
+const approval = query.get('approve');
 
 // Everything from the database is written as text: the assistant chose its own name.
 function el(tag, props = {}, ...children) {
@@ -28,19 +32,16 @@ function choice(type, name, value, text, checked = false) {
 async function consent(status) {
   const info = await rpc('coaching_connector_request', { p_request: request });
   const write = info.asks_write ? choice('checkbox', 'write', 'yes', 'Also save changes I approve') : null;
-  const people = el('div', { className: 'people', hidden: true },
-    ...info.athletes.map((a) => choice('checkbox', 'athlete', a.id, a.test ? `${a.name} (test account)` : a.name)));
+  // Athletes are named one by one. There is no "everyone", so a new athlete is never included by default.
   const scope = el('fieldset', {}, el('legend', { textContent: 'Which athletes' }),
-    choice('radio', 'scope', 'all', 'Everyone I coach', true),
-    choice('radio', 'scope', 'some', 'Only the ones I choose'), people);
-  scope.addEventListener('change', (event) => {
-    if (event.target.name === 'scope') people.hidden = event.target.value !== 'some';
-  });
+    info.test_athletes_only && el('p', { className: 'fine', textContent: 'Test accounts only for now.' }),
+    el('div', { className: 'people' },
+      ...info.athletes.map((a) => choice('checkbox', 'athlete', a.id, a.test ? `${a.name} (test account)` : a.name))),
+    !info.athletes.length && el('p', { textContent: 'None available.' }));
 
   const answer = async (approve) => {
-    const some = scope.querySelector('input[value="some"]').checked;
-    const chosen = [...people.querySelectorAll('input:checked')].map((input) => input.value);
-    if (approve && some && !chosen.length) { status.textContent = 'Choose at least one athlete.'; return; }
+    const chosen = [...scope.querySelectorAll('input:checked')].map((input) => input.value);
+    if (approve && !chosen.length) { status.textContent = 'Choose at least one athlete.'; return; }
     allow.disabled = refuse.disabled = true;
     try {
       // Read before deciding: a failure here must not leave an answered request behind.
@@ -49,7 +50,7 @@ async function consent(status) {
         p_request: request,
         p_approve: approve,
         p_allow_write: Boolean(write?.querySelector('input').checked),
-        p_athletes: some && approve ? chosen : null,
+        p_athletes: approve ? chosen : null,
       });
       window.location.assign(returnAddress(decided, issuer));
     } catch (error) {
@@ -69,6 +70,50 @@ async function consent(status) {
     el('div', { className: 'actions' }, allow, refuse));
 }
 
+const WHAT = { session_revision: 'Session change', week_explanation: 'Week explanation', athlete_note: 'Athlete note' };
+const STATE = {
+  approved: 'Approved. Go back to the assistant and tell it to save.',
+  saved: 'Saved.',
+  refused: 'Refused. Nothing was saved.',
+  expired: 'Expired. Ask the assistant to preview it again.',
+  out_of_date: 'The plan changed since this was previewed. Ask the assistant to preview it again.',
+  disconnected: 'That assistant is no longer connected.',
+};
+
+async function change(status) {
+  const info = await rpc('coaching_connector_approval', { p_approval: approval });
+  const rows = changeRows(info);
+  const section = el('section', {},
+    el('h1', { textContent: `${WHAT[info.operation] ?? 'Change'} for ${info.athlete_name}` }),
+    el('p', { textContent: [info.subject, `asked by ${info.client_name}`].filter(Boolean).join(' · ') }),
+    el('dl', {}, ...rows.flatMap((row) => [
+      el('dt', { textContent: row.label }),
+      el('dd', {},
+        row.before !== null && el('span', { className: 'was', textContent: row.before }),
+        el('span', { textContent: row.after })),
+    ])),
+    el('p', { className: 'fine', textContent: `${info.athlete_name} can read this once it is saved.` }));
+  if (info.state !== 'waiting') {
+    section.append(el('p', { textContent: STATE[info.state] ?? info.state }));
+    return section;
+  }
+  const answer = async (approve) => {
+    yes.disabled = no.disabled = true;
+    try {
+      const state = await rpc('coaching_connector_approve', { p_approval: approval, p_approve: approve });
+      actions.replaceWith(el('p', { textContent: STATE[state] }));
+    } catch (error) {
+      status.textContent = error.message;
+      yes.disabled = no.disabled = false;
+    }
+  };
+  const yes = el('button', { type: 'button', className: 'button primary', textContent: 'Approve this change', onclick: () => answer(true) });
+  const no = el('button', { type: 'button', className: 'button', textContent: 'Refuse', onclick: () => answer(false) });
+  const actions = el('div', { className: 'actions' }, yes, no);
+  section.append(actions);
+  return section;
+}
+
 async function connections(status) {
   const grants = await rpc('coaching_connector_grants');
   const section = el('section', {}, el('h2', { textContent: 'Connected assistants' }));
@@ -78,7 +123,7 @@ async function connections(status) {
   }
   section.append(el('ul', {}, ...grants.map((g) => {
     const reach = [g.can_write ? 'reads and saves' : 'reads only',
-      g.athletes === null ? 'everyone you coach' : `${g.athletes} chosen`,
+      g.athletes === 1 ? '1 athlete' : `${g.athletes} athletes`,
       g.last_used_at ? `last used ${new Date(g.last_used_at).toLocaleDateString()}` : 'not used yet'].join(' · ');
     const item = el('li', {}, el('span', {}, el('strong', { textContent: g.client_name }), el('br'), el('span', { className: 'fine', textContent: reach })));
     item.append(el('button', { type: 'button', className: 'button', textContent: 'Disconnect', onclick: async () => {
@@ -99,8 +144,9 @@ async function start() {
   const status = el('p', { className: 'status-message error', role: 'status' });
   const page = el('div', { className: 'connect' });
   root.replaceChildren(page);
-  if (request) {
-    try { page.append(await consent(status)); }
+  const view = approval ? change : request ? consent : null;
+  if (view) {
+    try { page.append(await view(status)); }
     catch (error) { status.textContent = error.message; }
   }
   page.append(status, await connections(status));

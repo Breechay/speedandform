@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { returnAddress } from '../coach/connect/return-address.mjs';
+import { changeRows } from '../coach/connect/change-rows.mjs';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
@@ -42,4 +43,22 @@ test('the consent page runs under the coach policy: no inline script or style', 
   assert.equal(/<script(?![^>]*\bsrc=)/.test(html), false);
   assert.equal(/<style|\sstyle=/.test(html), false);
   assert.equal(/innerHTML/.test(read('coach/connect/connect.js')), false);
+});
+
+test('the approval lists every field that moves, old and new, and nothing that does not', () => {
+  const rows = changeRows({
+    operation: 'session_revision', changes: {},
+    before: { version: { title: 'Steady', rpe_low: 3, details: 'Warm up.' }, components: [{ position: 1, role: 'work', distance: 6 }] },
+    after: { version: { title: 'Steady', rpe_low: 4, details: null }, components: [{ position: 1, role: 'work', distance: 5 }] },
+  });
+  assert.deepEqual(rows.map((row) => row.label), ['Details', 'Effort from', 'Steps']);
+  assert.deepEqual(rows[0], { label: 'Details', before: 'Warm up.', after: 'empty' });
+});
+
+test('a note shows the words to be saved and the words they replace', () => {
+  const [note] = changeRows({
+    operation: 'athlete_note', changes: { facet: 'means', observation: 'New.', supersedes: 'n1', observed_on: '2026-12-14' },
+    before: { current: [{ id: 'n1', observation: 'Old.' }] },
+  });
+  assert.deepEqual(note, { label: 'Note (means)', before: 'Old.', after: 'New.' });
 });
