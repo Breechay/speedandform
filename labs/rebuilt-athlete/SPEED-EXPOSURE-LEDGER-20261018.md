@@ -393,3 +393,18 @@ All 92 selected segments recomputed: 21628.976 s, bands 258.937 / 4437.879 / 792
 FORM receipt: 10.01 mi, 4913 s, HR 145/188. Linked FIT-derived run: 16097.7 m, 4909 s timer, 6014 s elapsed; source scopes differ by four seconds, do not force reconciliation. Full-mile bin 9: 1609.3 m, 446.7 s timer, pace 446.7 s/mi, HR 130, cadence 166.9 spm, contact 258.4 ms, step length 1.251 m; elapsed 826.7 s, so not an uninterrupted effort. This is the only full-mile bin below the 463 s/mi exclusive cutoff. Add once as mixed-pace full-mile exposure, not as a measured stride or continuous work bout. Exclude overlapping km/lap bins, whole receipt and 4.4 m trailing lap. No distinct stride splits or speed sample series in the linked evidence; bridge-stride time, number actually completed and exact time at speed remain unavailable from these measurements, not zero.
 
 Weekly selected exposure Dec 7–13: 2594.7 s (43:14.7), ten segments; 74 / 635 / 1439 / 446.7 s in half-open minute bands. Cumulative graph independently recalculated from all 93 entries: 22075.676 s (6:07:55.676), bands 258.937 / 4437.879 / 7920.160 / 9458.700 s. Through Dec 13. Distinct measured segments, not sample-based time at speed. Graph committed and public projection updated; static website release not performed.
+
+
+## December 15 · Three measured threshold work laps
+
+FORM read Dec 15, 18:44 Miami. Published 3 × 6 min at 6:10–6:20/mi, 60 s standing recovery, 20 min warm-up and 15 min cool-down. Completion 4.05 mi, 1646 s, HR 148/176; linked FIT-derived aggregate 6524.7 m, 1647 s timer, 2705 s elapsed. Preserve source scopes; do not force a one-second reconciliation. Three work-labelled laps match linked laps 2/4/6 at 360 s each.
+
+| Work rep | Recorded metres | Pace s/mi | Avg / max HR | Cadence spm | Contact ms | Step m |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 1560.5 | 371.3 | 160.4 / 176 | 174.3 | 225.7 | 1.483 |
+| 2 | 1601.6 | 361.7 | 153.4 / 165 | 175.8 | 220.7 | 1.493 |
+| 3 | 1597.8 | 362.6 | 166.7 / 171 | 174.2 | 223.8 | 1.510 |
+
+18:00 over 4759.9 m, about 6:05/mi on measured distance. Only rep 1 is literally in band. Recoveries between work laps: 2 s timer each, 63/57 s elapsed; off-timer movement/posture unknown. An additional 2 s timer/44 s elapsed transition follows rep 3. Linked warm-up-labelled lap 83 s timer/625 s elapsed and cool-down 478 s timer/836 s elapsed; neither proves the full assigned dose was performed. No RPE, subsequent recovery or raw sample histogram established. Compared with Dec 8 rep 3 (371.8 s/mi, 360 s, HR 174.3, cadence 173.6, contact 227.1 ms, step 1.484 m), today's first rep shows lower HR at near-matched pace/duration and similar mechanics; different rep order, warm-up recording, sensor/conditions and prior recovery prevent an economy conclusion. Do not infer cause or progress training pace from one pair.
+
+Add exactly three work laps, no overlapping mile/km bins, warm-up, recovery or whole activity. All 96 graph entries independently recalculated: 23155.676 s (6:25:55.676), bands 258.937 / 4437.879 / 9000.160 / 9458.700 s in half-open [0,300), [300,360), [360,420), [420,463) s/mi. Week to date 1080 s over three measured work pieces; through Dec 15. Public pace_exposure updated and read back on published singleton; graph committed separately, no editorial deployment. Selected segment-average exposure is not sample-based time at speed.
