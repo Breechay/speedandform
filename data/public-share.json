@@ -99,14 +99,27 @@
     "dark": false
   },
   "form/index.html": {
-    "image": "/og/app-running-20261012.jpg",
-    "alt": "Speed & Form: Running. Know today’s run.",
-    "title": "Running Plan App for iPhone | Speed & Form: Running",
-    "description": "Train with direction. Keep your running plan, session details, completed work and next race together. Free to download on iPhone and iPad.",
+    "image": "/form/share.jpg",
+    "alt": "FORM. A clear week. Your next step.",
+    "title": "FORM | Running and Strength Training App for iPhone",
+    "description": "Plan your running and strength training, see today’s workout and review your progress with FORM for iPhone.",
     "headline": [
-      "Know today’s run."
+      "A clear week.",
+      "Your next step."
     ],
-    "label": "SPEED & FORM: RUNNING",
+    "label": "FORM",
+    "dark": true,
+    "custom": true
+  },
+  "form/coaches/index.html": {
+    "image": "/form/coaches/share.jpg",
+    "alt": "FORM for coaches. Two runners training together.",
+    "title": "FORM for Coaches | Running, Strength and Nutrition",
+    "description": "Coaching software for running and strength coaches. See how to adjust a training week using splits, athlete feedback, lifts and a nutrition plan.",
+    "headline": [
+      "FORM for coaches"
+    ],
+    "label": "FORM",
     "dark": true,
     "custom": true
   },
