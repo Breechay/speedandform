@@ -1,0 +1,51 @@
+.welcome{display:grid;grid-template-columns:49% 51%;align-items:end;padding-block:clamp(28px,4vw,68px) 70px;row-gap:24px}
+.role{font-size:18px;color:var(--blue);font-weight:550;margin:0 0 20px}
+.welcome h1{font-size:clamp(48px,6.7vw,90px);line-height:1.01;letter-spacing:-.055em;font-weight:640;color:var(--ink)}
+.welcome-copy p:last-child{font-size:clamp(20px,2.1vw,29px);line-height:1.36;margin-bottom:10px}
+.opening-art{grid-column:2;grid-row:1/3;align-self:center;position:relative;display:grid;place-items:center;overflow:hidden;mask-image:linear-gradient(black 77%,transparent 100%)}
+.opening-art strong,.bendstage strong{position:absolute;font-size:min(16vw,208px);font-weight:730;letter-spacing:-.067em;opacity:.04}
+.opening-art img{width:67%;height:auto;position:relative;transform:rotate(-5deg)}
+.opening-links{align-self:start;display:flex;gap:12px;flex-wrap:wrap}
+.more{display:flex;border:1px solid var(--rule);border-radius:16px;align-items:center;justify-content:space-between;gap:20px;padding:14px 22px;font-weight:550;font-size:17px}
+.route,.questions,.club,.coaches{border-top:1px solid var(--rule)}
+.route h2,.night h2,.food h2,.club h2,.lift h2{margin-top:16px}
+.route .switch{max-width:430px}.milestone{color:var(--blue);font-weight:570;font-size:18px;margin:14px 0 0}
+.bendstage{aspect-ratio:390/360;position:relative;isolation:isolate;container-type:inline-size;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.bendstage>*{position:absolute}.bendstage strong{top:25%;left:50%;transform:translateX(-50%);font-size:36cqw}
+.bendstage svg{width:100%;inset:0}.bendpath{fill:#e3e1da;transform-origin:512px 512px}
+.bendstage img{width:29%;left:35%;top:11%;transform:rotate(-6deg)}
+.bendlabels{inset:0;font-size:clamp(15px,4.6cqw,23px);line-height:1.28}
+.bendlabels div{position:absolute}.past{left:9%;bottom:23%}.ahead{right:8%;top:30%;text-align:right}.bendlabels b,.you{display:block;color:var(--blue);font-weight:600;font-size:.85em}
+.you{top:61%;left:57%;font-size:clamp(13px,3.9cqw,19px)}
+.bendstage circle{transition:fill .35s,stroke-width .35s}.bendstage .lit{fill:var(--blue);stroke-width:6}
+.textlink,.questions details a,#week dd a{color:var(--blue);font-weight:590}
+#week dt:nth-of-type(4),#week dd:nth-of-type(4){background:#e6e8e6}
+#week dt:nth-of-type(4){padding-left:10px}#week dd:nth-of-type(4){padding-right:10px}
+#session-details .labels{margin-top:0}#session-details .splits{margin-bottom:38px}
+#session-details blockquote{font-size:clamp(22px,2vw,30px);margin-bottom:0}
+.lift img{opacity:.92}.lift .labels{border-top:1px solid var(--rule);padding-top:18px;margin:24px 0 4px;font-size:20px}
+.lift div+div p{font-size:17px;margin:4px 0 0}
+.club img{border-radius:18px}.coaches img{max-width:390px;margin:auto;mix-blend-mode:multiply}
+.questions .primary{margin-top:28px}summary{cursor:pointer;font-size:20px;font-weight:580;padding-block:20px}
+details{border-bottom:1px solid var(--rule)}details p{margin:0 0 24px;font-size:18px}
+@media(max-width:780px){
+.welcome{grid-template-columns:1fr;gap:12px;padding:26px 0 48px;max-width:540px}
+.opening-art{grid-area:auto}.opening-art img{height:clamp(215px,34svh,350px);width:auto}.opening-art strong{font-size:min(32vw,178px)}
+.role{margin:0 0 10px;font-size:16px}.welcome h1{font-size:clamp(39px,11.5vw,62px)}
+.welcome-copy p:last-child{margin:14px 0 0}.opening-links a{width:100%;font-size:16px}
+.bendstage{width:110%;margin:0 -5%}.route .switch button{font-size:14px}
+}
+@media(prefers-reduced-motion:no-preference){
+.welcome-copy,.opening-links{animation:words .7s var(--ease) both}
+.opening-links{animation-delay:.25s}.opening-art img{animation:stride 1s var(--ease) .12s both}
+.opening-art strong{animation:ghost .9s ease .16s both}
+.bendstage.play .bendpath{animation:become 1.25s var(--ease) both}
+.bendstage.play .lane{stroke-dasharray:1;animation:draw .75s .5s var(--ease) both}
+.bendstage.play strong{animation:ghost .9s .34s both}
+.bendstage.play :is(circle,.bendlabels,.you){animation:words .55s .68s var(--ease) both}
+.bendstage.play img{animation:land .72s var(--ease) both}@keyframes land{from{translate:0 5px}}
+.route:focus-within *{animation:none!important}
+@keyframes become{0%,14%{transform:rotate(13deg) scale(.19);fill:#1b1e22}80%,100%{transform:none;fill:#e3e1da}}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+}
+@media(prefers-reduced-motion:reduce){.bendstage circle{transition:none}}
