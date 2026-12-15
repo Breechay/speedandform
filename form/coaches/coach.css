@@ -64,3 +64,17 @@ html{scroll-behavior:smooth}
 @media(max-width:375px){header nav{gap:10px}.logo{gap:6px}.logo svg{width:21px}.primary{padding:14px;font-size:15px}}
 /* Keep the FORM menu entrance on the track. */
 #site-menu .sf-menu-hero>img{content:url("/media/library/raw-curve-dawn-600.webp")}
+.store-link{display:table;color:var(--blue);font-weight:560;font-size:17px;padding:14px 0}
+.store-link span{display:inline-block;margin-left:6px}
+@media(prefers-reduced-motion:no-preference){
+  .opening-art strong,.intro .road strong,.meal img,.lift img,#change figure img,.club img,.end img{translate:0 var(--drift,0px)}
+  .welcome .opening-art img{transform:translateY(var(--drift,0px)) rotate(-5deg)}
+  .meal img{scale:1.13}
+  .store-link span{transition:translate .35s var(--ease)}
+  .store-link:hover span{translate:3px -3px}
+  .road circle{transform-box:fill-box;transform-origin:center;transition:scale .45s var(--ease),fill .35s}
+  .road[data-stop="0"] circle:first-child,.road[data-stop="2"] circle:last-child{scale:1.25}
+}
+@media(prefers-reduced-motion:reduce){
+  .primary:hover,.primary:hover span{transform:none}
+}

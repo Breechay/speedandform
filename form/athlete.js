@@ -32,6 +32,7 @@ const notes=[
 ];
 function focusWeek(i){
   road.dataset.stop=i;
+  drawTo(i);
   preview.querySelector('.step').textContent=notes[i];
 }
 choose(road,focusWeek);
@@ -45,3 +46,30 @@ road.addEventListener('touchend',e=>{
   }
   start=null;
 },{passive:true});
+
+// Draw from today towards the chosen milestone, including backwards.
+const journey=road.querySelector('.journey');
+const path=road.querySelector('#route');
+const length=path.getTotalLength();
+function nearest(x,y){
+  let at=0,best=Infinity;
+  for(let d=0;d<=length;d+=2){
+    const point=path.getPointAtLength(d);
+    const error=(point.x-x)**2+(point.y-y)**2;
+    if(error<best){best=error;at=d;}
+  }
+  return at;
+}
+const today=nearest(165,283);
+const ends=[nearest(93,330),today,nearest(293,56)];
+function drawTo(index){
+  const end=ends[index];
+  const dash=d=>'0 '+Math.min(d,today)+' '+Math.abs(d-today)+' '+(length+1);
+  journey.setAttribute('stroke-dasharray',dash(end));
+  journey.style.visibility=end===today?'hidden':'visible';
+  journey.getAnimations?.().forEach(animation=>animation.cancel());
+  if(motion.matches || !journey.animate || end===today)return;
+  journey.animate([{strokeDasharray:dash(today)},{strokeDasharray:dash(end)}],
+    {duration:650,easing:'cubic-bezier(.22,1,.36,1)'});
+}
+drawTo(1);

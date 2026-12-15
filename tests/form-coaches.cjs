@@ -25,3 +25,8 @@ assert.ok(read('form/athlete.css').includes('prefers-reduced-motion'));
 for(const f of ['form/coaches/coach.css','form/athlete.css'])assert.doesNotMatch(read(f),/mix-blend-mode:multiply|bendstage|@keyframes become/);
 for(let i=0;i<5;i++)assert.ok(app.includes('aria-controls="view'+i+'"')&&app.includes('id="view'+i+'"'));
 assert.match(app,/Tuesday lift/);
+for(const page of [app,read('form/coaches/index.html')]){
+  assert.match(page,/<a [^>]*href="https:\/\/apps\.apple\.com\/us\/app\/speed-form\/id6761313085"/);
+  assert.match(page,/defer src="\/form\/depth.js"/);
+}
+assert.match(read('form/depth.js'),/prefers-reduced-motion/);
