@@ -9,36 +9,39 @@ if ('IntersectionObserver' in window && !motion.matches) {
   }, {threshold: .08});
   document.querySelectorAll('.chapter:not(.route)').forEach(section => observer.observe(section));
 }
-// Example plan. The athlete's position stays fixed when a different week is selected.
-const stage = document.querySelector('.bendstage');
-const lane = stage.querySelector('.lane');
-const stones = stage.querySelectorAll('circle');
-[.16,.67,.89].forEach((fraction,i)=>{
-  const point=lane.getPointAtLength(lane.getTotalLength()*fraction);
-  stones[i].setAttribute('cx',point.x);
-  stones[i].setAttribute('cy',point.y);
-});
-const switcher=document.querySelector('.switch');
-const weeks=[
- ['Two weeks ago · 5K','Week 8','80 min easy'],
- ['This week · Sunday’s long run','Sunday','80 min easy'],
- ['Four weeks ahead · Half marathon','Week 12','Half marathon']
-];
-const buttons=switcher.querySelectorAll('button');
-buttons.forEach((button,index)=>button.addEventListener('click',()=>{
-  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
-  stones.forEach((stone,i)=>stone.classList.toggle('lit',i===index));
-  document.querySelector('.milestone').textContent=weeks[index][0];
-  stage.querySelector('.ahead b').textContent=weeks[index][1];
-  stage.querySelector('.ahead').lastChild.textContent=weeks[index][2];
-}));
-switcher.hidden=false;
-if ('IntersectionObserver' in window && !motion.matches) {
-  const once=new IntersectionObserver(entries=>{
-    if(entries.some(e=>e.isIntersecting)){
-      stage.classList.add('play');
-      once.disconnect();
-    }
-  },{threshold:.26});
-  once.observe(stage);
+const preview = document.querySelector('.device');
+function choose(group, update) {
+  const buttons = [...group.querySelectorAll('button')];
+  buttons.forEach((button,i)=>button.addEventListener('click',()=>{
+    buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+    update(i);
+  }));
+  group.hidden=false;
 }
+choose(preview.querySelector('.dock'),i=>{
+  preview.querySelectorAll('.screen').forEach((panel,j)=>panel.hidden=i!==j);
+});
+choose(preview.querySelector('.switch'),i=>{
+  preview.querySelectorAll('.menu').forEach((menu,j)=>menu.hidden=i!==j);
+});
+const road=preview.querySelector('.road');
+const notes=[
+  'Two weeks ago · 18 minutes of intervals. Last Thursday you added a minute to each rep.',
+  'This week · 24 minutes of intervals. Sunday’s 80 minutes are all easy.',
+  'Four weeks ahead · Half marathon. The intervals build time at a harder effort. Long runs build time on your feet.'
+];
+function focusWeek(i){
+  road.dataset.stop=i;
+  preview.querySelector('.step').textContent=notes[i];
+}
+choose(road,focusWeek);
+let start;
+road.addEventListener('touchstart',e=>start=e.touches[0],{passive:true});
+road.addEventListener('touchend',e=>{
+  if(!start)return;
+  const dx=e.changedTouches[0].clientX-start.clientX;
+  if(Math.abs(dx)>45 && Math.abs(dx)>Math.abs(e.changedTouches[0].clientY-start.clientY)){
+    road.querySelectorAll('button')[Math.max(0,Math.min(2,Number(road.dataset.stop)-Math.sign(dx)))].click();
+  }
+  start=null;
+},{passive:true});

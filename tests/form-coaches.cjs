@@ -22,3 +22,6 @@ const app=read('form/index.html');
 for (const term of ['A clear week.', 'Week 12','The road to 13.1','Strength','Body','Team','/form/athlete.js','/form/athlete.css']) assert.ok(app.includes(term),term);
 assert.doesNotMatch(app,/form-landing\.css|44\.5|#07110f|#c9ff36|fl-week-tile/i);
 assert.ok(read('form/athlete.css').includes('prefers-reduced-motion'));
+for(const f of ['form/coaches/coach.css','form/athlete.css'])assert.doesNotMatch(read(f),/mix-blend-mode:multiply|bendstage|@keyframes become/);
+for(let i=0;i<5;i++)assert.ok(app.includes('aria-controls="view'+i+'"')&&app.includes('id="view'+i+'"'));
+assert.match(app,/Tuesday lift/);
