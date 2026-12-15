@@ -27,7 +27,7 @@ choose(preview.querySelector('.switch'),i=>{
 const road=preview.querySelector('.road');
 const notes=[
   'Two weeks ago · 18 minutes of intervals. Last Thursday you added a minute to each rep.',
-  'This week · 24 minutes of intervals. Sunday’s 80 minutes are all easy.',
+  'This week · 24 minutes of intervals. Open Week for the workout or Body for meals around training.',
   'Four weeks ahead · Half marathon. The intervals build time at a harder effort. Long runs build time on your feet.'
 ];
 function focusWeek(i){

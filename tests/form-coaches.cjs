@@ -19,7 +19,7 @@ assert.equal(pdf.subarray(0,5).toString(),'%PDF-');
 assert.ok(pdf.subarray(-50).toString().includes('%%EOF'));
 console.log('Coach and app discovery, menus, share metadata and PDF passed');
 const app=read('form/index.html');
-for (const term of ['A clear week.', 'Week 12','The road to 13.1','Strength','Body','Team','/form/athlete.js','/form/athlete.css']) assert.ok(app.includes(term),term);
+for (const term of ['Run farther.', 'Six more minutes', 'Working Saturday?', 'Week 12','The road to 13.1','Strength','Body','Team','/form/athlete.js','/form/athlete.css']) assert.ok(app.includes(term),term);
 assert.doesNotMatch(app,/form-landing\.css|44\.5|#07110f|#c9ff36|fl-week-tile/i);
 assert.ok(read('form/athlete.css').includes('prefers-reduced-motion'));
 for(const f of ['form/coaches/coach.css','form/athlete.css'])assert.doesNotMatch(read(f),/mix-blend-mode:multiply|bendstage|@keyframes become/);

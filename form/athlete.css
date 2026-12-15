@@ -10,13 +10,11 @@
 .route,.questions,.club,.coaches{border-top:1px solid var(--rule)}
 .route h2,.night h2,.food h2,.club h2,.lift h2{margin-top:16px}
 .textlink,.questions details a,#week dd a{color:var(--blue);font-weight:590}
-#week dt:nth-of-type(4),#week dd:nth-of-type(4){background:#e6e8e6}
-#week dt:nth-of-type(4){padding-left:10px}#week dd:nth-of-type(4){padding-right:10px}
 #session-details .labels{margin-top:0}#session-details .splits{margin-bottom:38px}
 #session-details blockquote{font-size:clamp(22px,2vw,30px);margin-bottom:0}
 .lift img{opacity:.92}.lift .labels{border-top:1px solid var(--rule);padding-top:18px;margin:24px 0 4px;font-size:20px}
 .lift div+div p{font-size:17px;margin:4px 0 0}
-.club img{border-radius:18px}.coaches img{max-width:390px;margin:auto}
+.club img{max-width:390px;margin:auto}
 .questions .primary{margin-top:28px}summary{cursor:pointer;font-size:20px;font-weight:580;padding-block:20px}
 details{border-bottom:1px solid var(--rule)}details p{margin:0 0 24px;font-size:18px}
 @media(max-width:780px){

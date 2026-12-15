@@ -62,3 +62,5 @@ html{scroll-behavior:smooth}
 @keyframes rise{from{transform:scaleY(0)}}
 @keyframes focus{from{transform:scale(1.09)}}
 @media(max-width:375px){header nav{gap:10px}.logo{gap:6px}.logo svg{width:21px}.primary{padding:14px;font-size:15px}}
+/* Keep the FORM menu entrance on the track. */
+#site-menu .sf-menu-hero>img{content:url("/media/library/raw-curve-dawn-600.webp")}
