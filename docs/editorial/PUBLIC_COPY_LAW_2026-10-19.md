@@ -1,6 +1,14 @@
 # FORM public copy law · October 19, 2026
 **Active for public marketing surfaces.** Private coaching remains governed by [VOICE LAW](../VOICE_LAW.md); studies, privacy, terms and the Brand/Media Kit retain their evidence and reference duties.
 
+## What we sell · December 16, 2026 · Brice
+
+Start with what the athlete wants to become or what the coach wants to make possible. Name the problem standing in the way. Show one training decision and the difference it makes. The program and coaching are the product. Use the smallest genuine piece of FORM that proves the point. No feature tours, tab-by-tab pitches or lists of capabilities.
+
+For a vision pitch, describe the future plainly as something we are building. Keep today's coaching, released software, illustrations and measured outcomes distinct. A personal best belongs to the athlete. A single race cannot prove what caused it.
+
+Before approving copy, hide the product name. Can a runner still tell what they want, what is hard today and how their life could change?
+
 ## Present the work. Do not narrate the presentation.
 A photographic composition is not a prompt for more copy. A different section's job can be a different photograph, a measurement, an action, or simply negative space. **Empty space is finished.**
 
