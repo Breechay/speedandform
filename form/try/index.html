@@ -1615,7 +1615,7 @@ body #coach[hidden]{display:none!important}
 .fd-demo .goal38 .g38line{font-size:17px!important;font-weight:550;letter-spacing:-.02em;color:var(--ink)!important;margin:2px 0 0!important;line-height:1.25!important}
 .fd-demo .goal38 .g38when{font-size:13px!important;color:var(--quiet)!important;margin:3px 0 0!important}
 @container(max-width:295px){.fd-demo .goal38 strong{font-size:46px}.fd-demo .goal38 .g38line{font-size:15px!important}}
-</style><style>.isl38 .isl38-panel{max-height:min(70vh,505px);overflow:auto;overscroll-behavior:contain}.friend44{display:flex;align-items:center;gap:9px;margin:8px 0}.friend44 i,.sam44:not([hidden]){display:grid;place-items:center;width:28px;flex:none;height:28px;background:var(--blue);color:var(--ground);border-radius:50%;font-style:normal}.fd-demo .together44 button{min-height:44px;color:var(--blue);padding:5px 8px;font-size:14px}.fd-demo .together44 button.main31{background:var(--ink);color:var(--ground);border-radius:16px;padding:8px 14px}.together44 p{font-size:14px;line-height:1.5;color:var(--quiet)}.choices44{max-width:670px;width:88%;margin:32px auto 54px}.choices44 summary{color:#396687;cursor:pointer;font-size:17px;min-height:44px}.choices44 h3{font-size:19px;letter-spacing:-.4px;margin:21px 0 7px}.choices44 p{line-height:1.5;font-size:16px}</style></head>
+</style><style>.isl38 .isl38-panel{max-height:min(70vh,505px);overflow:auto;overscroll-behavior:contain}.friend44{display:flex;align-items:center;gap:9px;margin:8px 0}.friend44 i,.sam44:not([hidden]){display:grid;place-items:center;width:28px;flex:none;height:28px;background:var(--blue);color:var(--ground);border-radius:50%;font-style:normal}.fd-demo .together44 button{min-height:44px;color:var(--blue);padding:5px 8px;font-size:14px}.fd-demo .together44 button.main31{background:var(--ink);color:var(--ground);border-radius:16px;padding:8px 14px}.together44 .actions31{display:flex;flex-wrap:wrap;gap:3px}.together44 [aria-pressed=true]{text-decoration:underline;text-underline-offset:5px;font-weight:600}.together44 p{font-size:14px;line-height:1.5;color:var(--quiet)}.choices44{max-width:670px;width:88%;margin:32px auto 54px}.choices44 summary{color:#396687;cursor:pointer;font-size:17px;min-height:44px}.choices44 h3{font-size:19px;letter-spacing:-.4px;margin:21px 0 7px}.choices44 p{line-height:1.5;font-size:16px}</style></head>
 <body data-page="lean">
 <main id="experience" class="pane">
 <section class="door" aria-label="FORM">
@@ -1874,15 +1874,21 @@ function connection44(x,day,k,panel,logged){
  const fit=day===18&&lift&&sunday&&!clocks31[who]&&!onDay28(20).some(y=>y.k==='Strength')
  const changed=changesByAthlete[who]?.weekend44
  box.innerHTML=(x.noFriend44?'<button data-friend>Add Sam back</button>':'<div class="friend44"><i aria-hidden="true">S</i><b>Started with Sam</b></div><p>You turned back. Sam kept going. Only your miles count.</p><button data-friend>Remove Sam</button>')+
- '<details><summary>Review my weekend</summary><section><p>What changed this week?</p><div class="actions31"><button data-sleep="ok">Nothing</button><button data-sleep="low">Poor sleep</button><button data-sleep="busy">No lifts yet</button></div><p data-answer></p>'+
+ '<details><summary>Review my weekend</summary><section><p>What changed this week?</p><div class="actions31"><button data-sleep="work">Busy week</button><button data-sleep="low">Poor sleep</button><button data-sleep="busy">No lifts yet</button></div><p data-answer aria-live="polite"></p>'+
  (changed?'<p>Sunday’s run is off. Your lift is on Sunday.</p><button data-undo44>Undo weekend change</button>':fit?'<p>Sunday · '+esc(sunday.t)+' run → '+esc(lift.t)+'</p><p>Move Friday’s lift without adding sets. Everything else stays.</p><button class="main31" data-swap44>Apply changes</button>':'<p>Your run is recorded. The rest of your week stays as planned.</p>')+'<button data-keep44>Keep my week</button></section></details>'
- box.querySelector('[data-friend]').onclick=()=>{x.noFriend44=!x.noFriend44;const b=panel.previousElementSibling;if(b?.querySelector('p')){b.querySelector('p').textContent=label31(x);b.setAttribute('aria-label','Run, '+label31(x));if(b.querySelector('.sam44'))b.querySelector('.sam44').hidden=x.noFriend44}save32();show();box.querySelector('[data-friend]').focus({preventScroll:true})}
- box.querySelectorAll('[data-sleep]').forEach(z=>z.onclick=()=>{box.querySelector('[data-answer]').textContent=z.dataset.sleep==='busy'?'Keep one lift if it fits. Leave the rest for next week.':z.dataset.sleep==='low'?'Leave tonight open for sleep. Mobility is optional if you feel stiff.':'No need to change anything just for this run.'})
+ box.querySelector('[data-friend]').onclick=()=>{x.noFriend44=!x.noFriend44;const b=panel.previousElementSibling;if(b?.querySelector('p')){b.querySelector('p').textContent=label31(x);b.setAttribute('aria-label',full[ds.indexOf(day)]+', Done, Run, '+label31(x));if(b.querySelector('.sam44'))b.querySelector('.sam44').hidden=x.noFriend44;else if(!x.noFriend44&&b.matches('.fd-session'))b.querySelector('.fd-chevron')?.insertAdjacentHTML('beforebegin','<span class="sam44" aria-hidden="true">S</span>')}save32();show();box.querySelector('[data-friend]').focus({preventScroll:true})}
+ const inputs=Array.from(box.querySelectorAll('[data-sleep]'))
+ function refresh44(){
+ const flags=x.context44||[]
+ inputs.forEach(z=>z.setAttribute('aria-pressed',String(flags.includes(z.dataset.sleep))))
+ box.querySelector('[data-answer]').textContent=flags.includes('low')&&flags.includes('busy')?'Keep tonight for sleep. Try mobility if you want to unwind. Leave room for one lift this weekend.':flags.includes('busy')?'Keep one lift if it fits. Leave the rest for next week.':flags.includes('low')?'Leave tonight open for sleep. Mobility is optional.':flags.includes('work')?'Keep tonight open. Make space for one lift when work eases up.':''
+ }
+ inputs.forEach(z=>z.onclick=()=>{const f=z.dataset.sleep,v=x.context44||[];x.context44=v.includes(f)?v.filter(t=>t!==f):[...v,f];refresh44();save32()});refresh44()
  box.querySelector('[data-keep44]').onclick=()=>box.querySelector('details').open=false
  const swap=box.querySelector('[data-swap44]');if(swap)swap.onclick=()=>{
  if(!onDay28(day).includes(lift)||!onDay28(20).includes(sunday)||state32(lift)||state32(sunday)||clocks31[who])return show()
- const rows=weekRows.map(r=>({...r,items:r.items.filter(y=>y!==lift).map(y=>y===sunday?lift:y)}))
- updateWeek(rows,20);changesByAthlete[who].weekend44=true;save32()
+ const rows=weekRows.map(r=>({...r,items:r.items.filter(y=>y!==lift).map(y=>y===sunday?lift:r.d===20&&y.k==="Mobility"?{...y,p:"Make time for mobility when it suits you."}:y)}))
+ updateWeek(rows,20);changesByAthlete[who].weekend44=true;const u=scroll.querySelector('[data-undo-change]');if(u)u.textContent='Undo weekend change';save32()
  }
  const undo=box.querySelector('[data-undo44]');if(undo)undo.onclick=()=>{if(changesByAthlete[who]?.weekend44)undoWeek(day)}
  }
