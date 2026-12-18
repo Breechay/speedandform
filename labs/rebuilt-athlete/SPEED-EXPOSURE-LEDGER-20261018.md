@@ -419,3 +419,27 @@ Re-read the linked Dec 8 and Dec 15 FIT-derived laps. The stronger descriptive p
 FORM read December 17, 18:39 Miami. Filed 5.60 mi / 2625 s, average/max HR 129/164; linked FIT-derived aggregate 9019.9 m / 2626 s timer / 4736 s elapsed. The assignment version has 20 min warm-up, one mile at 300–305 s/mi (5:00–5:05) and 15 min cool-down. Filed work summary reports 5:41/mi (exact pace field 341.1 s/mi, 341 s, nominal 1 mi, HR 149). Linked work lap 4 is 1615.2 m / 342 s timer and elapsed, 340.8 s/mi, HR 148.9/159, cadence 181.7 spm, contact 209.4 ms, step 1.543 m, device temperature 23.0 C. Keep the nominal report and linked lap scopes distinct; do not force agreement at subsecond precision or claim a certified mile time. Literal target comparison 0/1, approximately 36 s/mi slower than the slow edge. No filed RPE, verified maximal effort, HR trust assessment or subsequent recovery; one assessment is not a physiological ceiling. The earlier Oct 22 work mile at 359.5 s/mi offers historical context, not a matched maximal test.
 
 The session-lap summary labels warm-up 1201 s and cool-down 1083 s, but off-timer movement is unknown. Only work lap 4 enters selected exposure, once, using recorded 342 s timer and 340.8 s/mi; exclude overlapping mile 3/km 5, partial laps, warm-up/cool-down and whole activity. No raw speed sample histogram. All 97 selected graph entries independently recalculated from source precision: 23497.676 s (6:31:37.676), bands 258.937 / 4779.879 / 9000.160 / 9458.700 s in half-open [0,300), [300,360), [360,420), [420,463) s/mi. Week to date 1422 s over four measured work pieces. Graph committed and read back; published singleton pace_exposure updated and read back, through Dec 17. Segment-average exposure, not time at instantaneous speed. No editorial website deployment.
+
+
+## December 18 · Faster without chasing pace
+
+Garmin Forerunner 965 summary: 13.0 km (8.08 mi), 3496 s (58:16), approximately 7:13/mi, HR 154 average / 176 maximum. Source: connector summary and athlete-supplied screenshot of eight full-mile pace/HR averages; no original FIT or linked lap mechanics examined. Road outing in company for part of the run, then continued independently; no synchronized companion comparison. Brice reports running by feel, being surprised to see 7:00/mi, and finding that pace continued to fall at a comfortable, enjoyable effort. No numeric RPE, reliable sample-level HR, ground contact, step length, vertical dynamics, conditions or next-day leg response available. Do not infer recovery or a clinical finding.
+
+| Mile | Pace /mi | Mean HR bpm |
+| ---: | ---: | ---: |
+| 1 | 7:56 | 152 |
+| 2 | 7:40 | 159 |
+| 3 | 7:20 | 153 |
+| 4 | 7:22 | 150 |
+| 5 | 7:00 | 154 |
+| 6 | 6:57 | 156 |
+| 7 | 6:45 | 154 |
+| 8 | 6:47 | 158 |
+
+First four full miles: 30:18, 7:34.5/mi, ~153.5 bpm, time-weighted from rounded split averages. Last four: 27:29, 6:52.25/mi, ~155.5 bpm. The second four averaged 42.25 seconds/mile faster at about 2 bpm higher HR. Last two: 6:46/mi, 156 bpm average. Miles 3/5/7 at 7:20/7:00/6:45 and 153/154/154 bpm show faster movement at similar displayed HR within the outing. The athlete did not prescribe a faster finish. The full-mile sums are 3467 s; the remaining distance/timing difference is not assigned a pace or included in selected exposure. Different terrain, warm-up, conditions and signal quality prevent physiological economy or low-aerobic classification from one outing.
+
+Longitudinal comparison: Dec 6 full miles 4–6 averaged 6:42/mi and about 159 bpm, with HR rising 151/159/166 (different workout and earlier position). Dec 8 versus Dec 15 final six-minute work laps both recorded 362.6 s/mi; mean HR 175.0 vs 166.7 bpm. The latter is a stronger pace-duration pair, but preceding work and warm-up differ. Dec 18 adds subjective ease and within-run pace/HR evidence, not a directly matched fitness test. The Dec 17 mile assessment was 340.8 s/mi on the linked work lap; maximal effort was not established. Brice suspects a next-day priming effect from the benchmark. Research describes acute priming with variable outcomes depending on intensity and recovery, not proof of a next-day mile-test benefit ([Goulding et al., 2023](https://doi.org/10.1007/s40279-023-01832-1)). Preserve as an open question: compare ordinary subsequent runs after a suitable benchmark and after normal training, at comparable effort, duration, course, weather and recovery. Do not add a hard session, alter easy limits or prescribe maximal tests to athletes based on this report.
+
+Long-term personal goal: enjoy 6:30/mi at a genuinely comfortable aerobic effort for longer. A pace goal, not a present Zone 2 classification. Repeat comparable observations and retain lower-leg response; no physiological threshold or new prescription asserted.
+
+Only full miles 2–8 qualify under the existing exclusive 463 s/mi cutoff: 460/440/442/420/417/405/407 s, 2991 s (49:51), seven non-overlapping segment means from rounded screenshot paces. Mile 1 (476 s) and trailing partial excluded. Add once; do not also count whole activity, overlapping km, or estimate instantaneous time at speed. Increment: 1229 s at 6:00–6:59, 1762 s at 7:00–7:42. Cumulative through Dec 18: 104 segments, 26488.676 s (7:21:28.676); bands [0,300), [300,360), [360,420), [420,463) are 258.937 / 4779.879 / 10229.160 / 11220.700 s. Week to date Dec 14–18: 4413 s (1:13:33) across eleven segments. These are editorial graph totals only, not a new database receipt or published snapshot refresh.
