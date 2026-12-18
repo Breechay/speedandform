@@ -419,3 +419,25 @@ FORM receipt version 22: 10.01 mi / 4913 s, average/max HR 145/188, approximatel
 | 10 | 510.0 | 148.1 | 163.3 | 269.9 | 1.173 |
 
 Whole-run mean respects assignment-time 480 s/mi ceiling; four of ten bins faster (5, 6, 7, 9), with no sample-level or easy-versus-stride separation. The guardrail changed to 465 s/mi after filing; do not apply it retrospectively. At nearly equal mile 5 and 7 pace, HR differs by 23.3 bpm despite similar cadence and contact. Different elapsed/paused conditions (mile 5: 738.9 s elapsed vs mile 7: 472.0 s); no economy or drift mechanism established. Mile 9 includes 380 s off timer, so low mean HR at faster pace is not evidence of improved cardiovascular cost. RPE and next-day recovery unfiled. Prior Dec 6 10.65 mi / 86:28 at HR 137 was a different workout containing faster miles; no matched conditions. Only mile 9 enters selected exposure; no overlapping lap or km totals.
+
+
+## December 18 · Faster without chasing pace
+
+Garmin Forerunner 965 summary: 13.0 km (8.08 mi), 3496 s (58:16), approximately 7:13/mi, HR 154 average / 176 maximum. Source: connector summary and athlete-supplied screenshot of eight full-mile pace/HR averages; no original FIT or linked lap mechanics examined. Road outing in company for part of the run, then continued independently; no synchronized companion comparison. Brice reports running by feel, being surprised to see 7:00/mi, and finding that pace continued to fall at a comfortable, enjoyable effort. No numeric RPE, reliable sample-level HR, ground contact, step length, vertical dynamics, conditions or next-day leg response available. Do not infer recovery or a clinical finding.
+
+| Mile | Pace /mi | Mean HR bpm |
+| ---: | ---: | ---: |
+| 1 | 7:56 | 152 |
+| 2 | 7:40 | 159 |
+| 3 | 7:20 | 153 |
+| 4 | 7:22 | 150 |
+| 5 | 7:00 | 154 |
+| 6 | 6:57 | 156 |
+| 7 | 6:45 | 154 |
+| 8 | 6:47 | 158 |
+
+First four full miles: 30:18, 7:34.5/mi, ~153.5 bpm, time-weighted from rounded split averages. Last four: 27:29, 6:52.25/mi, ~155.5 bpm. The second four averaged 42.25 seconds/mile faster at about 2 bpm higher HR. Last two: 6:46/mi, 156 bpm average. Miles 3/5/7 at 7:20/7:00/6:45 and 153/154/154 bpm show faster movement at similar displayed HR within the outing. The athlete did not prescribe a faster finish. The full-mile sums are 3467 s; the remaining distance/timing difference is not assigned a pace or included in selected exposure. Different terrain, warm-up, conditions and signal quality prevent physiological economy or low-aerobic classification from one outing.
+
+Longitudinal comparison: Dec 6 full miles 4–6 averaged 6:42/mi and about 159 bpm, with HR rising 151/159/166 (different workout and earlier position). Dec 8 versus Dec 15 final six-minute work laps both recorded 362.6 s/mi; mean HR 175.0 vs 166.7 bpm. The latter is a stronger pace-duration pair, but preceding work and warm-up differ. Dec 18 adds subjective ease and within-run pace/HR evidence, not a directly matched fitness test. The Dec 17 mile assessment was 340.8 s/mi on the linked work lap; maximal effort was not established. Brice suspects a next-day priming effect from the benchmark. Research describes acute priming with variable outcomes depending on intensity and recovery, not proof of a next-day mile-test benefit ([Goulding et al., 2023](https://doi.org/10.1007/s40279-023-01832-1)). Preserve as an open question: compare ordinary subsequent runs after a suitable benchmark and after normal training, at comparable effort, duration, course, weather and recovery. Do not add a hard session, alter easy limits or prescribe maximal tests to athletes based on this report.
+
+Long-term personal goal: enjoy 6:30/mi at a genuinely comfortable aerobic effort for longer. A pace goal, not a present Zone 2 classification. Repeat comparable observations and retain lower-leg response; no physiological threshold or new prescription asserted.
