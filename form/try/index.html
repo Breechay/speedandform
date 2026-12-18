@@ -1635,7 +1635,7 @@ body #coach[hidden]{display:none!important}
 <section class="sec" id="week">
  <div class="rw">
   <div class="intro fade">
-   <h2></h2>
+   
    <p class="lede"></p><p class="hint38"><span aria-hidden="true"></span>Tap the top of the phone to try it.</p>
    <div class="who" role="group" aria-label="Whose week" hidden><button type="button" data-w="emily" aria-pressed="true"><img data-a="emily" alt="">Emily</button><button type="button" data-w="brice" aria-pressed="false"><img data-a="brice" alt="">Brice</button></div>
    
@@ -1701,7 +1701,38 @@ body #coach[hidden]{display:none!important}
 #reaction [hidden]{display:none!important}
 </style>
 <section class="sec" id="intake"><div class="intake">
-<div class="side"><h2>Would this fit your week?</h2><p>I’m Brice, the coach behind FORM. What would you keep? What got in your way?</p></div>
+<style>
+#choices39{display:flex;gap:18px;flex-wrap:wrap;margin:0 0 22px;border-bottom:1px solid #19273126}
+#choices39 a{display:block;font-size:clamp(14px,1.6vw,16px);line-height:1.25;min-height:46px;padding:12px 0;text-decoration:none;color:#57646a}
+#choices39 a[aria-current=true]{color:#2b5979;box-shadow:inset 0 -2px #386484;font-weight:600}
+#intake [hidden]{display:none!important}
+#intake{scroll-margin-top:12px}
+#intake .side h2{letter-spacing:-.055em}
+#starting label{display:block;margin:0 0 7px;font-size:16px;font-weight:550}
+#starting input,#starting textarea{box-sizing:border-box;background:#fff9;border:1px solid #bbbcb4;border-radius:14px;padding:13px;width:100%;font:inherit;font-size:16px;color:#171e23;margin:0 0 18px;line-height:1.4;resize:vertical}
+#starting button{width:100%;background:#16232b;color:white;border-radius:30px;padding:16px;font:inherit;border:0}
+#starting small,#starting p{display:block;margin-top:12px;font-size:14px;color:#565c61;line-height:1.5}
+#starting .pair39{display:grid;grid-template-columns:2fr 3fr;gap:12px}
+@media(max-width:600px){#starting .pair39{display:block}#choices39{gap:14px}#intake .intake{gap:18px}}
+</style>
+<div class="side"><h2 id="invite39">Would this fit your week?</h2><p id="intro39">I’m Brice, the coach behind FORM. What would you keep? What got in your way?</p></div>
+<div><nav id="choices39" aria-label="Get in touch"><a href="#feedback" aria-current="true">Leave a note</a><a href="#start" aria-current="false">Find your starting point</a></nav>
+<form id="starting" hidden method="post" action="https://formsubmit.co/33a5c7969281803124c58268d7ae6188">
+<label for="goal39">What are you training for?</label>
+<textarea rows="2" id="goal39" name="goal" maxlength="400" placeholder="My first 5K, more strength, or just getting started." required></textarea>
+<label for="week39">What needs to stay in your week?</label>
+<textarea rows="2" id="week39" name="week" maxlength="400" placeholder="Tennis on Wednesdays. Sundays are for family." required></textarea>
+<label for="now39">What does training look like now?</label>
+<textarea rows="2" id="now39" name="training" maxlength="400" placeholder="Two runs and a lift. Starting from zero is fine too." required></textarea>
+<label for="time39">When do you have room to train?</label>
+<textarea rows="2" id="time39" name="time" maxlength="400" placeholder="30 minutes Tuesday and Thursday, longer on Saturday." required></textarea>
+<div class="pair39"><div><label for="who39">First name</label><input id="who39" name="name" autocomplete="given-name" maxlength="70" required></div>
+<div><label for="mail39">Email</label><input id="mail39" name="email" type="email" autocomplete="email" maxlength="254" required></div></div>
+<input hidden tabindex="-1" name="_honey" autocomplete="off">
+<button type="submit">Send to Brice →</button>
+<p role="status" tabindex="-1"></p>
+<small>Brice will use your answers to discuss your training by email. Sent via FormSubmit. Please leave out health details. <a href="/privacy.html#website">Privacy</a></small>
+</form>
 <form id="reaction" method="post" action="https://formsubmit.co/33a5c7969281803124c58268d7ae6188">
 <label for="comment">A note for Brice</label><textarea id="comment" name="message" rows="4" maxlength="1600" placeholder="What stood out to you?"></textarea>
 <label class="invite"><input type="checkbox" name="interest" value="Yes" id="interest">Let me know when I can try FORM.</label>
@@ -1709,7 +1740,36 @@ body #coach[hidden]{display:none!important}
 <input hidden tabindex="-1" name="_honey" autocomplete="off"><button type="submit">Send to Brice →</button>
 <p role="status" id="result38" tabindex="-1"></p>
 <small>Only this form goes to Brice via FormSubmit. Leave out health details. <a href="/privacy.html#website">Privacy</a></small>
-</form></div></section>
+</form></div></div></section>
+<script>
+(()=>{
+const area=document.querySelector('#intake'),plan=document.querySelector('#starting'),note=document.querySelector('#reaction'),h=document.querySelector('#invite39'),p=document.querySelector('#intro39'),old=[h.textContent,p.textContent],links=area.querySelectorAll('nav a');
+function swap(jump){
+const active=location.hash==='#start';
+plan.hidden=!active;note.hidden=active;
+h.textContent=active?'Your starting point.':old[0];
+p.textContent=active?'I’m Brice, the coach behind FORM. Tell me about your week. We’ll figure out where running and strength fit.':old[1];
+links.forEach((a,i)=>a.setAttribute('aria-current',String(active===(i===1))));
+if(jump)area.scrollIntoView({block:'start',behavior:'instant'})
+}
+links.forEach(a=>a.onclick=e=>{e.preventDefault();history.pushState(null,'',a.hash);swap(false)});
+addEventListener('popstate',()=>swap(['#start','#feedback'].includes(location.hash)));
+swap(['#start','#feedback'].includes(location.hash));
+const b=plan.querySelector('button'),out=plan.querySelector('[role=status]');
+plan.onsubmit=async ev=>{
+ev.preventDefault();if(b.disabled||plan.elements._honey.value)return;
+const data=new FormData(plan);
+for(const k of ['goal','week','training','time','name']){if(!data.get(k).trim()){out.textContent='Please fill in the highlighted field.';plan.elements[k].focus();return}}
+data.set('_subject','FORM · Starting point');data.set('_url','https://speedandform.com/form/try/');data.set('_captcha','false');
+const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),15000);
+b.disabled=true;out.textContent='Sending…';
+try{const res=await fetch(plan.action.replace('.co/','.co/ajax/'),{method:'POST',body:data,headers:{Accept:'application/json'},signal:ac.signal});
+if(!res.ok||String((await res.json()).success)!=='true')throw Error();
+plan.reset();out.textContent='Thank you. Your answers were sent to Brice. The next step is a conversation by email.';plan.replaceChildren(out);if(!plan.hidden)out.focus()
+}catch{out.innerHTML='Delivery wasn’t confirmed. Your answers are still here. Try again or <a href="/contact">contact Brice</a>.';b.disabled=false}finally{clearTimeout(tm)}
+}
+})();
+</script>
 <script>
 (()=>{
 const f=document.querySelector('#reaction'),c=f.elements.message,i=f.elements.interest,e=f.elements.email,b=f.querySelector('button'),r=document.querySelector('#result38');
@@ -1725,7 +1785,7 @@ if(!resp.ok||String((await resp.json()).success)!=='true')throw Error();
 r.textContent=i.checked?'Thank you. Your request for access updates was sent.':'Thanks for helping shape FORM.';f.reset();sync();f.replaceChildren(r);r.focus()
 }catch{b.disabled=false;r.innerHTML='Delivery wasn’t confirmed. Try again or <a href="mailto:brice@speedandform.com?subject=FORM%20feedback">email Brice</a>.'}finally{clearTimeout(timer)}}})();
 </script>
-<footer class="footer"><span>FORM, running and strength</span><nav><a href="https://speedandform.com/form/">About FORM ↗</a><a href="mailto:brice@speedandform.com">Contact Brice ↗</a></nav></footer>
+<footer class="footer"><span>FORM, running and strength</span><nav><a href="https://speedandform.com/form/">About FORM ↗</a><a href="/contact">Contact Brice ↗</a></nav></footer>
 </div>
 </main>
 <script>
