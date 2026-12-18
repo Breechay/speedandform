@@ -1716,7 +1716,19 @@ body #coach[hidden]{display:none!important}
 .fd-demo .teach42 .step41{min-height:5.6em}
 .fd-demo .teach42 .player44 audio{display:none}
 @media(prefers-reduced-motion:no-preference){.teach42 .art41 path{transition:stroke-width .48s,opacity .3s}}
-.teach42{padding:13px 3px 40px;container-type:inline-size}
+.fd-demo .teach42 .player44{background:#f7f5f1}
+ .fd-demo.night .teach42 .player44{background:#0e151d}
+ .fd-demo .teach42 button:focus-visible,.fd-demo .teach42 input:focus-visible,.fd-demo .teach42 summary:focus-visible{outline:2px solid var(--pblue);outline-offset:1px}
+ .fd-demo .teach42 [data-closeup44]{margin:0 0 12px}
+ .fd-demo .teach42 .replay44{min-width:44px}
+ .fd-demo .teach42 .step41{min-height:5.55em}
+ .fd-demo:has(.fd-inline,.fd-week-notice) .offer41,.fd-demo [inert] .offer41{display:none}
+ @container(max-width:274px){.fd-demo .teach42 .states41{grid-template-columns:1fr 1fr}}
+ .fd-demo .teach42 .art41 .macro44{opacity:0;max-height:none;pointer-events:none}
+ .art41.closer44>img,.art41.closer44>svg:not(.macro44){opacity:.10}
+ .fd-demo .teach42 .art41.closer44 .macro44{opacity:1}
+ @media(prefers-reduced-motion:no-preference){.art41>img,.art41>svg{transition:opacity .36s ease}}
+ .teach42{padding:13px 3px 40px;container-type:inline-size}
 .fd-demo .teach42 .sub41{color:var(--pmute);font-size:15px;line-height:1.42}
 .teach42 .art41{display:block;width:min(100%,265px,35vh);margin:0 auto;position:relative}
 .art41 img,.art41 svg{width:100%;display:block}
@@ -3118,18 +3130,19 @@ function put41(k,v){ram41[key41(k)]=v;try{localStorage.setItem(key41(k),v)}catch
 function leave41(){scroll.querySelectorAll('.teach42 audio').forEach(a=>a.pause());lesson41=null}
 function enter41(origin){stopMobility();lesson41={stage:0,y:scroll.scrollTop,origin};render(true);scroll.scrollTop=0;scroll.querySelector('.teach42 h2').focus({preventScroll:true})}
 function offer41(){
+ if(get41('mute'))return;
  let day=scroll.querySelector('[data-row="20"]')||scroll.querySelector('[data-row="14"]');
  if(!day)return;
- let saved=get41('save'),later=Number(get41('later')),age=later?(Date.now()-later)/86400000:0;
+ let saved=get41('save'),later=Number(get41('later')),ordinal=t=>{let d=new Date(t);return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000},age=later?ordinal(Date.now())-ordinal(later):0;
  let recall=age>=2&&age<5&&[...scroll.querySelectorAll('[data-session-day]')].find(b=>/easy/i.test(b.getAttribute('aria-label'))&&!/walk|cycling|bike|elliptical|yoga/i.test(b.getAttribute('aria-label')));
  if(age>=5)put41('later','');if(recall){let host41=recall.closest('[data-row]');host41.insertAdjacentHTML('afterend','<aside class="offer41"><small>Before an easy run</small><p>Someone passes you. What effort did you want to keep?</p><button data-return41>Rehearse it</button>　<button data-hide41>Dismiss</button></aside>');let a=host41.nextElementSibling;a.querySelector('[data-hide41]').onclick=()=>{put41('later','');a.remove()};a.querySelector('[data-return41]').onclick=()=>{put41('later','');enter41('rehearse')}}
- if(get41('dismiss')||saved)return;
+ if(recall||get41('dismiss')||saved)return;
  day.insertAdjacentHTML('afterend','<aside class="offer41"><img alt="" src="'+brain41+'"><small>A thought for the week</small><button class="read41">The road you feed →</button><button data-pass41>Skip this week</button></aside>');
  let a=day.nextElementSibling;a.querySelector('.read41').onclick=()=>enter41('week');a.querySelector('[data-pass41]').onclick=()=>{put41('dismiss','1');a.remove();day.querySelector('button')?.focus({preventScroll:true})}
 }
 const left41='M150 94 C136 128 53 121 78 175 S149 207 147 285',right41='M150 94 C170 128 253 125 220 181 S160 209 155 285';
 function lane41(d,id){return '<g fill="none" stroke-linecap="round" class="'+id+'">'+[0,1,2,3].map((n)=>'<path d="'+d+'" pathLength="1" stroke="'+['#a89d8b','#fffaf1','#d9d2c6','#588eb8'][n]+'" '+(n===3?'stroke-dasharray="1"':'')+'/>').join('')+'<path d="'+d+'" stroke="white" stroke-width="1.8" stroke-dasharray="5 6"/></g>'}
-const plate41='<img src="'+brain41+'" width="300" style="height:auto;aspect-ratio:1" alt=""><svg aria-hidden="true" viewBox="0 0 300 300"><defs><linearGradient id="silver41"><stop stop-color="#544e47"/><stop offset=".3" stop-color="#fffaf0"/><stop offset=".56" stop-color="#a49d91"/><stop offset=".86" stop-color="#554f49"/><stop offset="1" stop-color="#d2cbbd"/></linearGradient></defs>'+lane41(left41,'old41')+lane41(right41,'new41')+'<path d="M150 59V94" stroke="#588eb8" stroke-width="10" stroke-linecap="round"/><path d="M148 60V89" stroke="#c5e6fa" stroke-width="2"/><g fill="url(#silver41)" stroke="#695f56"><rect x="146" y="20" width="8" height="18" rx="3"/><g class="handle41" style="transform-origin:150px 22px"><rect x="126" y="18" width="48" height="8" rx="4"/><circle cx="150" cy="22" r="6"/></g><rect x="137" y="32" width="26" height="7" rx="3"/><path d="M138 57 Q133 38 150 37 Q167 38 162 57Z"/><rect x="140" y="52" width="20" height="10" rx="3"/><g class="gate41" style="transform-origin:140px 103px"><rect x="137" y="87" width="7" height="32" rx="3"/><circle cx="140" cy="103" r="4"/></g></g></svg>';
+const plate41='<img src="'+brain41+'" width="300" style="height:auto;aspect-ratio:1" alt=""><svg aria-hidden="true" viewBox="0 0 300 300"><defs><linearGradient id="silver41"><stop stop-color="#544e47"/><stop offset=".3" stop-color="#fffaf0"/><stop offset=".56" stop-color="#a49d91"/><stop offset=".86" stop-color="#554f49"/><stop offset="1" stop-color="#d2cbbd"/></linearGradient></defs>'+lane41(left41,'old41')+lane41(right41,'new41')+'<path d="M150 59V94" stroke="#588eb8" stroke-width="10" stroke-linecap="round"/><path d="M148 60V89" stroke="#c5e6fa" stroke-width="2"/><g fill="url(#silver41)" stroke="#695f56"><rect x="146" y="20" width="8" height="18" rx="3"/><g class="handle41" style="transform-origin:150px 22px"><rect x="126" y="18" width="48" height="8" rx="4"/><circle cx="150" cy="22" r="6"/></g><rect x="137" y="32" width="26" height="7" rx="3"/><path d="M138 57 Q133 38 150 37 Q167 38 162 57Z"/><rect x="140" y="52" width="20" height="10" rx="3"/><g class="gate41" style="transform-origin:150px 94px"><rect x="146" y="90" width="8" height="29" rx="3"/><path d="M148 100v15" stroke="#fffdf3" stroke-width="1.4"/><circle cx="150" cy="94" r="5"/></g></g></svg>';
 function reader41(){scroll.querySelectorAll('audio').forEach(a=>a.pause());scroll.onscroll=null;
  const l=lesson41,states=['Familiar','Interrupt','Redirect','Repeat'],copy=['Someone passes you on an easy run. Without deciding to, you speed up.','Catch the urge before you change pace. You have a moment to choose.','Let them go. Find the effort you meant to run today.','With practice, staying at your own effort can feel familiar. Both roads are still there.'];
  top.innerHTML='<div class="pbar41"><button data-back41>‹ Back</button><button data-look></button><button data-save41></button></div>';
@@ -3138,32 +3151,41 @@ function reader41(){scroll.querySelectorAll('audio').forEach(a=>a.pause());scrol
  label();save.onclick=()=>{put41('save',get41('save')?'':'1');label();q('[role=status]').textContent=get41('save')?'Saved in You → Ideas to keep on this device.':'Removed from Ideas to keep.'};
  top.querySelector('[data-back41]').onclick=()=>{leave41();render(false);scroll.scrollTop=l.y;if(l.origin==='you'){youOpen(top.querySelector('[data-dossier]'))}else ((l.origin==='week'&&scroll.querySelector('.read41'))||nav.querySelector('[aria-pressed=true]'))?.focus({preventScroll:true})};
  const paragraphs=t=>t.split('\n\n').map(x=>'<p>'+x+'</p>').join('');
- scroll.innerHTML='<article class="teach42"><small>FORM Principles</small><h2 tabindex="-1">The road you feed</h2><div role="status" class="sub41" style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden"></div><div class="player44"><audio preload="metadata"></audio><button class="play44" aria-label="Play narration, 2 minutes 21 seconds">▶  Listen</button><input class="seek44" type="range" min="0" max="140.74775" step="0.1" value="0" aria-label="Narration position"><span class="clock44">2:21</span><button class="replay44" aria-label="Replay from the beginning">↺</button></div><button class="art41" style="padding:0" aria-label="Change the path">'+plate41+'</button><div class="states41">'+states.map((x,i)=>'<button data-stage41="'+i+'">'+x+'</button>').join('')+'</div><p aria-live="polite" class="step41"></p><div class="line41"><button data-next41></button><button data-read41>Read lesson ↓</button></div>'+
+ scroll.innerHTML='<article class="teach42"><small>FORM Principles</small><h2 tabindex="-1">The road you feed</h2><div role="status" class="sub41" style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden"></div><div class="player44"><audio preload="metadata"></audio><button class="play44" aria-label="Play narration, 2 minutes 21 seconds">▶  Listen</button><input class="seek44" type="range" min="0" max="140.74775" step="0.1" value="0" aria-label="Narration position"><span class="clock44">2:21</span><button class="replay44" aria-label="Replay from the beginning">↺</button></div><button class="art41" style="padding:0" aria-label="Change the path" aria-describedby="view44">'+plate41+'</button><span id="view44" style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden"></span><div class="states41">'+states.map((x,i)=>'<button data-stage41="'+i+'">'+x+'</button>').join('')+'</div><p aria-live="polite" class="step41"></p><div class="line41"><button data-next41></button><button data-read41>Read lesson ↓</button></div><button data-closeup44>Look inside a synapse →</button>'+
  '<section class="text41"><h3 tabindex="-1">Running is a skill</h3><p>One part of that skill is choosing what deserves your attention. On an easy day, the runner going by can make you forget why you came out.</p>'+paragraphs(voice41.lesson.split('\n\n').slice(0,10).join('\n\n'))+
  '<h3>What changes with practice?</h3>'+paragraphs(voice41.lesson.split('\n\n').slice(10,13).join('\n\n'))+
- '<details><summary>Look inside a synapse</summary><svg class="signal41" aria-hidden="true" viewBox="0 0 300 155"><defs><linearGradient id="nerve41" x2="0.5" y2="1"><stop stop-color="#beb3a2"/><stop offset=".62" stop-color="#fcf6eb"/><stop offset="1" stop-color="#b7a995"/></linearGradient></defs><g stroke="#ae9f8b" fill="url(#nerve41)"><path d="M38 0Q90 32 92 62C96 110 194 50 164 32Q119 28 97 0"/><path d="M125 155C137 130 103 117 154 89 S209 51 236 67Q273 85 300 47V76Q249 98 235 93Q202 100 245 155Z"/></g>'+[116,129,141,150,160,174,180].map((x,i)=>'<circle cx="'+x+'" cy="'+(144-x*.57+i%2*7)+'" r="3.3" fill="#548aba" stroke="#d3e9f7" style="animation-delay:'+i*70+'ms"/>').join('')+'</svg><button data-signal41>Send a signal →</button><p aria-live="polite" class="sub41">At a chemical synapse, two cells communicate across a tiny gap.</p><p>Experience can change the strength of connections. A habit involves many cells and depends on the situation. The water and roads are a metaphor. FORM cannot see your brain changing.</p><details><summary>The science</summary><p>Repetition in a similar setting can make a response easier to start. How long that takes varies. Learning another response can leave the first one intact. Studies of extinction help explain that possibility, but everyday habits are more complex.</p><p>Recalling an idea after a gap can help memory. Using it in another setting takes its own practice. Imagining a response can complement physical practice.</p><p><a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/24981854/">Habit learning</a> · <a target="_blank" rel="noopener" href="https://doi.org/10.1002/ejsp.674">Automaticity</a> · <a target="_blank" rel="noopener" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8428921/">Old learning</a></p></details></details>'+
+ '<details class="syn44"><summary>Look inside a synapse</summary><svg class="signal41" role="img" aria-label="Two nerve endings separated by a small gap" viewBox="0 0 300 155"><defs><linearGradient id="nerve41" x2="0.5" y2="1"><stop stop-color="#beb3a2"/><stop offset=".62" stop-color="#fcf6eb"/><stop offset="1" stop-color="#b7a995"/></linearGradient></defs><g stroke="#ae9f8b" fill="url(#nerve41)"><path d="M38 0Q90 32 92 62C96 110 194 50 164 32Q119 28 97 0"/><path d="M125 155C137 130 103 117 154 89 S209 51 236 67Q273 85 300 47V76Q249 98 235 93Q202 100 245 155Z"/></g>'+[116,129,141,150,160,174,180].map((x,i)=>'<circle cx="'+x+'" cy="'+(144-x*.57+i%2*7)+'" r="3.3" fill="#548aba" stroke="#d3e9f7" style="animation-delay:'+i*70+'ms"/>').join('')+'</svg><button data-signal41>Send a signal →</button><p aria-live="polite" class="sub41">At a chemical synapse, two cells communicate across a tiny gap.</p><p>Experience can change the strength of connections. A habit involves many cells and depends on the situation. The water and roads are a metaphor. FORM cannot see your brain changing.</p><details><summary>The science</summary><p>Repetition in a similar setting can make a response easier to start. How long that takes varies. Learning another response can leave the first one intact. Studies of extinction help explain that possibility, but everyday habits are more complex.</p><p>Think of a time you let a runner pass. Can you picture giving someone that same space to finish a sentence? Trying it in the conversation is a separate skill.</p><p>Recalling an idea after a gap can help memory. Using it in another setting takes its own practice. Imagining a response can complement physical practice.</p><p><a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/24981854/">Habit learning</a> · <a target="_blank" rel="noopener" href="https://doi.org/10.1002/ejsp.674">Automaticity</a> · <a target="_blank" rel="noopener" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8428921/">Old learning</a></p><p><a href="https://doi.org/10.1038/s44159-022-00089-1" target="_blank" rel="noopener">Spacing and recall</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/29733621/" target="_blank" rel="noopener">Transfer</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/40426460/" target="_blank" rel="noopener">Mental rehearsal</a></p></details></details>'+
  '<h3>Make the entrance easier</h3>'+paragraphs(voice41.lesson.split('\n\n').slice(13,17).join('\n\n'))+
  '<h3>Beyond the run</h3><p>At the gym, the impulse might be to load another plate. At home, it might be to answer before someone has finished speaking. Each situation gives you its own chance to practice.</p>'+paragraphs(voice41.lesson.split('\n\n').slice(17,25).join('\n\n'))+'<div class="ending41">'+voice41.lesson.split('\n\n').slice(25,29).join(' ')+'</div>'+paragraphs(voice41.lesson.split('\n\n').slice(29).join('\n\n'))+'</section>'+
- '<details class="practice41"><summary>Try it in your life</summary><div class="choices41">'+['Run','Lift','Habit','Conversation'].map((x,i)=>'<button data-case41="'+i+'">'+x+'</button>').join('')+'</div><p class="cue41"></p><details class="answer41"><summary>One possible response</summary><p></p></details><details class="rehearse41"><summary>Before an easy run</summary>'+paragraphs(voice41.run)+'<div data-audio41="run"></div></details><details><summary>A short reminder</summary>'+paragraphs(voice41.short)+'<div data-audio41="short"></div></details><button data-later41></button><p class="sub41">One question beside an easy run if you open this preview in two to four days. No notifications.</p></details><button data-returntop41>Back to the roads ↑</button></article>';
+ '<details class="practice41"><summary>Try it in your life</summary><p>Think of one moment you might handle differently. What will you notice first?</p><div class="choices41">'+['Run','Lift','Habit','Conversation'].map((x,i)=>'<button data-case41="'+i+'">'+x+'</button>').join('')+'</div><p class="cue41"></p><details class="answer41"><summary>One possible response</summary><p></p></details><details class="rehearse41"><summary>Before an easy run</summary>'+paragraphs(voice41.run)+'<div data-audio41="run"></div></details><details><summary>A short reminder</summary>'+paragraphs(voice41.short)+'<div data-audio41="short"></div></details><button data-later41></button><p class="sub41">One question beside an easy run if you open this preview in two to four days. No notifications.</p></details><button data-mute44></button><br><button data-returntop41>Back to the roads ↑</button></article>';
  const q=x=>scroll.querySelector('.teach42 '+x),all=x=>scroll.querySelectorAll('.teach42 '+x);
- function go(x){let el=q(x);el.focus({preventScroll:true});scroll.scrollTo({top:el.getBoundingClientRect().top-scroll.getBoundingClientRect().top+scroll.scrollTop-8,behavior:pref?'auto':'smooth'})}
+ function go(x){let el=q(x);el.focus({preventScroll:true});scroll.scrollTo({top:el.getBoundingClientRect().top-scroll.getBoundingClientRect().top+scroll.scrollTop-(x==='h2'?70:56),behavior:pref?'auto':'smooth'})}
  function stage(i,spoken=false){
  if(!spoken)l.manual?.();if(!spoken)all('audio').forEach(a=>a.pause());
+ q('#view44').textContent=['Water follows the wide left road.','The gate stops the water at the fork.','Water follows the narrow right road.','The right road widens. The old road is still there.'][i];
+ q('.art41').setAttribute('aria-label','Show '+states[(i+1)%4].toLowerCase()+' path');
  l.stage=i;all('[data-stage41]').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
  q('.step41').textContent=copy[i];q('[data-next41]').textContent=['Pause the flow','Take the other road','Try it again','Start over'][i]+' →';
- q('.gate41').style.transform=i?'rotate(-44deg)':'rotate(44deg)';q('.handle41').style.transform='rotate('+[0,60,15,0][i]+'deg)';
+ q('.gate41').style.transform='rotate('+[-44,90,44,44][i]+'deg)';q('.handle41').style.transform='rotate('+[0,60,15,0][i]+'deg)';
  for(let j=0;j<2;j++){
  let w=(j?[7,7,10,23]:[23,23,17,11])[i],on=j?i>=2:i===0;
  all((j?'.new41':'.old41')+' path').forEach((p,k)=>{if(k<4)p.setAttribute('stroke-width',w+[4,2,0,0][k]);if(k===3){p.style.opacity=on?1:0;p.classList.toggle('stream41',on);if(on&&!pref)p.getAnimations().forEach(a=>a.currentTime=0)}})}
  }
  all('[data-stage41]').forEach((b,i)=>b.onclick=()=>stage(i));q('.art41').onclick=q('[data-next41]').onclick=()=>stage((l.stage+1)%4);stage(l.stage);
+ q('[data-closeup44]').onclick=()=>{q('.syn44').open=true;go('.syn44 summary')};
  q('[data-read41]').onclick=()=>go('.text41 h3');q('[data-returntop41]').onclick=()=>go('h2');
- q('[data-signal41]').onclick=()=>{let g=q('.signal41');g.classList.remove('active41');g.getBoundingClientRect();g.classList.add('active41');if(pref)g.querySelectorAll('circle').forEach(c=>c.setAttribute('transform','translate(14 23)'));q('[data-signal41]').nextElementSibling.textContent='One cell releases chemical messengers. They cross the gap and bind to receptors on the next cell.'};
+ q('[data-signal41]').onclick=()=>{let g=q('.syn44 .signal41');g.classList.remove('active41');g.getBoundingClientRect();g.classList.add('active41');if(pref)g.querySelectorAll('circle').forEach(c=>c.setAttribute('transform','translate(14 23)'));q('[data-signal41]').nextElementSibling.textContent='One cell releases chemical messengers. They cross the gap and bind to receptors on the next cell.'};
  all('[data-case41]').forEach((b,i)=>b.onclick=()=>{all('[data-case41]').forEach(x=>x.setAttribute('aria-pressed',x===b));q('.answer41').open=false;q('.cue41').textContent=['A runner passes you. What did you come out to practice?','You finished a set and want more weight. What could you check first?','Lunch is over. You meant to take a walk. What makes the first step easier?','Someone says something you disagree with. What could you do before answering?'][i];q('.answer41 p').textContent=['Let them go and settle back into the effort I chose.','Check the last rep against the first. I can keep the same weight.','Leave my shoes by the door. If I need a rest, the walk can wait.','Let them finish. Ask what they meant.'][i]});q('[data-case41]').click();
- const later=q('[data-later41]');function refresh(){later.textContent=get41('later')?'Turn off the reminder':'Ask me once in Week'}later.onclick=()=>{put41('later',get41('later')?'':String(Date.now()));refresh()};refresh();
+ const mute=q('[data-mute44]');
+ function setMute(){mute.textContent=get41('mute')?'Show ideas in Week':'Hide ideas in Week'}
+ mute.onclick=()=>{put41('mute',get41('mute')?'':'1');if(get41('mute'))put41('later','');setMute();refresh()};setMute();
+ const later=q('[data-later41]');function refresh(){later.textContent=get41('later')?'Turn off the reminder':'Ask me once in Week'}later.onclick=()=>{if(get41('mute')){put41('mute','');setMute()}put41('later',get41('later')?'':String(Date.now()));refresh()};refresh();
  if(l.origin==='rehearse'){q('.practice41').open=q('.rehearse41').open=true;requestAnimationFrame(()=>{if(l===lesson41)go('.rehearse41 summary')})}
 const a=q('audio'),p=q('.play44'),r=q('.seek44'),clock=q('.clock44'),caption=q('.step41'),m=tracks41.lesson;
 let last=-1,manual=false,stopAt=Infinity;
+ const detail=q('.signal41').cloneNode(true);detail.classList.add('macro44');detail.setAttribute('aria-hidden','true');detail.querySelector('linearGradient').id='macroGradient44';detail.querySelector('g').setAttribute('fill','url(#macroGradient44)');q('.art41').append(detail);
+ function closer44(on){q('.art41').classList.toggle('closer44',on);detail.classList.toggle('active41',on);if(on)q('#view44').textContent='A close view of the gap between nerve cells.'}
+ 
 const time=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 function update44(){
  if(lesson41!==l||!a.isConnected){a.pause();return}
@@ -3172,6 +3194,8 @@ function update44(){
  r.value=t;r.setAttribute('aria-valuetext',time(t)+' of 2:21');clock.textContent=time(t);
  if(i<0||manual||last===i)return;
  last=i;const c=m.cues[i];if(l.stage!==c.stage)stage(c.stage,true);
+ closer44(t>=51.8&&t<55.82);
+ if(t>=55.82&&t<59.82)q('#view44').textContent='The new road is wider. The other road is still present.';
  caption.textContent=c.text;
 }
 function play44(){
@@ -3185,13 +3209,19 @@ a.onplay=()=>{p.textContent='Ⅱ  Pause';p.setAttribute('aria-label','Pause narr
 a.onpause=()=>{p.textContent=a.ended?'↺  Replay':'▶  Resume';p.setAttribute('aria-label',a.ended?'Replay narration':'Resume narration')};
 a.onended=()=>{a.onpause();clock.textContent='2:21'};
 a.ontimeupdate=a.onseeked=update44;
+ const stopMotion=()=>q('.art41').getAnimations({subtree:true}).forEach(x=>x.pause());
+ a.addEventListener('pause',()=>{if(a.isConnected&&!manual&&!a.ended)stopMotion()});
+ a.addEventListener('play',()=>q('.art41').getAnimations({subtree:true}).forEach(x=>x.play()));
+ a.addEventListener('seeked',()=>{if(a.paused)q('.art41').getAnimations({subtree:true}).forEach(x=>x.finish())});
+ const switch44=l.manual;l.manual=()=>{switch44();closer44(false);q('.art41').getAnimations({subtree:true}).forEach(x=>x.finish())};
 r.oninput=()=>seek44(+r.value);
 q('.replay44').onclick=()=>{seek44(0);play44()};
 for(const [id,start,end,label] of [['run',90.85,108.02,'Hear the running example'],['short',123.5,Infinity,'Hear the closing reminder']]){
  const b=document.createElement('button');b.textContent='▶  '+label;
  b.onclick=()=>{seek44(start);stopAt=end;play44();go('h2')};q('[data-audio41="'+id+'"]').append(b)
 }
-a.src=m.src;
+a.onerror=()=>{q('.player44').hidden=true;q('.player44').style.display='none';all('[data-audio41]').forEach(x=>x.replaceChildren());caption.textContent='Audio unavailable. Read the lesson below.'};
+ a.src=m.src;
 }
 let progress40=null
  function compact42(){
