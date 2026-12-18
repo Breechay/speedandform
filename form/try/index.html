@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="strict-origin-when-cross-origin"><meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src data: blob:; connect-src data: blob: https://formsubmit.co; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src data: blob:; connect-src data: blob: https://pbgsjjegycacodiltbhn.supabase.co; form-action 'none'; base-uri 'none'">
 <meta name="theme-color" content="#0B1118"><meta name="color-scheme" content="light">
 <meta property="og:title" content="Try a week in FORM"><meta name="description" content="Run and lift in the same week. Try a change of plans and tell Brice what you think."><meta property="og:image" content="https://speedandform.com/media/library/bw-group-portrait-1200.webp"><title>Try a week in FORM · Speed &amp; Form</title>
 <style>
@@ -1727,7 +1727,7 @@ body #coach[hidden]{display:none!important}
 <div role="alert" id="msg40"></div>
 <button class="main40" id="next40">Continue →</button>
 <button type="button" class="plain40 other40" id="only40">Just leave feedback</button>
-<small id="privacy40">Your answers go to Brice via FormSubmit to discuss coaching. Please leave out health details. <a href="/privacy#website">Privacy</a></small>
+<small id="privacy40">Your answers go to Brice via FORM’s private ledger (Supabase) and email (Resend) to discuss coaching. Please leave out health details. <a href="/privacy#website">Privacy</a></small>
 </form></div></section>
 <script>
 (()=>{
@@ -1752,7 +1752,7 @@ choices('keep','What needs to stay?','Tennis|Padel|Classes|Lifting|Group runs|Ot
 ];
 box.innerHTML=pages.map(([title,html])=>'<div hidden><h3 tabindex="-1">'+title+'</h3>'+html+'</div>').join('')+'<div hidden>'+field('note','A note for Brice · optional','What would you keep or change?','area')+'</div>';
 const parts=[...box.children],values=k=>Array.from(form.querySelectorAll('[name="'+k+'"]:checked')).map(e=>e.value),has=(k,v)=>values(k).includes(v);
-let step=location.hash==='#feedback'?4:0,busy=false;
+let lastPayload="",submissionId;let step=location.hash==='#feedback'?4:0,busy=false;
 function sync(){
 $('race40').hidden=!has('goal','A race');$('run40').hidden=!values('runs').length||has('runs','0');$('gym40').hidden=!has('gym','Other');$('keep40').hidden=!values('keep').length||has('keep','Nothing fixed');$('interest40').hidden=!form.elements.interest.checked;
 for(const e of form.querySelectorAll('[name]'))e.disabled=!!e.closest('div[id][hidden]');
@@ -1767,7 +1767,7 @@ return entries}
 function show(jump=true){
 parts.forEach((p,i)=>p.hidden=i!==step&&!(i===5&&step>=3));sync();msg.textContent='';
 $('step40').textContent=step===4?'Feedback':(step+1)+' of 4';back.hidden=step===0;next.textContent=step<3?'Continue →':'Send to Brice →';only.hidden=step!==0;
-$('privacy40').firstChild.textContent=step===4?'Only this note and any access request go to Brice via FormSubmit. Please leave out health details. ':'Your answers go to Brice via FormSubmit to discuss coaching. Please leave out health details. ';
+$('privacy40').firstChild.textContent=step===4?'Only this note and any access request go to Brice via FORM’s private ledger (Supabase) and email (Resend). Please leave out health details. ':'Your answers go to Brice via FORM’s private ledger (Supabase) and email (Resend) to discuss coaching. Please leave out health details. ';
 if(step===3){const rev=$('review40');rev.replaceChildren();for(const [k,v] of Object.entries(collect())){if(['name','note','email'].includes(k))continue;const p=document.createElement('p');p.textContent=questions[k]+' · '+v;rev.append(p)}}
 if(jump){form.scrollIntoView({block:'start',behavior:'instant'});parts[step].querySelector('h3').focus({preventScroll:true})}}
 back.onclick=()=>{if(!busy){step=step===4?0:step-1;show()}};
@@ -1787,15 +1787,15 @@ if(e.name==='longday'&&e.checked&&days.split('|').includes(e.value)&&!has('days'
 if(e.required&&!e.value.trim())return warn('Please complete “'+questions[e.name]+'”.',e);
 if(e.validity&&!e.validity.valid)return warn(e.validationMessage,e)}
 if(step<3){step++;show();return}
-const entry=collect(),data=new FormData();
+const entry=collect();
 if(step===4&&!entry.note&&!entry.interest)return warn('Leave a note or ask for access updates.',form.elements.note);
-for(const [k,v] of Object.entries(entry))data.set(k==='notify'?'email':k,k==='interest'?'Yes':v);
-data.set('_subject',step===4?(entry.interest?'FORM · Access interest':'FORM · Demo feedback'):'FORM · Starting point');
-data.set('_url','https://speedandform.com/form/try/');data.set('_captcha','false');data.set('_template','table');data.set('_honey','');
+const payload=JSON.stringify(entry);if(lastPayload!==payload){submissionId=crypto.randomUUID();lastPayload=payload}
+const data=JSON.stringify({id:submissionId,kind:step===4?(entry.interest?'interest':'feedback'):'plan',answers:entry});
 busy=next.disabled=back.disabled=true;box.inert=true;next.textContent='Sending…';msg.textContent='';
 const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),18000);
 try{
-const res=await fetch('https://formsubmit.co/ajax/33a5c7969281803124c58268d7ae6188',{method:'POST',body:data,headers:{Accept:'application/json'},signal:ctrl.signal});
+const anon='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBiZ3NqamVneWNhY29kaWx0YmhuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc1OTU1ODUsImV4cCI6MjEwMzE3MTU4NX0.SL60dHQ1naXp_3WVJXApDaLo5qLlbG_O-k0eSGmQktU';
+const res=await fetch('https://pbgsjjegycacodiltbhn.supabase.co/functions/v1/form-starting-point',{method:'POST',body:data,headers:{'Content-Type':'application/json',apikey:anon,Authorization:'Bearer '+anon},signal:ctrl.signal});
 if(!res.ok||String((await res.json()).success)!=='true')throw Error();
 const done=document.createElement('h3');done.tabIndex=-1;done.textContent=step===4?'Thank you for helping shape FORM.':'Thank you. Your answers were sent to Brice. Look for an email from him about your week.';form.reset();form.replaceChildren(done);done.focus()
 }catch{busy=back.disabled=next.disabled=box.inert=false;next.textContent='Send to Brice →';msg.innerHTML='Delivery wasn’t confirmed. Your answers are here. Try again or <a href="/contact">contact Brice</a>.'}finally{clearTimeout(timer)}};
