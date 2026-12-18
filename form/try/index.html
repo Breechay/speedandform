@@ -1689,101 +1689,119 @@ body #coach[hidden]{display:none!important}
 
 <div class="wrap">
 <style>
-#intake{max-width:990px;margin:auto;padding:clamp(40px,7vw,96px) 0}
+#intake{max-width:990px;margin:auto;padding:clamp(36px,6vw,85px) 0;scroll-margin-top:10px}
 #intake .side{position:static}
-#reaction label{display:block;font-size:16px;font-weight:550;margin:0 0 9px}
-#reaction textarea,#reaction input[type=email]{box-sizing:border-box;background:#fff9;border:1px solid #bbbcb4;border-radius:15px;padding:14px;width:100%;font:inherit;font-size:16px;color:#171e23;margin-bottom:18px}
-#reaction .invite{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
-#reaction input[type=checkbox]{appearance:auto;width:20px;height:20px;accent-color:#38698c}
-#reaction button{width:100%;background:#16232b;color:white;border-radius:30px;padding:16px;font:inherit}
-#reaction small,#reaction p{display:block;margin-top:12px;font-size:14px;color:#565c61;line-height:1.5}
-#intake a{color:#336586;text-decoration:underline}
-#reaction [hidden]{display:none!important}
+#intake .side h2{letter-spacing:-.06em;text-wrap:balance}
+#intake a{color:#326485;text-decoration:underline}
+#start40{color:#1b252b;min-width:0}
+#start40 [hidden]{display:none!important}
+#start40 .pos40{display:flex;align-items:center;justify-content:space-between;color:#386484;font-size:14px;margin-bottom:14px}
+#start40 h3{font-size:clamp(24px,3vw,32px);font-weight:500;letter-spacing:-.045em;line-height:1.12;margin-bottom:20px;outline:none}
+#start40 fieldset{border:none;min-width:0;padding:0;margin:0 0 20px}
+#start40 legend,#start40 .field40{display:block;font-size:16px;font-weight:550;line-height:1.35;margin:0 0 10px;padding:0}
+#start40 .opts40{display:flex;flex-wrap:wrap;gap:7px}
+#start40 .opts40 label{cursor:pointer;position:relative;flex:auto}
+#start40 .opts40 input{position:absolute;opacity:0;width:1px;height:1px}
+#start40 .opts40 span{border-radius:13px;display:flex;justify-content:center;align-items:center;min-height:46px;padding:9px 13px;background:#ebeae3;color:#272d30;font-weight:480;font-size:15px;line-height:1.2;text-align:center;transition:background .16s,color .16s}
+#start40 .opts40 input:checked+span{background:#345f80;color:white}
+#start40 .opts40 input:focus-visible+span{outline:2px solid #306185;outline-offset:2px}
+#start40 .field40 :is(input,textarea,select){display:block;width:100%;padding:12px 13px;border:1px solid #b5b9b6;border-radius:12px;background:#ffffffa6;font:inherit;font-size:16px;font-weight:400;line-height:1.36;color:#1b252b;margin:7px 0 17px;min-height:46px;resize:vertical}
+#start40 .main40{background:#16232b;color:white;padding:16px 12px;width:100%;border:0;border-radius:44px;font-weight:550;font-size:16px}
+#start40 .plain40{display:block;padding:10px 0;min-height:44px;color:#315e80;background:none;border:0;font-size:15px}
+#start40 .other40{margin:6px auto}
+#start40 small,#start40 p{font-size:14px;color:#565d60;line-height:1.45;display:block;margin:10px 0}
+#start40 #msg40{color:#853c31}
+#start40 .days40{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+#start40 .days40 span{padding:6px 0;font-size:14px}
+#start40 .check40{display:flex;gap:10px;align-items:center;margin:14px 0;font-size:15px}
+#start40 .check40 input{appearance:auto;width:20px;height:20px;accent-color:#345f80}
+#start40 summary{cursor:pointer;font-size:15px;color:#315e80;padding:12px 0}
+#start40 details{margin-bottom:14px}
+#start40 summary:after{content:none}
+@media(max-width:700px){#intake .intake{gap:15px}#intake .side p{font-size:15px;margin-top:8px}#start40 .opts40 span{font-size:14px}}
 </style>
-<section class="sec" id="intake"><div class="intake">
-<style>
-#choices39{display:flex;gap:18px;flex-wrap:wrap;margin:0 0 22px;border-bottom:1px solid #19273126}
-#choices39 a{display:block;font-size:clamp(14px,1.6vw,16px);line-height:1.25;min-height:46px;padding:12px 0;text-decoration:none;color:#57646a}
-#choices39 a[aria-current=true]{color:#2b5979;box-shadow:inset 0 -2px #386484;font-weight:600}
-#intake [hidden]{display:none!important}
-#intake{scroll-margin-top:12px}
-#intake .side h2{letter-spacing:-.055em}
-#starting label{display:block;margin:0 0 7px;font-size:16px;font-weight:550}
-#starting input,#starting textarea{box-sizing:border-box;background:#fff9;border:1px solid #bbbcb4;border-radius:14px;padding:13px;width:100%;font:inherit;font-size:16px;color:#171e23;margin:0 0 18px;line-height:1.4;resize:vertical}
-#starting button{width:100%;background:#16232b;color:white;border-radius:30px;padding:16px;font:inherit;border:0}
-#starting small,#starting p{display:block;margin-top:12px;font-size:14px;color:#565c61;line-height:1.5}
-#starting .pair39{display:grid;grid-template-columns:2fr 3fr;gap:12px}
-@media(max-width:600px){#starting .pair39{display:block}#choices39{gap:14px}#intake .intake{gap:18px}}
-</style>
-<div class="side"><h2 id="invite39">Would this fit your week?</h2><p id="intro39">I’m Brice, the coach behind FORM. What would you keep? What got in your way?</p></div>
-<div><nav id="choices39" aria-label="Get in touch"><a href="#feedback" aria-current="true">Leave a note</a><a href="#start" aria-current="false">Find your starting point</a></nav>
-<form id="starting" hidden method="post" action="https://formsubmit.co/33a5c7969281803124c58268d7ae6188">
-<label for="goal39">What are you training for?</label>
-<textarea rows="2" id="goal39" name="goal" maxlength="400" placeholder="My first 5K, more strength, or just getting started." required></textarea>
-<label for="week39">What needs to stay in your week?</label>
-<textarea rows="2" id="week39" name="week" maxlength="400" placeholder="Tennis on Wednesdays. Sundays are for family." required></textarea>
-<label for="now39">What does training look like now?</label>
-<textarea rows="2" id="now39" name="training" maxlength="400" placeholder="Two runs and a lift. Starting from zero is fine too." required></textarea>
-<label for="time39">When do you have room to train?</label>
-<textarea rows="2" id="time39" name="time" maxlength="400" placeholder="30 minutes Tuesday and Thursday, longer on Saturday." required></textarea>
-<div class="pair39"><div><label for="who39">First name</label><input id="who39" name="name" autocomplete="given-name" maxlength="70" required></div>
-<div><label for="mail39">Email</label><input id="mail39" name="email" type="email" autocomplete="email" maxlength="254" required></div></div>
-<input hidden tabindex="-1" name="_honey" autocomplete="off">
-<button type="submit">Send to Brice →</button>
-<p role="status" tabindex="-1"></p>
-<small>Brice will use your answers to discuss your training by email. Sent via FormSubmit. Please leave out health details. <a href="/privacy.html#website">Privacy</a></small>
-</form>
-<form id="reaction" method="post" action="https://formsubmit.co/33a5c7969281803124c58268d7ae6188">
-<label for="comment">A note for Brice</label><textarea id="comment" name="message" rows="4" maxlength="1600" placeholder="What stood out to you?"></textarea>
-<label class="invite"><input type="checkbox" name="interest" value="Yes" id="interest">Let me know when I can try FORM.</label>
-<div id="address" hidden><label for="reply">Email for FORM access updates</label><input id="reply" type="email" name="email" maxlength="254" autocomplete="email" disabled></div>
-<input hidden tabindex="-1" name="_honey" autocomplete="off"><button type="submit">Send to Brice →</button>
-<p role="status" id="result38" tabindex="-1"></p>
-<small>Only this form goes to Brice via FormSubmit. Leave out health details. <a href="/privacy.html#website">Privacy</a></small>
-</form></div></div></section>
+<section class="sec" id="intake"><div class="intake"><div class="side"><h2>Find your starting point.</h2><p>I’m Brice, the coach behind FORM. Tell me about your week. We’ll figure out where running and strength fit.</p></div>
+<form id="start40" novalidate><div class="pos40"><span id="step40"></span><button class="plain40" id="back40" type="button">Back</button></div>
+<div id="fields40"></div>
+<input hidden name="_honey" tabindex="-1" autocomplete="off">
+<div role="alert" id="msg40"></div>
+<button class="main40" id="next40">Continue →</button>
+<button type="button" class="plain40 other40" id="only40">Just leave feedback</button>
+<small id="privacy40">Your answers go to Brice via FormSubmit to discuss coaching. Please leave out health details. <a href="/privacy#website">Privacy</a></small>
+</form></div></section>
 <script>
 (()=>{
-const area=document.querySelector('#intake'),plan=document.querySelector('#starting'),note=document.querySelector('#reaction'),h=document.querySelector('#invite39'),p=document.querySelector('#intro39'),old=[h.textContent,p.textContent],links=area.querySelectorAll('nav a');
-function swap(jump){
-const active=location.hash==='#start';
-plan.hidden=!active;note.hidden=active;
-h.textContent=active?'Your starting point.':old[0];
-p.textContent=active?'I’m Brice, the coach behind FORM. Tell me about your week. We’ll figure out where running and strength fit.':old[1];
-links.forEach((a,i)=>a.setAttribute('aria-current',String(active===(i===1))));
-if(jump)area.scrollIntoView({block:'start',behavior:'instant'})
+const $=id=>document.getElementById(id),form=$('start40'),box=$('fields40'),back=$('back40'),next=$('next40'),only=$('only40'),msg=$('msg40'),days='Mon|Tue|Wed|Thu|Fri|Sat|Sun',counts='0|1|2|3|4|5|6|7',questions={};
+function choices(key,title,opts,multi=false){
+questions[key]=title;
+return '<fieldset data-key="'+key+'"><legend>'+title+'</legend><div class="opts40 '+(opts===days?'days40':'')+'">'+opts.split('|').map(v=>'<label><input type="'+(multi?'checkbox':'radio')+'" name="'+key+'" value="'+v+'"><span>'+v+'</span></label>').join('')+'</div></fieldset>'}
+function field(key,title,hint='',type='text',req=false){
+questions[key]=title;
+return '<label class="field40">'+title+(type==='area'?'<textarea rows="2" maxlength="700"':'<input type="'+type+'" maxlength="160"')+' name="'+key+'" placeholder="'+hint+'" '+(req?'required ':'')+(key==='email'?'autocomplete="email"':key==='name'?'autocomplete="given-name"':'')+'>'+(type==='area'?'</textarea>':'')+'</label>'}
+const cond=(id,t)=>'<div id="'+id+'" hidden>'+t+'</div>';
+const pages=[
+['What are you training for?',choices('goal','Choose your main goal','Run my first miles|Run faster|Run farther|Get stronger|Run and lift|A race|Still exploring')+
+cond('race40',field('race','Which race or distance?','Event or distance','text',true)+field('date','Race date if known','','date')+field('target','Goal if you have one','Finish, a time, or a personal best'))+
+choices('focus','What would you like to build?','Endurance|Speed|Strength|Muscle|Consistency|Help me decide',true)],
+['What does a typical week look like?',choices('runs','Runs per week',counts)+cond('run40',choices('unit','Distance','Miles|Kilometers')+field('volume','Weekly distance lately','A rough number or range','text',true)+field('longest','Longest run in the last month','Distance or time','text',true)+field('pace','Recent time or easy pace · optional','For example, 5K in 28 minutes'))+
+choices('lifts','Strength sessions per week','0|1|2|3|4|5+')+choices('gym','What can you train with?','Full gym|Dumbbells|Bands|Bodyweight|Other',true)+cond('gym40',field('equipment','Other equipment','What do you have?','text',true))],
+['What fits your week?',choices('days','Days you can usually train',days,true)+choices('minutes','Time on a typical day','15 min|30 min|45 min|60 min|75+ min|Varies')+choices('longday','Most time for a longer session',days+'|Flexible|None')+
+choices('keep','What needs to stay?','Tennis|Padel|Classes|Lifting|Group runs|Other|Nothing fixed',true)+cond('keep40',field('fixed','Which days should I work around?','Wednesday tennis, Friday class…','text',true))+field('timing','Anything different on certain days? · optional','Weekends are longer, shifts change…')],
+['Where can I reach you?', '<details><summary>Review your week</summary><div id="review40"></div></details>'+field('name','First name','','text',true)+field('email','Email','','email',true)],
+['What stood out to you?', '<label class="check40"><input type="checkbox" name="interest">Let me know when I can try FORM.</label>'+cond('interest40',field('notify','Email for access updates','','email',true))]
+];
+box.innerHTML=pages.map(([title,html])=>'<div hidden><h3 tabindex="-1">'+title+'</h3>'+html+'</div>').join('')+'<div hidden>'+field('note','A note for Brice · optional','What would you keep or change?','area')+'</div>';
+const parts=[...box.children],values=k=>Array.from(form.querySelectorAll('[name="'+k+'"]:checked')).map(e=>e.value),has=(k,v)=>values(k).includes(v);
+let step=location.hash==='#feedback'?4:0,busy=false;
+function sync(){
+$('race40').hidden=!has('goal','A race');$('run40').hidden=!values('runs').length||has('runs','0');$('gym40').hidden=!has('gym','Other');$('keep40').hidden=!values('keep').length||has('keep','Nothing fixed');$('interest40').hidden=!form.elements.interest.checked;
+for(const e of form.querySelectorAll('[name]'))e.disabled=!!e.closest('div[id][hidden]');
 }
-links.forEach(a=>a.onclick=e=>{e.preventDefault();history.pushState(null,'',a.hash);swap(false)});
-addEventListener('popstate',()=>swap(['#start','#feedback'].includes(location.hash)));
-swap(['#start','#feedback'].includes(location.hash));
-const b=plan.querySelector('button'),out=plan.querySelector('[role=status]');
-plan.onsubmit=async ev=>{
-ev.preventDefault();if(b.disabled||plan.elements._honey.value)return;
-const data=new FormData(plan);
-for(const k of ['goal','week','training','time','name']){if(!data.get(k).trim()){out.textContent='Please fill in the highlighted field.';plan.elements[k].focus();return}}
-data.set('_subject','FORM · Starting point');data.set('_url','https://speedandform.com/form/try/');data.set('_captcha','false');
-const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),15000);
-b.disabled=true;out.textContent='Sending…';
-try{const res=await fetch(plan.action.replace('.co/','.co/ajax/'),{method:'POST',body:data,headers:{Accept:'application/json'},signal:ac.signal});
+function collect(){
+const entries={};
+for(const e of form.querySelectorAll('[name]')){
+if(e.disabled||e.name==='_honey'||(e.type==='radio'||e.type==='checkbox')&&!e.checked||!e.value.trim())continue;
+const i=parts.findIndex(p=>p.contains(e));if(i!==5&&(step===4?i!==4:i===4))continue;
+entries[e.name]=[entries[e.name],e.value.trim()].filter(Boolean).join(', ')}
+return entries}
+function show(jump=true){
+parts.forEach((p,i)=>p.hidden=i!==step&&!(i===5&&step>=3));sync();msg.textContent='';
+$('step40').textContent=step===4?'Feedback':(step+1)+' of 4';back.hidden=step===0;next.textContent=step<3?'Continue →':'Send to Brice →';only.hidden=step!==0;
+$('privacy40').firstChild.textContent=step===4?'Only this note and any access request go to Brice via FormSubmit. Please leave out health details. ':'Your answers go to Brice via FormSubmit to discuss coaching. Please leave out health details. ';
+if(step===3){const rev=$('review40');rev.replaceChildren();for(const [k,v] of Object.entries(collect())){if(['name','note','email'].includes(k))continue;const p=document.createElement('p');p.textContent=questions[k]+' · '+v;rev.append(p)}}
+if(jump){form.scrollIntoView({block:'start',behavior:'instant'});parts[step].querySelector('h3').focus({preventScroll:true})}}
+back.onclick=()=>{if(!busy){step=step===4?0:step-1;show()}};
+only.onclick=()=>{if(!busy){step=4;show()}};
+form.onchange=ev=>{
+const t=ev.target;msg.textContent='';
+if(t.name==='keep'&&t.checked)for(const el of form.querySelectorAll('[name=keep]'))if(el!==t&&(t.value==='Nothing fixed'||el.value==='Nothing fixed'))el.checked=false;
+if(t.name==='days'&&!t.checked&&has('longday',t.value))form.elements.longday.value='';
+sync()};
+form.onsubmit=async ev=>{
+ev.preventDefault();if(busy||form.elements._honey.value)return;sync();
+const warn=(t,e)=>{msg.textContent=t;e?.focus();return false};
+for(const e of parts[step].querySelectorAll('fieldset,input,textarea')){
+if(e.closest('[hidden]'))continue;
+if(e.dataset.key&&!values(e.dataset.key).length)return warn('Choose an answer for “'+questions[e.dataset.key]+'”.',e.querySelector('input'));
+if(e.name==='longday'&&e.checked&&days.split('|').includes(e.value)&&!has('days',e.value))return warn('Choose a longer day from your available days, or select Flexible.',e);
+if(e.required&&!e.value.trim())return warn('Please complete “'+questions[e.name]+'”.',e);
+if(e.validity&&!e.validity.valid)return warn(e.validationMessage,e)}
+if(step<3){step++;show();return}
+const entry=collect(),data=new FormData();
+if(step===4&&!entry.note&&!entry.interest)return warn('Leave a note or ask for access updates.',form.elements.note);
+for(const [k,v] of Object.entries(entry))data.set(k==='notify'?'email':k,k==='interest'?'Yes':v);
+data.set('_subject',step===4?(entry.interest?'FORM · Access interest':'FORM · Demo feedback'):'FORM · Starting point');
+data.set('_url','https://speedandform.com/form/try/');data.set('_captcha','false');data.set('_template','table');data.set('_honey','');
+busy=next.disabled=back.disabled=true;box.inert=true;next.textContent='Sending…';msg.textContent='';
+const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),18000);
+try{
+const res=await fetch('https://formsubmit.co/ajax/33a5c7969281803124c58268d7ae6188',{method:'POST',body:data,headers:{Accept:'application/json'},signal:ctrl.signal});
 if(!res.ok||String((await res.json()).success)!=='true')throw Error();
-plan.reset();out.textContent='Thank you. Your answers were sent to Brice. The next step is a conversation by email.';plan.replaceChildren(out);if(!plan.hidden)out.focus()
-}catch{out.innerHTML='Delivery wasn’t confirmed. Your answers are still here. Try again or <a href="/contact">contact Brice</a>.';b.disabled=false}finally{clearTimeout(tm)}
-}
+const done=document.createElement('h3');done.tabIndex=-1;done.textContent=step===4?'Thank you for helping shape FORM.':'Thank you. Your answers were sent to Brice. Look for an email from him about your week.';form.reset();form.replaceChildren(done);done.focus()
+}catch{busy=back.disabled=next.disabled=box.inert=false;next.textContent='Send to Brice →';msg.innerHTML='Delivery wasn’t confirmed. Your answers are here. Try again or <a href="/contact">contact Brice</a>.'}finally{clearTimeout(timer)}};
+show(false);
+if(['#start','#feedback'].includes(location.hash))$('intake').scrollIntoView({block:'start',behavior:'instant'});
 })();
-</script>
-<script>
-(()=>{
-const f=document.querySelector('#reaction'),c=f.elements.message,i=f.elements.interest,e=f.elements.email,b=f.querySelector('button'),r=document.querySelector('#result38');
-function sync(){document.querySelector('#address').hidden=e.disabled=!i.checked;e.required=i.checked;c.required=!i.checked;c.setCustomValidity('')}
-sync();i.onchange=sync;c.oninput=()=>c.setCustomValidity('');
-f.onsubmit=async ev=>{ev.preventDefault();if(b.disabled||f.elements._honey.value)return;
-if(!c.value.trim()&&!i.checked){c.setCustomValidity('Leave a note or ask for access updates.');c.reportValidity();return}
-const data=new FormData(f);data.set('_subject',i.checked?'FORM · Access interest':'FORM · Demo feedback');data.set('_url','https://speedandform.com/form/try/');data.set('_captcha','false');if(!c.value.trim())data.set('message','Please notify me about FORM access.');
-const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),15000);
-b.disabled=true;r.textContent='Sending…';
-try{const resp=await fetch(f.action.replace('.co/','.co/ajax/'),{method:'POST',headers:{Accept:'application/json'},body:data,signal:ctrl.signal});
-if(!resp.ok||String((await resp.json()).success)!=='true')throw Error();
-r.textContent=i.checked?'Thank you. Your request for access updates was sent.':'Thanks for helping shape FORM.';f.reset();sync();f.replaceChildren(r);r.focus()
-}catch{b.disabled=false;r.innerHTML='Delivery wasn’t confirmed. Try again or <a href="mailto:brice@speedandform.com?subject=FORM%20feedback">email Brice</a>.'}finally{clearTimeout(timer)}}})();
 </script>
 <footer class="footer"><span>FORM, running and strength</span><nav><a href="https://speedandform.com/form/">About FORM ↗</a><a href="/contact">Contact Brice ↗</a></nav></footer>
 </div>
