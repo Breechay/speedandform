@@ -393,3 +393,26 @@ All 92 selected segments recomputed: 21628.976 s, bands 258.937 / 4437.879 / 792
 FORM receipt: 10.01 mi, 4913 s, HR 145/188. Linked FIT-derived run: 16097.7 m, 4909 s timer, 6014 s elapsed; source scopes differ by four seconds, do not force reconciliation. Full-mile bin 9: 1609.3 m, 446.7 s timer, pace 446.7 s/mi, HR 130, cadence 166.9 spm, contact 258.4 ms, step length 1.251 m; elapsed 826.7 s, so not an uninterrupted effort. This is the only full-mile bin below the 463 s/mi exclusive cutoff. Add once as mixed-pace full-mile exposure, not as a measured stride or continuous work bout. Exclude overlapping km/lap bins, whole receipt and 4.4 m trailing lap. No distinct stride splits or speed sample series in the linked evidence; bridge-stride time, number actually completed and exact time at speed remain unavailable from these measurements, not zero.
 
 Weekly selected exposure Dec 7–13: 2594.7 s (43:14.7), ten segments; 74 / 635 / 1439 / 446.7 s in half-open minute bands. Cumulative graph independently recalculated from all 93 entries: 22075.676 s (6:07:55.676), bands 258.937 / 4437.879 / 7920.160 / 9458.700 s. Through Dec 13. Distinct measured segments, not sample-based time at speed. Graph committed and public projection updated; static website release not performed.
+
+
+## December 20 · Weekly reconciliation, December 14–20
+
+FORM read December 20, 18:50 Miami time. The public projection already contained the selected exposure through Dec 18; the main-branch graph and this ledger still ended Dec 13 at the start of this reconciliation. Rebuild the missing editorial entries from FORM evidence, not from prior report claims.
+
+| Date and selected piece | Timer s | Pace s/mi | Mean HR | Cadence | Contact ms | Step m |
+|---|---:|---:|---:|---:|---:|---:|
+| Dec 15 threshold 1 (lap 2) | 360 | 371.3 | 160.4 | 174.3 | 225.7 | 1.483 |
+| Dec 15 threshold 2 (lap 4) | 360 | 361.7 | 153.4 | 175.8 | 220.7 | 1.493 |
+| Dec 15 threshold 3 (lap 6) | 360 | 362.6 | 166.7 | 174.2 | 223.8 | 1.510 |
+| Dec 17 mile assessment (lap 4) | 342 | 340.8 | 148.9 | 181.7 | 209.4 | 1.543 |
+| Dec 18 mile 2 | 459.2 | 459.2 | 158.5 | 165.7 | 258.6 | 1.260 |
+| Dec 18 mile 3 | 439.2 | 439.2 | 153.4 | 166.7 | 253.8 | 1.314 |
+| Dec 18 mile 4 | 441.8 | 441.8 | 150.4 | 165.7 | 255.4 | 1.324 |
+| Dec 18 mile 5 | 419.9 | 419.9 | 154.4 | 168.2 | 247.5 | 1.365 |
+| Dec 18 mile 6 | 417.1 | 417.1 | 156.2 | 168.9 | 245.6 | 1.369 |
+| Dec 18 mile 7 | 405.8 | 405.8 | 153.5 | 170.6 | 240.9 | 1.388 |
+| Dec 18 mile 8 | 407.8 | 407.8 | 158.0 | 172.7 | 238.4 | 1.365 |
+
+Dec 15 work timers and elapsed agree; intervening laps have 2 s timer each, 63/57 s elapsed; actual off-timer movement unknown. Dec 17 work lap 1615.2 m, 342 s timer and elapsed. Dec 18 device aggregate 12993.5 m, 3496 s timer and 4186 s elapsed; not linked to a FORM completion. Seven qualifying full-mile bins added once, exclude first and trailing partial and overlapping lap/km/aggregate rows. Last three full-mile bins total 1230.7 s, elapsed equal to timer within each bin, mean 410.23 s/mi; not a standardized race-pace test. Dec 20 filed 5.02 mi, 2947 s, HR 122/144; linked device aggregate 2946 s timer and 2976 s elapsed, HR 122.1. Five full-mile means 567.3/580.8/596.8/601.0/591.3 s/mi, all outside selected bands. This is readable nonqualifying segment coverage, not proof of zero instantaneous fast running. Separate sample histogram not calculated this week.
+
+Week: 11 qualifying pieces, 4412.8 s (1:13:32.8); bands [0,300), [300,360), [360,420), [420,463): 0 / 342 / 2730.6 / 1340.2 s. Previous week 2594.7 s, ten pieces. All 104 graph entries independently summed: 26488.476 s total; 258.937 / 4779.879 / 10650.760 / 10798.900 s. Last qualifying date Dec 18, coverage reviewed through Dec 20. Segment means only. Public totals already match; no double count or change to historical sample-based series.
