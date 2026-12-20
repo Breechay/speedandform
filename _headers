@@ -175,3 +175,18 @@
 
 /.well-known/apple-app-site-association
   Content-Type: application/json
+
+# FORM friend intake — private answers, no advertising or indexing
+/join
+  X-Robots-Tag: noindex, nofollow
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://pbgsjjegycacodiltbhn.supabase.co; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
+
+/join/*
+  X-Robots-Tag: noindex, nofollow
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://pbgsjjegycacodiltbhn.supabase.co; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'

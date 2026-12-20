@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#F4F2EC">
+<meta name="description" content="Tell Brice about your running, strength training and goals.">
+<title>Start training | FORM</title>
+<link rel="icon" href="/assets/brand/kit/favicon/form-rounded.svg">
+<link rel="stylesheet" href="/join/intake.css">
+<script defer src="/join/intake.js"></script>
+</head>
+<body>
+<main class="shell">
+<header class="brand"><a href="/form/" aria-label="FORM app"><svg viewBox="270 367 484 290" aria-hidden="true"><path fill="currentColor" d="M270 567H347.5C516.7 567 490.2 367 706.6 367H754V457H705.9C527.5 457 555.5 657 353.9 657H270Z"/></svg>FORM</a><span>Running + Strength</span></header>
+<div class="arrival">
+<div class="intro"><p id="race-date" class="date" hidden>APR 17, 2027 <span>·</span> RHODE ISLAND</p><h1 id="hero">Your next<br>start.</h1><p id="hero-line">How good could you get in the life you have?</p></div>
+<div class="road"><img src="/form/intro.webp" alt="" class="runner"><svg viewBox="0 0 330 260" aria-hidden="true"><path class="road-edge" d="M-24 256C62 256 92 219 102 167S137 94 197 94 263 56 347 25"/><path class="road-surface" d="M-24 256C62 256 92 219 102 167S137 94 197 94 263 56 347 25"/><path class="road-line" d="M-24 256C62 256 92 219 102 167S137 94 197 94 263 56 347 25"/><circle class="road-point" cx="101" cy="173" r="5"/><circle class="road-end" cx="262" cy="66" r="7"/></svg><span class="road-label start">Today</span><span class="road-label finish" id="road-end">Your goal</span></div>
+</div>
+<section class="welcome-note" aria-labelledby="beta-title">
+<h2 id="beta-title">Train with me.</h2>
+<p>I’ll design your running and strength plan around your goals, schedule and experience. FORM shows what to do each week and why the work matters. When life changes, we can adjust the plan together.</p>
+<details class="beta"><summary>What does joining the beta mean? <span aria-hidden="true">+</span></summary><p>You'll help me improve FORM by training with it and telling me what works, what feels confusing and what you need. Participation is free during the current beta. TestFlight gets early updates; the App Store is also fine.</p><p>Once you have access, message me in the app anytime, or reach me by text or <a href="mailto:brice@speedandform.com">email</a>. I'll review your answers and contact you to set up your plan.</p></details>
+</section>
+<div class="form-wrap">
+<form id="intake" method="post" action="/join/" autocomplete="on">
+<noscript><p>Enable JavaScript to send your answers, or contact <a href="mailto:brice@speedandform.com">Brice</a>.</p></noscript>
+<div class="form-top"><div class="meter" aria-hidden="true"><i id="progress"></i></div><span id="step-label" aria-live="polite">1 of 3</span></div>
+<section class="step" data-step="0" aria-labelledby="about">
+<h2 id="about" tabindex="-1">About you</h2>
+<div class="fields">
+<label>Full name<input name="name" autocomplete="name" maxlength="120" required placeholder="First and last name"></label>
+<label>Email<input name="email" type="email" autocomplete="email" maxlength="254" required placeholder="Email you’ll use to sign in"></label>
+<label>Where do you train?<input name="location" autocomplete="address-level2" maxlength="120" required placeholder="City, state or country"></label>
+<label>Who invited you? <span class="optional">Optional</span><input name="referrer" maxlength="80" placeholder="Friend’s name"></label>
+<label>Your race<select name="race" required><option value="">Choose one</option><option value="Newport half marathon · April 17, 2027">Newport half marathon · Apr 17, 2027</option><option value="Another race">Another race</option><option value="No race yet">No race yet</option></select></label>
+<label id="other-race" hidden>Race and date<input name="race_detail" maxlength="140" placeholder="Race name and date" disabled></label>
+<label id="race-status">Registration<select name="registration"><option value="">Choose one</option><option>Registered</option><option>Planning to register</option><option>Still deciding</option></select></label>
+</div></section>
+<section class="step" data-step="1" aria-labelledby="running" hidden>
+<h2 id="running" tabindex="-1">Your training</h2>
+<div class="fields">
+<label>Running history<select name="history" required><option value="">Choose one</option><option>Just getting started</option><option>Less than 1 year</option><option>1–3 years</option><option>More than 3 years</option><option>Returning after a break</option></select></label>
+<div class="two"><label>Runs per week, recently<select name="frequency" required><option value="">Choose one</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5+</option></select></label><label>Distance unit<select name="unit"><option value="mi">Miles</option><option value="km">Kilometers</option></select></label></div>
+<div class="two"><label>Weekly distance<input name="weekly" type="number" min="0" max="300" step="0.1" inputmode="decimal" required placeholder="Approx."></label><label>Longest run, last 30 days<input name="longest" type="number" min="0" max="200" step="0.1" inputmode="decimal" required placeholder="Distance"></label></div>
+<label>Days you can run each week<select name="availability" required><option value="">Choose one</option><option>2</option><option>3</option><option>4</option><option>5+</option><option>Not sure yet</option></select></label>
+<label>Have you run a half marathon before?<select name="half" required><option value="">Choose one</option><option>Yes</option><option>No</option></select></label>
+<label id="half-time" hidden>Most recent finishing time <span class="optional">Optional</span><input name="half_time" maxlength="20" placeholder="e.g. 1:55:00" disabled></label>
+<label>Other sports or physical activity <span class="optional">Optional</span><textarea name="sports" maxlength="220" rows="2" placeholder="What do you do and how often?"></textarea></label>
+<label>Strength training or other programs <span class="optional">Optional</span><textarea name="strength" maxlength="220" rows="2" placeholder="Gym, classes, lifting days…"></textarea></label>
+</div></section>
+<section class="step" data-step="2" aria-labelledby="goal">
+<h2 id="goal" tabindex="-1">Your goal</h2>
+<div class="fields">
+<label>What would you like to accomplish?<select name="goal" required><option value="">Choose one</option><option>Finish my first race</option><option>Finish feeling strong</option><option>Set a personal best</option><option>Run a specific time</option><option>Build fitness and get stronger</option><option>Something else</option></select></label>
+<label>Goal time <span class="optional">Optional</span><input name="goal_time" maxlength="24" placeholder="e.g. sub-2:00"></label>
+<label>Previous injuries <span class="optional">Optional</span><select name="injury"><option value="">Prefer not to say</option><option>No relevant past injury</option><option>Past injury, no current limitations</option><option>Past injury still affects training</option><option>Discuss privately with Brice</option></select></label>
+<label>Current pain or training limitations <span class="optional">Optional</span><select name="trouble"><option value="">Prefer not to say</option><option>None</option><option>Some limitations</option><option>Currently unable to run comfortably</option><option>Discuss privately with Brice</option></select></label>
+<p class="hint">Please leave medical records and detailed health information out of this form. We can discuss them privately before training begins.</p>
+<div class="subhead">Connect with FORM</div>
+<label>Instagram <span class="optional">Optional</span><input name="instagram" maxlength="160" placeholder="@handle or profile link" autocapitalize="none" spellcheck="false"></label>
+<label>Strava <span class="optional">Optional</span><input name="strava" maxlength="160" placeholder="Profile link or username" autocapitalize="none" spellcheck="false"></label>
+<label>How would you like to use FORM?<select name="platform"><option>TestFlight · early iPhone updates</option><option>App Store · standard iPhone app</option><option>Already use FORM</option><option>Not sure / other device</option></select></label>
+<label>Anything else I should know? <span class="optional">Optional</span><textarea name="notes" rows="3" maxlength="350" placeholder="Schedule, preferences, what you enjoy or find difficult…"></textarea></label>
+<details class="nutrition"><summary><span><strong>Nutrition</strong><small>Optional · fit meals around your day</small></span><span class="plus" aria-hidden="true">+</span></summary>
+<div class="nutrition-fields">
+<p class="hint">If you’d like help with fueling, tell me what a normal day looks like. Skip anything you prefer to discuss later.</p>
+<div class="two"><label>Typical wake time<input name="wake" maxlength="36" placeholder="e.g. 6–7 AM"></label><label>Typical bedtime<input name="bed" maxlength="36" placeholder="e.g. 10 PM"></label></div>
+<label>Work or school hours<input name="work" maxlength="90" placeholder="e.g. 9–5, shifts vary"></label>
+<label>Usual training times<input name="training_times" maxlength="90" placeholder="e.g. before work, evenings"></label>
+<label>Meal times and what you usually eat<textarea name="meals" maxlength="400" rows="4" placeholder="Breakfast, lunch, dinner, snacks…"></textarea></label>
+<label>Food preferences or practical constraints<textarea name="food" maxlength="160" rows="2" placeholder="Foods you enjoy, access to cooking, preferences…"></textarea></label>
+</div></details>
+<label class="consent"><input name="consent" type="checkbox" required><span>I agree to share these answers with Brice for coaching and to be contacted about my plan. I understand this does not register me for the race or create an app account.</span></label>
+<p class="hint">Answers go to Brice’s private coaching inbox, not other runners. No marketing signup. <a href="/privacy.html#website">Privacy</a>.</p>
+</div></section>
+<div class="trap" aria-hidden="true"><label>Website<input name="company_website" tabindex="-1" autocomplete="off"></label></div>
+<div class="actions"><button type="button" class="back" id="back" hidden>Back</button><button type="button" class="primary" id="next" disabled>Continue <span>→</span></button><button type="submit" class="primary" id="send" disabled hidden>Send to Brice <span>→</span></button></div>
+<p id="status" role="status" tabindex="-1" aria-live="polite"></p>
+</form>
+<section id="received" hidden aria-labelledby="done"><div class="check" aria-hidden="true">✓</div><h2 id="done" tabindex="-1">You're on your way.</h2><p>I've received your answers. I'll review your training and email you about your plan and FORM access.</p><p>If you chose TestFlight, look out for an invitation. You can also download the regular app.</p><a class="primary store" href="https://apps.apple.com/us/app/speed-form/id6761313085">View FORM in the App Store <span>↗</span></a></section>
+</div>
+<footer><a href="/form/">FORM</a><a href="mailto:brice@speedandform.com">Contact Brice</a></footer>
+</main>
+</body>
+</html>

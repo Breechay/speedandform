@@ -2,7 +2,7 @@
 
 Official public source: https://speedandform.com/
 Founder and coaching author: Brice Ikouebe.
-Last reviewed: 2026-11-04.
+Last reviewed: 2026-11-04. App and coach links updated 2026-12-14.
 
 ## Authoritative current method
 
@@ -10,6 +10,12 @@ Last reviewed: 2026-11-04.
 - [FORM Method Bible · plain Markdown](https://speedandform.com/method-bible/method.md): Same public chapters in machine-readable text.
 - [The Method](https://speedandform.com/the-method): Short Run Development introduction.
 - [Training Map](https://speedandform.com/training-map): Training element overview; where a summary differs from the Bible, the newer Bible controls.
+
+## FORM app and coaching software
+
+- [FORM for coaches](https://speedandform.com/form/coaches/) shows how running and strength coaches review interval splits and athlete notes, move a long run and a lift around work, and see how an athlete uses the Body nutrition plan. Emily’s week is an example. For a demonstration, email brice@speedandform.com with a sample training week without names.
+- [FORM for Coaches PDF](https://speedandform.com/form/coaches/form-for-coaches.pdf) is the six-page downloadable version.
+- [FORM for athletes](https://speedandform.com/form/) shows how runs build toward a half marathon, where strength work fits and how a meal plan can fit around training. Explore the example week or open the iPhone App Store listing.
 
 ## Other public context
 
