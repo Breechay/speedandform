@@ -24,7 +24,7 @@ module.exports = async function checkTry({ context, origin, out, engineName }) {
     }
     await page.setViewportSize({width:393,height:852});
     for (const who of ['emily','brice','adrian']) {
-      await click('[data-person='+who+']');
+      await click('button[data-person='+who+']');
       const tabs=await page.locator('#tabs button').count();
       assert.equal(tabs,who==='adrian'?6:5);
       for (const mode of ['paper','night']) {
@@ -45,7 +45,7 @@ module.exports = async function checkTry({ context, origin, out, engineName }) {
     assert.equal(await page.locator('progress').getAttribute('value'),'1');
     await click('[data-mark="1"]');
     assert.equal(await page.locator('progress').getAttribute('value'),'0');
-    await click('[data-person=emily]');
+    await click('button[data-person=emily]');
     await click('[data-expand=road]');
     assert.ok(await page.locator('#markers').isVisible());
     await click('[data-tab=week]');

@@ -150,6 +150,15 @@ iframe{height:100%}
 }
 @media(max-width:379px){.mode svg{display:none}.mode button{padding:0 9px}.join span{display:none}.brand img{width:43px}h1{font-size:11.2vw}.story h2{font-size:21px}.story p{font-size:15px}.trials{grid-template-columns:1fr}.pager{gap:6px}.people{margin-top:18px}.people img{width:61px}.people button{font-size:14px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+h1{letter-spacing:-.049em}
+.people button:nth-child(2) img,.tiny[alt=Brice]{filter:brightness(1.3)}
+@media(max-width:740px){
+ h1 br{display:initial}h1{font-size:clamp(49px,14vw,78px)}
+ .hero{padding-top:10px}
+ .people{margin:18px 0 13px}
+ .story{min-height:76px}
+ .stage{margin-top:18px}
+}
 
 #screen{position:absolute;inset:0;overflow:auto;scrollbar-width:none;padding:16cqw 6.2cqw 29cqw;font:400 max(13px,4.45cqw)/1.32 -apple-system,BlinkMacSystemFont,Tight,Arial,sans-serif;letter-spacing:-.012em;overflow-wrap:anywhere;scroll-padding:14cqw 3cqw 26cqw;touch-action:pan-y pinch-zoom}
 #screen:focus-visible{outline-offset:-4px;border-radius:13.9%/6.4%}
