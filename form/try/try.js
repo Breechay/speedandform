@@ -5,7 +5,7 @@ const root=document.documentElement, screen=$('#screen'),nav=$('#tabs'),dialog=$
 const profiles={
  emily:{name:'Emily',story:'Her first half marathon.',line:'Emily, Jessie and Isabella are training for Newport together.',screens:['road','week','run','lift','mobility']},
  brice:{name:'Brice',story:'The coach trains, too.',line:'A mile on the track on Thursday. On Sunday, a run of his own.',screens:['after','week','mile','sunday','next']},
- adrian:{name:'Adrian',story:'A stronger runner.',line:'Four lifts a week, with a plan for what to eat between them.',screens:['today','week','strength','sets','meals','body']}
+ adrian:{name:'Adrian',story:'A stronger runner.',line:'Four lifts in a week, plus a sample day of meals.',screens:['today','week','strength','sets','meals','body']}
 };
 const icons={
  road:['Road','Newport Half','M2 17h4c6 0 6-10 12-10h4'],
@@ -19,7 +19,7 @@ const icons={
  next:['Next','Between blocks','M3 12h17m-7-7 7 7-7 7'],
  today:['Today','Monday’s lift','M8 12a4 4 0 1 0 8 0 4 4 0 1 0-8 0M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2'],
  sets:['Sets','Record a set','M4 12l5 5L20 6'],
- meals:['Meals','Four meals','M7 12a5 5 0 1 0 10 0 5 5 0 1 0-10 0M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0'],
+ meals:['Meals','Sample meals','M7 12a5 5 0 1 0 10 0 5 5 0 1 0-10 0M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0'],
  body:['Body','Muscles at work','M9.5 5a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M3 9q9 3 18 0M12 11v4l-4 7m4-7 4 7']
 };
 icons.strength=['Lifts','Strength plan',icons.lift[2]];
@@ -79,7 +79,7 @@ function strength(em=false,opening=false){
  const first=days?head('Strength',title)+days:hero(em?['Wednesday, Dec 23','Thursday, Dec 24'][w]:gymDays[w]+' · December',title,em?(w?'fig_hinge.webp':'female_pull.webp'):graphic(w),true);
  return first+`<div class="${days?'':'surface'}"><div class="pair"><b>${rows.length} exercises</b><small>${rows.reduce((s,r)=>s+r[1],0)} sets</small></div>
  ${em?list(rows.map(([a,b,c])=>[a,b+' × '+c])):`<div class="work">${rows.map(([a,b,c],i)=>`<button data-start="${i}"><span>${a}</span><b>${b} × ${c}</b></button>`).join('')}</div>`}
- ${em?go('lift',emLift?'Upper push & pull':'Glutes',emLift?'Wednesday':'Thursday','',1-emLift):opening?go('meals','Four meals','Food for the day','x025.jpeg'):go('week','All four lifts')}
+ ${em?go('lift',emLift?'Upper push & pull':'Glutes',emLift?'Wednesday':'Thursday','',1-emLift):opening?go('meals','Four meals','Sample day','x025.jpeg'):go('week','All four lifts')}
  </div>`;
 }
 function mobility(){return head('After the long run','Mobility',short?'Short version · 8 min':'Full session · 20 min')+
@@ -114,7 +114,7 @@ function filing(){
 }
 function food(){
  const [label,line,file]=meals[meal];
- return (file?hero('Monday, Dec 21',label,file):head('Monday, Dec 21',label))+`<div class="${file?'surface':''}"><p>${line}</p>
+ return (file?hero('Sample day',label,file):head('Sample day',label))+`<div class="${file?'surface':''}"><p>${line}</p>
  <button class="textbtn" data-eat aria-pressed="${eaten.has(meal)}">${eaten.has(meal)?'✓ Eaten · Undo':'Mark as eaten'}</button>
  <div class="pair"><h4>Today</h4><small>${eaten.size} of 4 eaten</small></div>
  ${meals.map(([l,desc,img],i)=>`<button class="row" data-meal="${i}" aria-pressed="${i===meal}">${img?art(img,'thumb'):'<span class="lunch">12:30</span>'}<span>${l}</span><i>${eaten.has(i)?'✓':'›'}</i></button>`).join('')}</div>`;
