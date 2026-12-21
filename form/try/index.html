@@ -1907,6 +1907,9 @@ body #coach[hidden]{display:none!important}
 .fd-demo .peek45 details p{font-size:14px;color:var(--quiet);line-height:1.5}
 .fd-demo .peek45 .fd-session{width:100%;display:flex;align-items:center;text-align:left}
 .fd-demo .peek45 .fd-scopy>*{display:block}
+.fd-demo .peek45 details+details{border-top:1px solid color-mix(in srgb,currentColor 12%,transparent);margin-top:9px;padding-top:9px}
+.fd-demo .peek45 .fd-scopy .future-note{font-size:13px;line-height:1.4;color:var(--quiet);margin-top:4px}
+.fd-demo .peek45 details[open] .fd-chevron{transform:rotate(90deg)}
 .fd-demo .peek45 .fd-rail-marker{display:none}
 .fd-demo .peek45 [aria-current=true] b{border-bottom:2px solid currentColor}
 @container(max-width:350px){
@@ -2470,18 +2473,36 @@ function sessionRow(x,d,i){if(x.together44&&logs31.has(key31(x)))return run39(x)
   function next(){
    const before=y(),day=selected;
    const back=()=>{render(false);scroll.scrollTop=before;railMark(day);top.querySelector('[data-date][aria-current=true]')?.focus({preventScroll:true})};
-   const sample=who==='emily'?{22:['Easy run','2 mi','An easy pace you can talk at.'],24:['Easy run','2 mi + 4 strides','Finish with four relaxed strides. Walk between them.'],[Number(ROAD.emily.items[0].date.slice(-2))]:['Long run',ROAD.emily.items[0].label.toLowerCase(),ROAD.emily.items[0].intent]}:{21:['Easy run','4 mi','Keep the effort easy.'],23:['Threshold','3 × 6 min','Walk for one minute between efforts.'],26:['Long run','8 mi','Start easy and stay conversational.']};
+   const sample=who==='emily'?{
+    23:[
+     ['Easy run','2 mi easy + 4 strides','Start with A-marches and A-skips, 2 × 20 m each. Run 2 miles at a conversational pace. For each stride, build speed gradually, stay relaxed and ease off at the end. Walk back between strides.','', '4 × 100 m · 60 sec recovery'],
+     ['Strength','Upper Push & Pull','Run first, then move into your upper-body work.','anatomy_lat','7 exercises']
+    ],
+    24:[['Strength','Glute B · Thrust','Hip thrusts are the focus of this session.','anatomy_hip','9 exercises']],
+    26:[
+     ['Long run','4 mi','Keep it easy. Walk for a minute whenever you need to, then run again.','','Easy pace'],
+     ['Mobility','20 min','After your run, start with three minutes of slow rolling, then move into the stretches.','female_calf']
+    ]
+   }:{
+    21:[['Easy run','4 mi','Keep the effort easy.']],
+    23:[['Threshold','3 × 6 min','Walk for one minute between efforts.']],
+    26:[['Long run','8 mi','Start easy and stay conversational.']]
+   };
+   function futureSession([kind,title,detail,figure,note]){
+    const mark=figure?artImage(figure,'',''):runMark45({k:kind,t:title});
+    return '<details><summary><span class="fd-session"><span class="fd-scopy"><small>'+esc(kind)+'</small><b>'+esc(title)+'</b>'+(note?'<span class="future-note">'+esc(note)+'</span>':'')+'</span>'+mark+'<span class="fd-chevron" aria-hidden="true">›</span></span></summary><p>'+esc(detail)+'</p></details>'
+   }
    const days=ds.map(d=>d+7);
    scroll.onscroll=null;scroll.classList.add('peek45');top.classList.add('peek45');
    top.querySelector('[data-next45]').outerHTML='<button class="range46" data-back45 aria-label="Previous week, December 14 to 20">‹ Dec 21–27</button>';
    top.querySelector('.fd-rail').innerHTML=days.map((d,i)=>'<button data-jump45="'+d+'" aria-label="'+full[i]+', December '+d+'"><small>'+names[i][0]+'</small><b>'+d+'</b></button>').join('');
    scroll.innerHTML=days.map((d,i)=>{
     const x=sample[d];
-    return '<div class="fd-row" data-future="'+d+'"><div class="fd-date"><b>'+d+'</b><small>'+names[i]+'</small></div><div class="fd-rowmain">'+(x?'<details><summary><span class="fd-session"><span class="fd-scopy"><small>'+x[0]+'</small><b>'+x[1]+'</b></span>'+runMark45({k:x[0],t:x[1]})+'<span>›</span></span></summary><p>'+x[2]+'</p></details>':'<p>Rest</p>')+'</div></div>'
+    return '<div class="fd-row" data-future="'+d+'"><div class="fd-date"><b>'+d+'</b><small>'+names[i]+'</small></div><div class="fd-rowmain">'+(x?x.map(futureSession).join(''):'<p>Rest</p>')+'</div></div>'
    }).join('');
    scroll.scrollTop=0;door45();bind('[data-dossier]',youOpen);bind('[data-back45]',back);swipe(back,1);
    bind('[data-jump45]',b=>{const el=scroll.querySelector('[data-future="'+b.dataset.jump45+'"]');scroll.scrollTop+=el.getBoundingClientRect().top-scroll.getBoundingClientRect().top;top.querySelectorAll('[data-jump45]').forEach(z=>z.setAttribute('aria-current',String(z===b)))});
-   top.querySelector('[data-jump45="'+days.find(d=>sample[d])+'"]').click();
+   top.querySelector('[data-jump45="'+days[0]+'"]').click();
    top.querySelector('[data-back45]').focus({preventScroll:true})
   }
  }
@@ -3754,7 +3775,7 @@ let progress40=null
   const q=source().ifs[scenario];if(!q)return;let chosen=null;const isHinge=who==='brice'&&scenario===1;
   sheet('<small class="fd-kicker">Your call · Practice</small>'+(isHinge?artImage('fig_hinge','fd-move-art','Hinge and power illustration'):'')+'<h3>'+esc(q.q)+'</h3><p>'+esc(q.ctx)+'</p><div data-choices>'+q.opts.map((x,i)=>'<button class="fd-choice fd-call-choice" data-choice="'+i+'" aria-pressed="false"><span><b>'+esc(x.t)+'</b><span>'+esc(x.costs)+'</span></span><i aria-hidden="true">›</i></button>').join('')+'</div><div data-result></div>',b);
   bind('[data-choice]',z=>{chosen=+z.dataset.choice;const c=q.opts[chosen];demo.querySelectorAll('[data-choice]').forEach(a=>a.setAttribute('aria-pressed',String(a===z)));const dates=[...new Set([...Object.keys(c.patch||{}),...Object.keys(c.gone||{}),...Object.keys(c.drop||{})])].map(Number).sort((a,b)=>a-b);
-  const pending=who==='emily'&&scenario===0&&chosen===1;let impact=pending?'<div class="fd-impact-row"><small>Sun · Dec 20</small><b>Long run moves out</b><span>Mobility placement to review</span></div><div class="fd-impact-row"><small>Mon · Dec 21</small><b>Replace the shorter run</b><span>Review next week and the lift before applying.</span></div>':dates.map(d=>'<div class="fd-impact-row"><small>'+full[ds.indexOf(d)]+' · Dec '+d+'</small><b>'+esc((c.patch?.[d]||[]).map(x=>x.t).join(' · ')||c.gone?.[d]||'No added session')+'</b>'+(c.drop?.[d]?'<span>'+esc(c.drop[d])+'</span>':'')+'</div>').join('')||'<p>The week stays as written.</p>';
+  const pending=who==='emily'&&scenario===0&&chosen===1;let impact=pending?'<div class="fd-impact-row"><small>Sun · Dec 20</small><b>Long run moves out</b><span>Mobility placement to review</span></div><div class="fd-impact-row"><small>Mon · Dec 21</small><b>Rest day</b><span>Review recovery before moving the run here.</span></div>':dates.map(d=>'<div class="fd-impact-row"><small>'+full[ds.indexOf(d)]+' · Dec '+d+'</small><b>'+esc((c.patch?.[d]||[]).map(x=>x.t).join(' · ')||c.gone?.[d]||'No added session')+'</b>'+(c.drop?.[d]?'<span>'+esc(c.drop[d])+'</span>':'')+'</div>').join('')||'<p>The week stays as written.</p>';
   demo.querySelector('[data-result]').innerHTML='<div class="fd-call-result"><div class="fd-reason"><b>What changes</b><p>'+esc(c.buys)+'</p></div>'+impact+'<button class="fd-primary" data-apply>'+(pending?'Back to the week':'See the changed week')+'</button></div>';
   bind('[data-apply]',()=>{if(pending){closeSheet(false);return;}const before=weekRows.map(r=>({...r,items:[...r.items]}));const m=new Map(weekRows.map(r=>[r.d,r]));for(const [d,items] of Object.entries(c.patch||{}))m.set(+d,{d:+d,items:[...items,...(m.get(+d)?.items||[]).filter(x=>x.added)],changed:true});for(const [d,p] of Object.entries(c.gone||{}))m.set(+d,{d:+d,items:[...(source().rows[d]||[]).map(x=>({...x,p,moved:true})),...(m.get(+d)?.items||[]).filter(x=>x.added)],changed:true});for(const [d,p] of Object.entries(c.drop||{})){const r=m.get(+d)||{d:+d,items:[]};m.set(+d,{...r,items:[{k:'Long run',t:'3 mi',p,moved:true},...r.items],changed:true})}weekRows=[...m.values()].sort((a,b)=>a.d-b.d);changesByAthlete[who]={before,rows:weekRows,previous:changesByAthlete[who]};closeSheet(false);tab='Week';weekMode='list';render(true);const r=weekRows.find(x=>x.changed);if(r)readDay(r.d);});
   const result=overlay.querySelector('[data-result]');requestAnimationFrame(()=>result?.scrollIntoView({block:'nearest',behavior:pref?'auto':'smooth'}));});
@@ -3921,12 +3942,12 @@ const W={
    20:[S('Long run','3 mi','Easy the whole way. Walk a minute whenever you need it.','The long run is the one that grows toward 13.1. Walking breaks are part of it, not a failure.'),S('Mobility','20 min','After your run, while you’re still warm.','Mobility follows the longest run of the week, while the muscles are warm.','female_calf')]
   },
   ifs:[
-   {label:'What if Sunday fills up?',q:'Sunday fills up.',ctx:'Her long run is 3 miles. Saturday is open. Monday is a run and her lift.',
+   {label:'What if Sunday fills up?',q:'Sunday fills up.',ctx:'Her long run is 3 miles. Saturday is open. Monday is a rest day.',
     opts:[
      {t:'Run it Saturday',patch:{19:[S('Long run','3 mi','Moved from Sunday.','Same run, a day early.'),S('Mobility','20 min','After the long run.','','female_calf')]},gone:{20:'Moved to Saturday'},buys:'The long run happens, a day early.',costs:'One fewer day between Wednesday’s strides and the long run. Saturday needs to be genuinely free.',when:'Saturday is free.'},
-     {t:'Run it Monday, before the lift',patch:{},gone:{20:'Moved to next Monday'},buys:'The long run still happens.',costs:'Monday already has a run and a lift. The longer run would replace the shorter run, not stack on top. Mobility and the lift still need room.',when:'Saturday is taken too.'},
+     {t:'Consider Monday',patch:{},gone:{20:'Moved to next Monday'},buys:'The long run still happens.',costs:'Moving the run would take away Monday’s rest day. Review recovery before Wednesday’s run and lift.',when:'Saturday is taken too.'},
      {t:'Let it go this week',patch:{20:[S('Mobility','20 min','On its own.','Still worth doing.','female_calf')]},gone:{},drop:{20:'Long run, not this week'},buys:'A lighter week with nothing squeezed in.',costs:'Less running this week. Missing one session is not a debt.',when:'She’s run down, or Sunday was the only window.'}],
-    usual:0,why:'The purpose of the long run matters, but a missed session is not a debt. Move it only if the rest of the week still makes sense; otherwise let it go.',decides:'Whether Saturday has room, and what Monday already holds. Move only if the other work still fits.'},
+    usual:0,why:'The purpose of the long run matters, but a missed session is not a debt. Move it only if the rest of the week still makes sense; otherwise let it go.',decides:'Whether Saturday is open and how much recovery she needs before Wednesday.'},
    {label:'What if her legs are heavy on Wednesday?',q:'Legs heavy on Wednesday.',ctx:'After a hard class the day before. Today is 2 miles and strides.',
     opts:[
      {t:'Strides as written',patch:{},gone:{},buys:'Keeps the new skill on schedule.',costs:'If heaviness persists, the strides may be less useful and can add fatigue.',when:'Heavy at the start, springy by the end of the first mile.'},
@@ -4072,7 +4093,7 @@ function renderIfs(){
  el.innerHTML=`<div class="panel" role="group" aria-label="${esc(f.label)}"><small>What if</small><h4>${esc(f.q)}</h4><p class="ctx">${esc(f.ctx)}</p><div class="decision-rule"><small>What matters here</small><p>${esc(f.decides)}</p></div>
   <div class="chips">${f.opts.map((x,i)=>`<button type="button" data-o="${i}" aria-pressed="${pick===i}"><b>${esc(x.t)}</b><small>${esc(x.when)}</small></button>`).join('')}</div>
   ${o?`<p class="call" aria-live="polite"><b>Your call.</b> ${esc(o.costs)}</p>
-  <div class="change-preview"><small>What changes in the example</small>${changeText}</div><dl class="tlines"><div><dt>Benefit</dt><dd>${esc(o.buys)}</dd></div></dl>${o.gone&&o.gone[20]==='Moved to next Monday'?'<div class="nextday"><small>Next week · Monday (proposed)</small><b>Long run in place of the easy run; mobility and lift to review</b><p>Monday already has work planned. Decide what can stay before moving the run.</p></div>':''}
+  <div class="change-preview"><small>What changes in the example</small>${changeText}</div><dl class="tlines"><div><dt>Benefit</dt><dd>${esc(o.buys)}</dd></div></dl>${o.gone&&o.gone[20]==='Moved to next Monday'?'<div class="nextday"><small>Next week · Monday (proposed)</small><b>Long run on a rest day</b><p>Review recovery before Wednesday’s run and lift.</p></div>':''}
   <div class="usual"><small>Why this matters</small><p>${esc(f.why)}</p></div>`:`<p class="note">Compare what each choice protects and what it gives up. Try more than one.</p>`}
   <div class="cb"><button type="button" class="on" id="closeif">Reset &amp; close</button><button type="button" id="undoif"${o?'':' disabled'}>Undo</button></div>
   <p class="note">Illustrative change only. Nothing is applied or sent.</p></div>`;
