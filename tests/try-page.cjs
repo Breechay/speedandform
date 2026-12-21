@@ -96,6 +96,7 @@ module.exports = async function checkTry({ context, origin, out, engineName }) {
     await page.fill('input[name="name"]','Example');
     await page.fill('input[name="email"]','example@example.invalid');
     await click('#next40');
+    await page.locator('#msg40').filter({hasText:'confirmed'}).waitFor();
     assert.match(await page.locator('#msg40').innerText(),/confirmed/);
     assert.equal(await page.inputValue('input[name="email"]'),'example@example.invalid');
     await click('#next40');
@@ -117,6 +118,15 @@ module.exports = async function checkTry({ context, origin, out, engineName }) {
     assert.equal(await page.locator('#step40').innerText(),'Feedback');
     assert.deepEqual(errors,[]);
     console.log('PASS: Try, 32 phone views, four widths, local changes and undo, practice demo, intake through review and feedback. No submission.');
+  } catch (error) {
+    const status=await page.evaluate(()=>({
+      step:document.querySelector('#step40')?.textContent,
+      message:document.querySelector('#msg40')?.textContent,
+      button:document.querySelector('#next40')?.textContent,
+      simulated:window.tryRequests?.length
+    })).catch(()=>null);
+    console.log('Try state',status,errors);
+    throw error;
   } finally {
     fs.writeFileSync(path.join(dir,'errors.json'),JSON.stringify(errors,null,2));
     await page.close();
