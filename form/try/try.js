@@ -3,7 +3,7 @@
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
 const root=document.documentElement, screen=$('#screen'),nav=$('#tabs'),dialog=$('#practice');
 const profiles={
- emily:{name:'Emily',story:'Her first half marathon.',line:'Emily, Jessie and Isabella are training for Newport together.',screens:['road','week','run','lift','mobility']},
+ emily:{name:'Emily',story:'Her first half marathon.',line:'Emily, Jessie and Isabella are training for Newport together.',screens:['road','today','week','run','lift','mobility']},
  brice:{name:'Brice',story:'The coach trains, too.',line:'A mile on the track on Thursday. On Sunday, a run of his own.',screens:['after','week','mile','sunday','next']},
  adrian:{name:'Adrian',story:'A stronger runner.',line:'Four lifts in a week, plus a sample day of meals.',screens:['today','week','strength','sets','meals','body']}
 };
@@ -138,27 +138,46 @@ function body(){
  <div class="choices">${parts.map((x,i)=>choice('part',x,part===i)).join('')}</div>`;}
 const dayTimes=['','12:30','3:30','6:30'];
 // Today changes through the day. On this page, tap the sun or moon to move the clock (a preview only).
-const dayStates=['am','pm','done','eve','night'];
 let tstate=new URLSearchParams(location.search).get('t')||'';
-const nowState=()=>tstate||(root.dataset.look==='night'?'eve':'am');
+const tKey=`<i aria-hidden="true">→</i>`;
+const tCard=(go,i,label,title,detail,key,pic,cls='')=>`<button class="nowcard ${cls}" data-go="${go}" data-i="${i}"><span class="t"><small>${label}</small><b>${title}</b><em>${detail}</em><span class="key">${key}</span></span>${pic}</button>`;
+const tRow=(go,i,pic,label,text)=>`<button class="laterrow" data-go="${go}" data-i="${i}">${pic}<span><small>${label}</small>${text}</span><i aria-hidden="true">›</i></button>`;
+const tDone=(go,i,text)=>tRow(go,i,'<span class="tickc" aria-hidden="true">✓</span>','Done today',text);
+const tNext=(go,i,day,title,then,img,cls='')=>`<button class="nextup ${cls}" data-go="${go}" data-i="${i}"><span class="t"><small>Still to come</small><b>${day}</b><span>${title}</span><em>${then}</em></span>${art(img)}</button>`;
+function todayStates(){
+ if(person==='emily'){
+  const thu=tNext('lift',1,'Thursday','Glutes','Then Saturday, 4 miles','fig_hinge.webp','small');
+  const liftCard=tCard('lift',0,'Next','Upper push & pull',emLifts[0].length+' lifts, 19 sets','Start'+tKey,art('female_pull.webp','fig'));
+  return {order:['open','run','done'],
+   open:{when:'Monday morning',h:'Today<br>is open.',say:'Rest, walk, or do your own thing.<br>Wednesday is two easy miles.',
+    body:tCard('week','','Monday and Tuesday','Open days','Rest counts.','The week'+tKey,'','open'),
+    next:tNext('run',0,'Wednesday','2 miles, then strides','Then upper push & pull','emily.png','tall')},
+   run:{when:'Wednesday morning',h:'Today,<br>two easy miles.',say:'Keep it easy enough to talk.<br>Then four quick strides.',sky:'sun hi',
+    body:tCard('run',0,'First','2 miles, then strides','Easy, then 4 × 100 m','The run'+tKey,bars([[16,3],[2,9],[2,9],[2,9],[2,9]]),'shape')+tRow('lift',0,art('female_pull.webp','thumb fig'),'After the run','Upper push & pull'),next:thu},
+   done:{when:'Wednesday, after your run',h:'Two miles,<br>done.',say:'That’s the work.<br>Your lift when you’re ready.',sky:'sun at-done',
+    body:liftCard+tDone('run',0,'2 miles and 4 strides'),next:thu}};
+ }
+ const thu=tNext('strength',1,'Thursday',gym[1],'Then Friday and Sunday',graphic(1));
+ const liftCard=tCard('strength',0,'Any time today','Chest & back',lifts[0].length+' lifts, '+sets(0)+' sets','Start'+tKey,art(graphic(0),'fig'));
+ const meal=(i,label,text,img)=>tRow('meals',i,art(img,'thumb'),label,text), done=tDone('sets','','Chest & back, '+sets(0)+' sets');
+ const brief='Eat well before you lift.<br>Dinner after, heavy on the rice.';
+ return {order:['am','pm','done','eve','night'],
+  am:{when:'Monday morning',h:'Today,<br>chest & back.',say:brief,body:liftCard+meal(0,'First','Breakfast, toast and fruit','x025.jpeg'),next:thu},
+  pm:{when:'Monday afternoon',h:'Today,<br>chest & back.',say:'Pasta at 3:30, then go lift.<br>Dinner after, heavy on the rice.',sky:'sun at-pm',body:liftCard+meal(2,'Next, 3:30','Pasta box, spaghetti','x026.jpeg'),next:thu},
+  done:{when:'Monday, after your lift',h:'Chest & back,<br>done.',say:'All '+sets(0)+' sets. That’s the work.<br>Dinner next, heavy on the rice.',sky:'sun at-done',
+   body:tCard('meals',3,'Next, 6:30','Dinner','Beef, rice and beans','Had it<i aria-hidden="true">✓</i>',art('x027.jpeg','dish'))+done,next:thu},
+  eve:{when:'Monday evening',h:'Today,<br>chest & back.',say:brief,sky:'moon',body:liftCard+meal(3,'Tonight','Dinner, beef and rice','x027.jpeg'),next:thu},
+  night:{when:'Monday night',h:'Tomorrow<br>is open.',say:'Rest, walk, or do your own thing.<br>Thursday is hinge and legs.',sky:'moon',
+   body:tCard('week','','Tuesday and Wednesday','Open days','Rest counts.','The week'+tKey,'','open')+done,next:thu}};
+}
+const nowState=()=>{const o=todayStates().order;return o.includes(tstate)?tstate:(person==='adrian'&&root.dataset.look==='night'?'eve':o[0])};
 function today(){
- const st=nowState(), dark=st==='eve'||st==='night';
- const say={am:['Monday morning','Today,<br>chest & back.','Eat well before you lift.<br>Dinner after, heavy on the rice.'],
-  pm:['Monday afternoon','Today,<br>chest & back.','Pasta at 3:30, then go lift.<br>Dinner after, heavy on the rice.'],
-  done:['Monday, after your lift','Chest & back,<br>done.','All 21 sets. That’s the work.<br>Dinner next, heavy on the rice.'],
-  eve:['Monday evening','Today,<br>chest & back.','Eat well before you lift.<br>Dinner after, heavy on the rice.'],
-  night:['Monday night','Tomorrow<br>is open.','Rest, walk, or do your own thing.<br>Thursday is hinge and legs.']}[st];
- const liftCard=`<button class="nowcard" data-go="strength" data-i="0"><span class="t"><small>Any time today</small><b>Chest & back</b><em>${lifts[0].length} lifts, ${sets(0)} sets</em><span class="key">Start<i aria-hidden="true">→</i></span></span>${art(graphic(0),'fig')}</button>`;
- const dinnerCard=`<button class="nowcard" data-go="meals" data-i="3"><span class="t"><small>Next, 6:30</small><b>Dinner</b><em>Beef, rice and beans</em><span class="key">Had it<i aria-hidden="true">✓</i></span></span>${art('x027.jpeg','dish')}</button>`;
- const openCard=`<button class="nowcard open" data-go="week"><span class="t"><small>Tuesday and Wednesday</small><b>Open days</b><em>Rest counts.</em><span class="key">The week<i aria-hidden="true">→</i></span></span></button>`;
- const mealRow=(i,label,text,img)=>`<button class="laterrow" data-go="meals" data-i="${i}">${art(img,'thumb')}<span><small>${label}</small>${text}</span><i aria-hidden="true">›</i></button>`;
- const doneRow=`<button class="laterrow" data-go="sets"><span class="tickc" aria-hidden="true">✓</span><span><small>Done today</small>Chest & back, ${sets(0)} sets</span><i aria-hidden="true">›</i></button>`;
- const body={am:liftCard+mealRow(0,'First','Breakfast, toast and fruit','x025.jpeg'),pm:liftCard+mealRow(2,'Next, 3:30','Pasta box, spaghetti','x026.jpeg'),done:dinnerCard+doneRow,eve:liftCard+mealRow(3,'Tonight','Dinner, beef and rice','x027.jpeg'),night:openCard+doneRow}[st];
- return `<div class="mast"><span>${say[0]}</span>${avatar()}</div>
- <div class="moment"><h3>${say[1]}</h3><button class="${dark?'moon':'sun'} at-${st}" data-time aria-label="Move the clock forward"></button></div>
- <p class="why">${say[2]}</p>
- ${body}
- <button class="nextup" data-go="strength" data-i="1"><span class="t"><small>Still to come</small><b>Thursday</b><span>${gym[1]}</span><em>Then Friday and Sunday</em></span>${art(graphic(1))}</button>`;
+ const all=todayStates(), x=all[nowState()];
+ return `<div class="mast"><span>${x.when}</span>${avatar()}</div>
+ <div class="moment"><h3>${x.h}</h3><button class="${x.sky||'sun'}" data-time aria-label="Move the clock forward"></button></div>
+ <p class="why">${x.say}</p>
+ ${x.body}
+ ${x.next}`;
 }
 const draw={road,week,run,lift:()=>strength(true),mobility,after,mile,sunday,next:between,today,strength,sets:filing,meals:food,body};
 function render(keep=false){
@@ -177,6 +196,7 @@ function render(keep=false){
  $('#caption').innerHTML=icons[k][1]+'<small>'+(index+1)+' of '+slides.length+'</small>';
 }
 function choose(k){
+ if(k!==person)tstate='';
  person=k;index=workout=movement=emLift=page=0;longRun=false;
  $$('.people button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.person===person));
  $('.story h2').textContent=profile().story;$('.story p').textContent=profile().line;
@@ -227,7 +247,7 @@ document.addEventListener('click',e=>{
  else if('short' in d){short=!short;render();return}
  else if('sun' in d){if(page===3){move('next');return}page++;render();screen.focus({preventScroll:true});return}
  else if('prev' in d){page--;render();return}
- else if('time' in d){tstate=dayStates[(dayStates.indexOf(nowState())+1)%dayStates.length];render();return}
+ else if('time' in d){const o=todayStates().order;tstate=o[(o.indexOf(nowState())+1)%o.length];render();return}
  else if(d.feel)feel=d.feel;
  else if(d.day)selectedDays.has(d.day)?selectedDays.delete(d.day):selectedDays.add(d.day);
  else if(d.goal)goal=goal===d.goal?'':d.goal;

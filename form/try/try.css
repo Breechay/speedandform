@@ -352,3 +352,18 @@ h1{letter-spacing:-.049em}
 #screen .nowcard .dish{width:100%;height:25cqw;object-fit:cover;border-radius:5cqw}
 #screen .nowcard.open{grid-template-columns:1fr}
 #screen .tickc{display:grid;place-items:center;flex:none!important;width:11.6cqw;height:11.6cqw;margin-left:1.6cqw;border-radius:50%;background:var(--accent);color:var(--paper);font-size:5.4cqw}
+
+/* Today for a runner, an open day and two sessions in a day. */
+#screen .moon.at-done,#screen .sun.at-pm{}
+#screen .nextup.tall img{width:auto;height:66cqw;right:5cqw;top:0}
+#screen .nextup.small img{width:60cqw;right:-9cqw;top:6cqw}
+#screen .nowcard.shape{grid-template-columns:minmax(0,1fr) auto}
+#screen .nowcard.shape .g{display:flex;align-items:flex-end;gap:.9cqw;height:12cqw;margin-right:3cqw}#screen .nowcard.shape .g i{display:block;border-radius:.4cqw;background:var(--blue)}
+[data-look=night] #screen .nowcard.shape .g i{box-shadow:0 0 9px #78b6ef55}
+#screen .laterrow .thumb.fig{object-fit:contain;background:none}
+
+#screen .sun.hi{top:-3.2cqw}
+#screen .nextup b{white-space:nowrap}
+#screen .nextup em{text-wrap:balance}
+#screen .nextup.tall .t,#screen .nextup.small .t{max-width:56%}
+#screen .sun.hi{top:-2cqw;width:14.5cqw;height:14.5cqw}
