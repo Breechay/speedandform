@@ -85,7 +85,34 @@ module.exports = async function checkTry({ context, origin, out, engineName }) {
     assert.equal(await page.locator('#step40').innerText(),'4 of 4');
     await click('summary');
     assert.match(await page.locator('#review40').innerText(),/Bodyweight/);
-    for(let i=0;i<3;i++)await click('#back40');
+    // The fixture has no network access. Simulate an unconfirmed response and retry.
+    await page.evaluate(()=>{
+      window.tryRequests=[];
+      window.fetch=async(url,opts)=>{
+        window.tryRequests.push({path:new URL(url).pathname,body:JSON.parse(opts.body)});
+        return new Response(JSON.stringify({success:window.tryRequests.length===2}),{status:200});
+      };
+    });
+    await page.fill('input[name="name"]','Example');
+    await page.fill('input[name="email"]','example@example.invalid');
+    await click('#next40');
+    assert.match(await page.locator('#msg40').innerText(),/confirmed/);
+    assert.equal(await page.inputValue('input[name="email"]'),'example@example.invalid');
+    await click('#next40');
+    await page.locator('#start40 > h3').waitFor();
+    const [first,retry]=await page.evaluate(()=>window.tryRequests);
+    assert.equal(first.path,'/functions/v1/form-starting-point');
+    assert.equal(first.body.kind,'plan');
+    assert.ok(first.body.id);
+    assert.deepEqual(first,retry);
+    assert.equal(first.body.answers.goal,'Run and lift');
+    await page.goto(origin+'/form/try/');
+    await page.waitForSelector('#screen .journey');
+    for(const mode of ['paper','night']){
+      await click('button[data-look='+mode+']');
+      await shot('page-'+mode,{fullPage:true});
+    }
+    await click('.key');
     await click('#only40');
     assert.equal(await page.locator('#step40').innerText(),'Feedback');
     assert.deepEqual(errors,[]);

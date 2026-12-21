@@ -59,8 +59,8 @@ const road=()=>`<div class="road-top">${head('The road','Newport Half','Saturday
  <button class="pin today" data-go="run"><small>Wed, Dec 23</small>2 mi easy<br>+ 4 strides</button>
  <button class="pin ahead" data-expand="road" aria-expanded="false"><small>Before Newport</small>The road ahead <span>+</span></button>
 </div>
-<div id="markers" hidden>${list([['Jan 6','The mile'],['Feb 3','3 × 5 min steady'],['Mar 6','8 miles'],['Apr 3','11 miles']])}</div>
-${go('week','This week','Dec 21–27') }${titleRow('April 17 · 13.1 miles') }`;
+<div id="markers" hidden>${list([['Jan 6','The mile'],['Feb 3','3 × 5 min steady'],['Mar 6','8 miles'],['Apr 3','11 miles']])}
+${go('week','This week','Dec 21–27') }${titleRow('April 17 · 13.1 miles') }</div>`;
 function week(){
  if(person==='emily')return head('Dec 21–27','Emily’s week','Week 3 of 19')+weekBar(21,[2,3,changed?6:5])+`<p class="open">Mon + Tue · Open</p>`+go('run','2 mi easy + 4 strides','Wed 23','drill_skip.webp')+go('lift','Upper push & pull','Wed 23','female_pull.webp',0)+go('lift','Glutes','Thu 24','fig_hinge.webp',1)+`<p class="open">${changed?'Fri + Sat':'Fri'} · Open</p>`+go('run','4 mi easy',changed?'Sun 27':'Sat 26','emily.png',1)+go('mobility','Mobility · 20 min','After the run','female_calf.webp')+`<button class="textbtn" data-change>${changed?'Moved to Sunday · Undo':'Move Saturday to Sunday →'}</button><p class="note">Only in this preview.</p>`;
  if(person==='brice')return head('Dec 14–20','Brice’s week','Running and strength')+weekBar(14,[0,1,2,3,4,5,6])+list([['Mon','Chest & shoulders'],['Tue','3 × 6 min + mobility'],['Wed','Elliptical + back & arms']])+go('mile','The mile','Thu 17','brice_runner.webp')+list([['Thu','Hinge & power + mobility'],['Fri','Shoulders & arms'],['Sat','4 mi planned']])+go('after','5.02 mi','Sun 20 · Own run')+go('sunday','Sunday review');
