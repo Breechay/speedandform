@@ -70,7 +70,7 @@
   <button data-sample="food" id="body">Body Today <span>↗</span></button>
  </div>
  </div>
- <p class="local">Practice week only. Your changes stay in this tab.</p>
+ <p class="local">Practice week only. Changes stay in this browser.</p>
  </div>
 </section>
 <section id="together" class="shell meet">
@@ -168,7 +168,7 @@ if(['#start','#feedback'].includes(location.hash))$('intake').scrollIntoView({bl
 </main>
 <footer class="shell"><span>Speed &amp; Form · Miami</span><nav><a href="/form/">About FORM</a><a href="/contact">Contact</a><a href="/privacy#website">Privacy</a></nav></footer>
 <dialog id="practice" aria-label="Interactive practice week">
- <div class="bar"><span>Practice week</span><button id="close">Done</button></div>
+ <div class="bar"><span role="status" id="loading">Practice week</span><button id="close">Done</button></div>
  <div id="sandbox"></div>
 </dialog>
 </body>

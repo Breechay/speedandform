@@ -10,7 +10,7 @@ const profiles={
 const icons={
  road:['Road','Newport Half','M2 17h4c6 0 6-10 12-10h4'],
  week:['Week','The week','M3 6h18v15H3z M3 10h18 M8 3v5m8-5v5M8 14h2m4 0h2m-8 3h2'],
- run:['Run','Wednesday’s run','M12 3v3m-2-3h4m4 5 2-2M12 14l3-4M20 14a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z'],
+ run:['Run','Easy runs and strides','M12 3v3m-2-3h4m4 5 2-2M12 14l3-4M20 14a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z'],
  lift:['Strength','Two days in the gym','M7 12h10M4 6h3v12H4zm13 0h3v12h-3zM2 10v4m20-4v4'],
  mobility:['Mobility','After the long run','M3 13h4l3-9 4 16 3-10 2 3h3'],
  after:['Run','After a run','M3 5h16v2H3zm0 6h13v2H3zm0 6h17v2H3z'],
@@ -53,7 +53,7 @@ const weekBar=(n,days)=>`<div class="strip">${dayNames.map((d,i)=>`<div class="$
 const path='M174 -15 C173 59 104 84 104 155 S281 244 281 336 S103 431 103 536 S218 635 218 744';
 const road=()=>`<div class="road-top">${head('The road','Newport Half','Saturday, April 17, 2027')}<p>Run the whole half, strong to the line.</p></div>
 <div class="journey">
- <svg viewBox="0 0 360 690" aria-hidden="true"><path class="bed" d="${path}"/><path class="edge" d="${path}"/><path class="paint" d="${path}"/></svg>
+ <svg preserveAspectRatio="none" viewBox="0 0 360 690" aria-hidden="true"><path class="bed" d="${path}"/><path class="edge" d="${path}"/><path class="paint" d="${path}"/></svg>
  ${art('emily.png','runner','Emily running toward Newport')}
  <div class="friends"><div>${art('jessie.jpg')}<span aria-label="Isabella">I</span></div><b>You, Jessie and Isabella</b><small>You started two weeks ahead.</small></div>
  <button class="pin today" data-go="run"><small>Wed, Dec 23</small>2 mi easy<br>+ 4 strides</button>
@@ -75,8 +75,9 @@ function run(){return longRun?hero(changed?'Sunday, Dec 27':'Saturday, Dec 26','
  <p>Quick, light steps. Walk back between strides.</p>${go('lift','Upper push & pull','After the run','female_pull.webp',0)}${go('run','4 miles easy','Long run','',1)}`;}
 function strength(em=false,opening=false){
  const w=em?emLift:workout, rows=em?emLifts[w]:lifts[w],title=em?['Upper push & pull','Glutes'][w]:gym[w];
- const first=hero(em?['Wednesday, Dec 23','Thursday, Dec 24'][w]:gymDays[w]+' · December',title,em?(w?'fig_hinge.webp':'female_pull.webp'):graphic(w),true);
- return first+`<div class="surface"><div class="pair"><b>${rows.length} exercises</b><small>${rows.reduce((s,r)=>s+r[1],0)} sets</small></div>
+ const days=!em&&!opening?`<div class="switch" role="group" aria-label="Choose a lift">${gymDays.map((day,i)=>`<button aria-pressed="${i===w}" data-workout="${i}">${day}</button>`).join('')}</div>`:'';
+ const first=days?head('Strength',title)+days:hero(em?['Wednesday, Dec 23','Thursday, Dec 24'][w]:gymDays[w]+' · December',title,em?(w?'fig_hinge.webp':'female_pull.webp'):graphic(w),true);
+ return first+`<div class="${days?'':'surface'}"><div class="pair"><b>${rows.length} exercises</b><small>${rows.reduce((s,r)=>s+r[1],0)} sets</small></div>
  ${em?list(rows.map(([a,b,c])=>[a,b+' × '+c])):`<div class="work">${rows.map(([a,b,c],i)=>`<button data-start="${i}"><span>${a}</span><b>${b} × ${c}</b></button>`).join('')}</div>`}
  ${em?go('lift',emLift?'Upper push & pull':'Glutes',emLift?'Wednesday':'Thursday','',1-emLift):opening?go('meals','Four meals','Food for the day','x025.jpeg'):go('week','All four lifts')}
  </div>`;
@@ -160,7 +161,12 @@ function turn(d){
 }
 function sample(open){
  const frame=document.createElement('iframe');frame.title='Interactive FORM practice week';
- frame.src='./practice/?'+new URLSearchParams({open,who:person==='brice'?'brice':'emily',look:root.dataset.look});
+ $('#loading').textContent='Opening the practice week…';
+ frame.addEventListener('load',()=>{
+  if(!frame.isConnected)return;
+  $('#loading').textContent=frame.contentDocument?.querySelector('.fd-demo')?'Practice week':'Couldn’t load the practice week.';
+ });
+ frame.src='./practice/?'+new URLSearchParams({open,who:open!=='decision'&&person==='brice'?'brice':'emily',look:root.dataset.look});
  $('#sandbox').replaceChildren(frame);dialog.showModal();
 }
 dialog.addEventListener('close',()=>{$('#sandbox').replaceChildren();if(['#principles','#body'].includes(location.hash))history.replaceState(null,'',location.pathname+location.search+'#week')});
@@ -179,6 +185,7 @@ document.addEventListener('click',e=>{
  if(d.expand){
  const box=$('#markers');box.hidden=!box.hidden;b.setAttribute('aria-expanded',String(!box.hidden));b.querySelector('span').textContent=box.hidden?'+':'−';
  screen.scrollTo({top:box.hidden?0:screen.scrollHeight,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});return}
+ if(d.workout!==undefined){workout=Number(d.workout);movement=0;render(true);return}
  if('change' in d)changed=!changed;
  else if('short' in d){short=!short;render();return}
  else if('sun' in d){if(page===3){move('next');return}page++;render();screen.focus({preventScroll:true});return}

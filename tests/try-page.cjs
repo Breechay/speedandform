@@ -40,12 +40,26 @@ module.exports = async function checkTry({ context, origin, out, engineName }) {
         }
       }
     }
+    await click('[data-tab=strength]');
+    for(const [i,total] of [21,17,21,14].entries()){
+      await click('[data-workout="'+i+'"]');
+      assert.equal(await page.locator('.pair small').innerText(),total+' sets');
+    }
+    await click('[data-start="0"]');
+    assert.match(await page.locator('#screen h4').innerText(),/Step-Up/);
     await click('[data-tab=sets]');
     await click('[data-mark="1"]');
     assert.equal(await page.locator('progress').getAttribute('value'),'1');
     await click('[data-mark="1"]');
     assert.equal(await page.locator('progress').getAttribute('value'),'0');
+    await click('button[data-person=brice]');
+    await click('[data-tab=sunday]');
+    await click('[data-sun]');await click('[data-sun]');
+    await click('[data-feel=Fresh]');await click('[data-sun]');
+    await click('[data-day=Fri]');await click('[data-sun]');await click('[data-goal="A race"]');
+    assert.equal(await page.locator('[data-goal="A race"]').getAttribute('aria-pressed'),'true');
     await click('button[data-person=emily]');
+    assert.ok(await page.evaluate(()=>document.querySelector('.ahead').getBoundingClientRect().bottom<document.querySelector('#tabs').getBoundingClientRect().top),'Road ahead visible');
     await click('[data-expand=road]');
     assert.ok(await page.locator('#markers').isVisible());
     await click('[data-tab=week]');
@@ -57,6 +71,7 @@ module.exports = async function checkTry({ context, origin, out, engineName }) {
       await click('[data-sample='+area+']');
       const frame=page.frameLocator('#sandbox iframe');
       await frame.locator('.fd-demo').waitFor({state:'attached'});
+      await page.waitForFunction(()=>document.getElementById('loading').textContent==='Practice week');
       await shot('practice-'+area);
       await click('#close');
     }
