@@ -48,6 +48,9 @@ const go=(tab,title,small='',img='',i='')=>`<button class="row" data-go="${tab}"
 const action=(text,attrs)=>`<button class="action" ${attrs}>${text}<span aria-hidden="true">→</span></button>`;
 const list=items=>`<div class="list">${items.map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('')}</div>`;
 const sets=n=>lifts[n].reduce((s,r)=>s+r[1],0);
+const uses={};let just='';
+const tip=(key,text)=>(uses[key]||0)<2?`<p class="tip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-3.6 10.800V16h7.200v-2.200A6 6 0 0 0 12 3ZM9.500 19.500h5"/></svg>${text}</p>`:'';
+const bricks=n=>`<span class="dose" aria-hidden="true">${'<i></i>'.repeat(n)}</span>`;
 const titleRow=(p)=>`<div class="pair"><h4>${p}</h4></div>`;
 const weekBar=(n,days)=>`<div class="strip">${dayNames.map((d,i)=>`<div class="${days.includes(i)?'has':''}"><small>${d}</small>${i+n}</div>`).join('')}</div>`;
 const path='M174 -15 C173 59 104 84 104 155 S281 244 281 336 S103 431 103 536 S218 635 218 744';
@@ -77,8 +80,10 @@ function strength(em=false,opening=false){
  const w=em?emLift:workout, rows=em?emLifts[w]:lifts[w],title=em?['Upper push & pull','Glutes'][w]:gym[w];
  const days=!em&&!opening?`<div class="switch" role="group" aria-label="Choose a lift">${gymDays.map((day,i)=>`<button aria-pressed="${i===w}" data-workout="${i}">${day}</button>`).join('')}</div>`:'';
  const first=days?head('Strength',title)+days:hero(em?['Wednesday, Dec 23','Thursday, Dec 24'][w]:['Monday, Dec 21','Thursday, Dec 24','Friday, Dec 25','Sunday, Dec 27'][w],title,em?(w?'fig_hinge.webp':'female_pull.webp'):graphic(w),true);
- return first+`<div class="${days?'':'surface'}"><div class="pair"><b>${rows.length} exercises</b><small>${rows.reduce((s,r)=>s+r[1],0)} sets</small></div>
- ${em?list(rows.map(([a,b,c])=>[a,b+' × '+c])):`<div class="work">${rows.map(([a,b,c],i)=>`<button data-start="${i}"><span>${a}</span><b>${b} × ${c}</b></button>`).join('')}</div>`}
+ return first+`<div class="${days?'':'surface'}"><${em?'div':'button data-start="0"'} class="lead${!em&&(uses.start||0)<2?' peek':''}"><small>Start with</small><b>${rows[0][0]}</b>${bricks(rows[0][1])}<em>${rows[0][1]} sets of ${rows[0][2]}</em>${em?'':'<span class="arrow" aria-hidden="true">→</span>'}</${em?'div':'button'}>
+ ${em?'':days?tip('workout','Rather do another day’s? Tap it.'):tip('start','Tap a lift to log its sets.')}
+ <div class="pair then"><b>Then</b><small>${rows.length-1} more</small></div>
+ ${em?list(rows.slice(1).map(([a,b,c])=>[a,b+' × '+c])):`<div class="work">${rows.slice(1).map(([a,b,c],i)=>`<button data-start="${i+1}"><span>${a}</span><b>${b} × ${c}</b></button>`).join('')}</div>`}
  ${em?go('lift',emLift?'Upper push & pull':'Glutes',emLift?'Wednesday':'Thursday','',1-emLift):opening?go('meals','Four meals','Sample day','x025.jpeg'):go('week','All four lifts')}
  </div>`;
 }
@@ -106,17 +111,21 @@ function between(){return hero('Between blocks','What’s next?','raw-curve-dawn
  ${[['Keep building','fig_hinge.webp'],['A race','brice_runner.webp'],['Stay moving','fig_mob.webp']].map(([label,img])=>`<button class="row" data-goal="${label}" aria-pressed="${goal===label}">${art(img)}<span>${label}</span><i>${goal===label?'✓':'+'}</i></button>`).join('')}
  <p class="note">${goal?'Selected for this preview. Nothing is sent.':'You can change your mind.'}</p>${goal?action('Back to the week','data-go="week"'):''}</div>`;}
 function filing(){
- const rows=lifts[workout], [label,count,reps]=rows[movement],key=workout+'-',done=Array.from(marks).filter(x=>x.startsWith(key)).length;
- return head(gymDays[workout],gym[workout],done+' of '+sets(workout)+' sets')+
- `<progress value="${done}" max="${sets(workout)}"></progress><h4>${label}</h4><p>${count} sets of ${reps}</p>
- <div class="sets">${Array.from({length:count},(_,i)=>choice('mark',String(i+1),marks.has(key+movement+'-'+(i+1)))).join('')}</div>
- <p class="note">Tap a set to mark it done. Tap again to undo.</p><div class="work">${rows.map(([a,b,c],i)=>`<button data-start="${i}" aria-pressed="${movement===i}"><span>${a}</span><b>${Array.from(marks).filter(x=>x.startsWith(key+i+'-')).length} / ${b}</b></button>`).join('')}</div>`;
+ const rows=lifts[workout], [label,count,reps]=rows[movement],key=workout+'-',done=Array.from(marks).filter(x=>x.startsWith(key)).length,total=sets(workout);
+ const got=i=>Array.from(marks).filter(x=>x.startsWith(key+i+'-')).length, here=got(movement), next=rows.findIndex((r,i)=>i>movement&&got(i)<r[1]);
+ const lane=rows.map((r,i)=>`<span class="${i===movement?'now':''}">${Array.from({length:r[1]},(_,j)=>`<i class="${marks.has(key+i+'-'+(j+1))?'on':''}${just===i+'-'+(j+1)?' new':''}"></i>`).join('')}</span>`).join('');
+ return head(gymDays[workout],gym[workout],`<span class="flip${just?' go':''}">${done}</span> of ${total} sets`)+
+ `<div class="lane" role="img" aria-label="${done} of ${total} sets done">${lane}</div><progress hidden value="${done}" max="${total}"></progress>
+ <h4>${label}</h4><p>${count} sets of ${reps}</p>
+ <div class="sets${(uses.mark||0)<2&&!done?' peek':''}">${Array.from({length:count},(_,i)=>`<button class="chip${just===movement+'-'+(i+1)?' pop':''}" data-mark="${i+1}" aria-pressed="${marks.has(key+movement+'-'+(i+1))}">${i+1}</button>`).join('')}</div>
+ ${here===count?(done===total?`<p class="won">All ${total} sets. That’s the lift.</p>`:next>=0?action('Next, '+rows[next][0],'data-start="'+next+'"'):''):tip('mark','Done a set? Tap it.')||'<p class="note">Tap again to undo.</p>'}
+ <div class="pair then"><b>The whole lift</b></div><div class="work">${rows.map(([a,b,c],i)=>`<button data-start="${i}" aria-pressed="${movement===i}"><span>${a}</span><b>${got(i)===b?'✓':got(i)+' of '+b}</b></button>`).join('')}</div>`;
 }
 function food(){
  const [label,line,file]=meals[meal];
  return (file?hero('Sample day',label,file):head('Sample day',label))+`<div class="${file?'surface':''}"><p>${line}</p>
- <button class="textbtn" data-eat aria-pressed="${eaten.has(meal)}">${eaten.has(meal)?'✓ Eaten · Undo':'Mark as eaten'}</button>
- <div class="pair"><h4>Today</h4><small>${eaten.size} of 4 eaten</small></div>
+ <button class="textbtn" data-eat aria-pressed="${eaten.has(meal)}">${eaten.has(meal)?'✓ Had it · Undo':'Had it'}</button>
+ <div class="pair"><h4>Today</h4><small>${eaten.size} of 4</small></div>
  ${meals.map(([l,desc,img],i)=>`<button class="row" data-meal="${i}" aria-pressed="${i===meal}">${img?art(img,'thumb'):'<span class="lunch">12:30</span>'}<span>${l}</span><i>${eaten.has(i)?'✓':'›'}</i></button>`).join('')}</div>`;
 }
 function body(){
@@ -185,7 +194,7 @@ document.addEventListener('click',e=>{
  if(d.expand){
  const box=$('#markers');box.hidden=!box.hidden;b.setAttribute('aria-expanded',String(!box.hidden));b.querySelector('span').textContent=box.hidden?'+':'−';
  screen.scrollTo({top:box.hidden?0:screen.scrollHeight,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});return}
- if(d.workout!==undefined){workout=Number(d.workout);movement=0;render(true);return}
+ if(d.workout!==undefined){uses.workout=(uses.workout||0)+1;workout=Number(d.workout);movement=0;render(true);return}
  if('change' in d)changed=!changed;
  else if('short' in d){short=!short;render();return}
  else if('sun' in d){if(page===3){move('next');return}page++;render();screen.focus({preventScroll:true});return}
@@ -193,13 +202,13 @@ document.addEventListener('click',e=>{
  else if(d.feel)feel=d.feel;
  else if(d.day)selectedDays.has(d.day)?selectedDays.delete(d.day):selectedDays.add(d.day);
  else if(d.goal)goal=goal===d.goal?'':d.goal;
- else if(d.start!==undefined){movement=+d.start;move('sets');return}
- else if(d.mark){const x=workout+'-'+movement+'-'+d.mark;marks.has(x)?marks.delete(x):marks.add(x)}
+ else if(d.start!==undefined){uses.start=(uses.start||0)+1;movement=+d.start;move('sets');return}
+ else if(d.mark){const x=workout+'-'+movement+'-'+d.mark;uses.mark=(uses.mark||0)+1;if(marks.has(x))marks.delete(x);else{marks.add(x);just=movement+'-'+d.mark}}
  else if(d.meal!==undefined){meal=+d.meal;render();return}
  else if('eat' in d)eaten.has(meal)?eaten.delete(meal):eaten.add(meal);
  else if(d.part)part=part===parts.indexOf(d.part)?-1:parts.indexOf(d.part);
  else return;
- render(true);
+ render(true);just='';
 });
 let touch;
 screen.addEventListener('touchstart',e=>{touch=e.touches.length===1?e.touches[0]:null},{passive:true});
