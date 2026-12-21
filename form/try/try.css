@@ -232,7 +232,7 @@ h1{letter-spacing:-.049em}
 .cover.figure{background:radial-gradient(ellipse at 65% 52%,#284b69,#0c1c29 72%)!important}
 .figure .coverpic{object-fit:contain;inset:11% 3% auto auto;width:72%;height:76%}
 #screen .cover .mast{color:#fff}
-.cover .mast span{padding:2cqw 3.3cqw;background:#071521aa;backdrop-filter:blur(12px);border-radius:6cqw}
+.cover .mast span{font-weight:540;text-shadow:0 1px 10px #050d16,0 0 3px #050d16b0}
 #screen .cover h3{max-width:93%;font-size:8.55cqw;text-shadow:0 2px 7px #070e1655}
 .surface{position:relative;border-radius:8cqw 8cqw 0 0;background:var(--paper);margin:-6cqw -6.2cqw 0;padding:6cqw 6.2cqw 0}
 .number{font-size:19cqw;font-weight:280;color:var(--accent);letter-spacing:-.06em;line-height:1.07}
