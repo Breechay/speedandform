@@ -114,10 +114,29 @@ module.exports = async function checkTry({ context, origin, out, engineName }) {
       await shot('page-'+mode,{fullPage:true});
     }
     await click('.key');
+    await pick('goal','Get stronger');
     await click('#only40');
     assert.equal(await page.locator('#step40').innerText(),'Feedback');
+    await click('#next40');
+    assert.match(await page.locator('#msg40').innerText(),/Leave a note/);
+    await click('#back40');
+    assert.ok(await page.isChecked('input[name="goal"][value="Get stronger"]'));
+    await click('#only40');
+    // No previously selected training answer can leave via the feedback-only path.
+    await page.evaluate(()=>{
+      window.fetch=async(url,opts)=>{
+        window.feedbackBody=JSON.parse(opts.body);
+        return new Response('{"success":true}',{status:200});
+      };
+    });
+    await page.fill('textarea[name="note"]','Example feedback');
+    await click('#next40');
+    await page.locator('#start40 > h3').waitFor();
+    const feedback=await page.evaluate(()=>window.feedbackBody);
+    assert.equal(feedback.kind,'feedback');
+    assert.deepEqual(feedback.answers,{note:'Example feedback'});
     assert.deepEqual(errors,[]);
-    console.log('PASS: Try, 32 phone views, four widths, local changes and undo, practice demo, intake through review and feedback. No submission.');
+    console.log('PASS: Try, 32 phone views, four widths, local changes and undo, practice demo, simulated retry and feedback privacy. No live submission.');
   } catch (error) {
     const status=await page.evaluate(()=>({
       step:document.querySelector('#step40')?.textContent,
