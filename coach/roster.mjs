@@ -81,7 +81,6 @@ export function paintFaces(root, bySlug) {
     if (!entry) return;
     img.style.setProperty('--px', `${entry.portrait_x ?? 50}%`);
     img.style.setProperty('--py', `${entry.portrait_y ?? 35}%`);
-    img.style.setProperty('--pz', String(entry.portrait_zoom ?? 1));
   });
 }
 

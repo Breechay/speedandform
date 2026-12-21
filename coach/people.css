@@ -10,7 +10,6 @@
   position: relative;
   display: inline-grid;
   place-items: center;
-  overflow: hidden;
   flex: 0 0 auto;
   width: var(--face, 38px);
   height: var(--face, 38px);
@@ -31,9 +30,7 @@
   border-radius: 50%;
   object-fit: cover;
   object-position: var(--px, 50%) var(--py, 35%);
-  /* The framing chosen in the photo editor, closeness included. */
-  transform: scale(var(--pz, 1));
-  transform-origin: var(--px, 50%) var(--py, 35%);
+  /* Never zoomed. The crop Brice chose is the crop (Dec 21). */
   opacity: 0;
   transition: opacity .18s ease;
 }
@@ -49,6 +46,7 @@ body:has(.ccApp) > .viewAs,
 body:has(.ccApp) > .navSet,
 body:has(.ccApp) > .plToggle,
 body:has(.ccApp) > .grain { display: none !important; }
+.plField[hidden] { display: none; }
 .plPanel:not(.on), .sheet:not(.on), .drawer:not(.on) { visibility: hidden; box-shadow: none !important; }
 .srOnly {
   position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;

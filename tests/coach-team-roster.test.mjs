@@ -45,7 +45,7 @@ test('unreadable groups give one honest list', () => {
 
 test('a face without a photo is initials, and names are escaped', () => {
   assert.doesNotMatch(roster.faceHtml(person('ana')), /<img/);
-  assert.match(read('coach/people.css').match(/\.face img \{([^}]*)\}/)[1], /scale\(var\(--pz, 1\)\)/, 'the coach\'s framing is kept');
+  assert.match(read('coach/people.css').match(/\.face img \{([^}]*)\}/)[1], /object-position/);
   assert.match(roster.faceHtml(person('ana', { portraitUrl: '/assets/athletes/a.jpg?v=2' })), /data-full="\/assets\/athletes\/a\.jpg\?v=2"/);
   assert.doesNotMatch(roster.rosterHtml([person('x', { first_name: '<b>x' })], {}), /<b><b>x/);
 });
@@ -120,4 +120,23 @@ test('a half-written note waits for the athlete it is about', () => {
   const labs = read('coach/labs/labs.js');
   assert.match(labs, /noteDrafts\.set\(event\.target\.dataset\.slug, event\.target\.value\)/);
   assert.match(labs, /noteDrafts\.delete\(about\.slug\)/, 'only keeping the note clears it');
+});
+
+test('a face is never zoomed: the coach\'s own crop is the crop', () => {
+  assert.doesNotMatch(read('coach/people.css').match(/\.face img \{([^}]*)\}/)[1], /transform:|scale\(/);
+  assert.doesNotMatch(read('coach/roster.mjs'), /portrait_zoom/);
+});
+
+test('the photo an athlete chose in the app always wins', () => {
+  const data = read('private/data.js');
+  const fields = data.match(/const CROP_FIELDS = .*;/)[0];
+  const source = data.slice(data.indexOf('export function photoOf')).split('\n}\n')[0].replace('export ', '') + '\n}';
+  const photoOf = new Function(`${fields}\n${source}\nreturn photoOf;`)();
+  const framed = '11111111-1111-1111-1111-111111111111/22222222-2222-2222-2222-222222222222.jpg';
+  const chosen = photoOf({ portrait_path: framed, portrait_x: 10, portrait_y: 25, portrait_zoom: 1.85 }, 'avatars/p/1.jpg');
+  assert.equal(chosen.path, 'avatars/p/1.jpg');
+  assert.deepEqual([chosen.crop.portrait_x, chosen.crop.portrait_y, chosen.crop.portrait_zoom], [50, 50, null]);
+  assert.equal(photoOf({ portrait_path: framed }, '/assets/athletes/a.jpg').path, framed);
+  assert.equal(photoOf({ portrait_path: '/assets/athletes/old.jpg' }, '/assets/athletes/new.jpg').path, '/assets/athletes/new.jpg');
+  assert.equal(photoOf({ portrait_path: null }, null).path, null);
 });

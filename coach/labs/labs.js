@@ -1979,7 +1979,6 @@ function plApply() {
     if (plFile) { img.setAttribute('src', plFile.url); img.classList.add('has-photo'); }
     img.style.setProperty('--px', `${plCrop.x}%`);
     img.style.setProperty('--py', `${plCrop.y}%`);
-    img.style.setProperty('--pz', String(plCrop.zoom / 100));
     img.style.setProperty('--exp', String(plCrop.exposure / 100));
     img.style.setProperty('--con', String(plCrop.contrast / 100));
     img.style.setProperty('--grade', String(plCrop.grade / 100));

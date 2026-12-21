@@ -125,6 +125,18 @@ export function publicationQueueForAthlete(athleteId, { members = [], groups = [
 export const ROSTER_GROUP_KEYS = ['core-group', 'active-group', 'strength', 'foundations'];
 const CROP_FIELDS = ['portrait_x', 'portrait_y', 'portrait_zoom', 'portrait_exposure', 'portrait_contrast', 'portrait_grade'];
 
+// Whose photo wins. One the athlete uploaded in the app always does, shown as they
+// cropped it. After that, one Brice framed in the Console (a random file name under
+// the athlete's folder), then whatever photo the app shows.
+export function photoOf(own, appPath) {
+  const uncropped = Object.fromEntries(CROP_FIELDS.map((field) => [field, null]));
+  if (/^avatars\//.test(appPath || '')) return { path: appPath, crop: { ...uncropped, portrait_x: 50, portrait_y: 50 } };
+  const framedHere = /^[0-9a-f-]{36}\/[0-9a-f-]{36}\.[a-z0-9]+$/i.test(own.portrait_path || '');
+  const path = framedHere ? own.portrait_path : appPath || own.portrait_path || null;
+  return { path, crop: path === own.portrait_path
+    ? Object.fromEntries(CROP_FIELDS.map((field) => [field, own[field]])) : uncropped };
+}
+
 async function loadRosterIdentity(athleteIds) {
   const [own, app, ...groups] = await Promise.all([
     supabase.from('athletes').select(`id,is_test,dormant_since,portrait_path,${CROP_FIELDS.join(',')}`).in('id', athleteIds),
@@ -141,13 +153,7 @@ async function loadRosterIdentity(athleteIds) {
   });
   const identity = new Map();
   (own.error ? [] : own.data || []).forEach((row) => {
-    // A photo Brice framed in the Console carries a random file name under the
-    // athlete's folder. That choice stands; otherwise the app's photo is the photo.
-    const framedHere = /^[0-9a-f-]{36}\/[0-9a-f-]{36}\.[a-z0-9]+$/i.test(row.portrait_path || '');
-    const path = framedHere ? row.portrait_path : appPath.get(row.id) || row.portrait_path || null;
-    const crop = path === row.portrait_path
-      ? Object.fromEntries(CROP_FIELDS.map((field) => [field, row[field]]))
-      : Object.fromEntries(CROP_FIELDS.map((field) => [field, null]));
+    const { path, crop } = photoOf(row, appPath.get(row.id));
     identity.set(row.id, {
       ...crop, portrait_path: path,
       is_test: row.is_test === true,
