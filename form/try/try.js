@@ -141,9 +141,9 @@ function today(){
  const night=root.dataset.look==='night';
  return `<div class="mast"><span>${night?'Monday evening':'Monday morning'}</span>${avatar()}</div>
  <div class="moment"><h3>Today,<br>chest & back.</h3><span class="${night?'moon':'sun'}" aria-hidden="true"></span></div>
- <p class="why">Eat your pasta before you train.<br>Dinner when you’re done.</p>
- <button class="nowcard" data-go="strength" data-i="0"><span class="t"><small>Today’s lift</small><b>Chest & back</b><em>${lifts[0].length} lifts, ${sets(0)} sets</em><span class="key">Start<i aria-hidden="true">→</i></span></span>${art(graphic(0),'fig')}</button>
- <button class="laterrow" data-go="meals" data-i="${night?3:0}">${art(night?'x027.jpeg':'x025.jpeg','thumb')}<span><small>${night?'Dinner':'Breakfast'}</small>${night?'Beef, rice and beans':'Peanut butter toast'}</span><i aria-hidden="true">›</i></button>
+ <p class="why">Eat well before you lift.<br>Dinner after, heavy on the rice.</p>
+ <button class="nowcard" data-go="strength" data-i="0"><span class="t"><small>Any time today</small><b>Chest & back</b><em>${lifts[0].length} lifts, ${sets(0)} sets</em><span class="key">Start<i aria-hidden="true">→</i></span></span>${art(graphic(0),'fig')}</button>
+ <button class="laterrow" data-go="meals" data-i="${night?3:0}">${art(night?'x027.jpeg':'x025.jpeg','thumb')}<span><small>${night?'Tonight':'First'}</small>${night?'Dinner, beef and rice':'Breakfast, toast and fruit'}</span><i aria-hidden="true">›</i></button>
  <button class="nextup" data-go="strength" data-i="1"><span class="t"><small>Still to come</small><b>Thursday</b><span>${gym[1]}</span><em>Then Friday and Sunday</em></span>${art(graphic(1))}</button>`;
 }
 const draw={road,week,run,lift:()=>strength(true),mobility,after,mile,sunday,next:between,today,strength,sets:filing,meals:food,body};
