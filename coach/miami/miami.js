@@ -57,13 +57,13 @@ function parsePace(raw) {
 function setRow(part={}){
   const recoveryKind=part.recoveryKind||'jog';
   return `<div class="set">
-    <label>REPEATS<input data-part="repeatCount" type="number" min="1" max="30" value="${safe(part.repeatCount ?? 1)}" required></label>
-    <label>DISTANCE · M<input data-part="meters" type="number" min="0" max="10000" step="50" value="${safe(part.distance == null ? (part.durationSeconds ? 0 : 400) : Math.round(part.distance*1000))}"></label>
-    <label>WORK · SECONDS<input data-part="durationSeconds" type="number" min="0" max="3600" value="${safe(part.durationSeconds ?? '')}" placeholder="For timed holds"></label>
-    <label>FAST PACE · /MI<input data-part="paceFast" type="text" inputmode="numeric" value="${safe(formatPace(part.paceLowSeconds))}" placeholder="5:19"></label>
-    <label>SLOW PACE · /MI<input data-part="paceSlow" type="text" inputmode="numeric" value="${safe(formatPace(part.paceHighSeconds))}" placeholder="5:25"></label>
-    <label>RECOVERY · SEC<input data-part="recoverySeconds" type="number" min="0" max="900" value="${safe(part.recoverySeconds ?? 90)}" required></label>
-    <label>RECOVERY KIND<select data-part="recoveryKind">
+    <label>Repeats<input data-part="repeatCount" type="number" min="1" max="30" value="${safe(part.repeatCount ?? 1)}" required></label>
+    <label>Distance, m<input data-part="meters" type="number" min="0" max="10000" step="50" value="${safe(part.distance == null ? (part.durationSeconds ? 0 : 400) : Math.round(part.distance*1000))}"></label>
+    <label>Work, seconds<input data-part="durationSeconds" type="number" min="0" max="3600" value="${safe(part.durationSeconds ?? '')}" placeholder="For timed holds"></label>
+    <label>Fast pace per mile<input data-part="paceFast" type="text" inputmode="numeric" value="${safe(formatPace(part.paceLowSeconds))}" placeholder="5:19"></label>
+    <label>Slow pace per mile<input data-part="paceSlow" type="text" inputmode="numeric" value="${safe(formatPace(part.paceHighSeconds))}" placeholder="5:25"></label>
+    <label>Recovery, seconds<input data-part="recoverySeconds" type="number" min="0" max="900" value="${safe(part.recoverySeconds ?? 90)}" required></label>
+    <label>Recovery kind<select data-part="recoveryKind">
       <option value="jog" ${recoveryKind==='jog'?'selected':''}>Easy jog</option>
       <option value="easy" ${recoveryKind==='easy'?'selected':''}>Walk / jog</option>
       <option value="standing" ${recoveryKind==='standing'?'selected':''}>Standing</option>
@@ -90,7 +90,7 @@ function renderIndividualPaces(offsets){
   $('individualPaces').innerHTML=`<div class="individual-grid">${paced.map((r)=>{
     const delta=offsets[r.athlete_id];
     const per600=delta==null?'':String(Math.round(Number(delta)*600/1609.344));
-    return `<div class="individual-row" data-athlete="${safe(r.athlete_id)}"><label>${safe(r.name)}<span class="unit"> · SEC / 600M</span></label><input data-individual-offset type="number" min="-25" max="90" step="1" value="${safe(per600)}" placeholder="Group"></div>`;
+    return `<div class="individual-row" data-athlete="${safe(r.athlete_id)}"><label>${safe(r.name)}<span class="unit">, seconds per 600 m</span></label><input data-individual-offset type="number" min="-25" max="90" step="1" value="${safe(per600)}" placeholder="Group"></div>`;
   }).join('')}</div>`;
 }
 function workoutPayload(){
@@ -138,7 +138,7 @@ function workoutPayload(){
 function allowed(r){return Boolean(r.session_id&&r.version_id&&r.state==='published'&&!r.paused&&!r.protected&&!r.override&&!r.filed);}
 function rosterContent(){
   const editable=roster.filter(allowed);
-  $('count').textContent=`${roster.length} SUBSCRIBED`;
+  $('count').textContent=`${roster.length} subscribed`;
   $('roster').innerHTML=roster.map((r)=>{
     const flags=[];if(!r.session_id)flags.push('No linked session');if(r.paused)flags.push('Paused');if(r.protected)flags.push('Study-owned plan');if(r.override)flags.push('Individual edit');if(r.filed)flags.push('Already filed');if(r.state&&r.state!=='published')flags.push('Not published');
     const dist=r.distance ? `${r.distance} ${r.unit||'mi'}` : '';
@@ -158,14 +158,14 @@ async function loadWeekStories(){
   $('storyList').innerHTML=relevant.map((r)=>{
     const w=weekStories.get(r.week_id);if(!w)return '';
     return `<div class="story" data-week="${safe(w.id)}"><h3>${safe(r.name)} <small>${status?.[w.id]?'Current':'Review needed'}</small></h3>
-      <label>WHAT CHANGED · MAX 100<input data-story="intent" maxlength="100" value="${safe(w.intent||'')}" required></label>
-      <label>WHY IT MATTERS · MAX 125<textarea data-story="matters_because" maxlength="125" rows="2" required>${safe(w.matters_because||'')}</textarea></label></div>`;
+      <label>What changed, up to 100 characters<input data-story="intent" maxlength="100" value="${safe(w.intent||'')}" required></label>
+      <label>Why it matters, up to 125 characters<textarea data-story="matters_because" maxlength="125" rows="2" required>${safe(w.matters_because||'')}</textarea></label></div>`;
   }).join('');
   $('storiesPane').hidden=!$('storyList').children.length;
 }
 function meetingContent(){
   const r=preview.run;
-  $('runState').textContent=r?r.status.toUpperCase():'NO MEETUP';
+  $('runState').textContent=r?r.status[0].toUpperCase()+r.status.slice(1):'No meetup';
   // Most weeks already have their hosted occurrence linked. Keep the chooser
   // available without making a large native select the focus of the section.
   $('runLinkControls').open = !r;
@@ -182,8 +182,8 @@ function management(){
   const existing=new Set(roster.map((r)=>r.athlete_id));
   const candidates=availableAthletes.filter((a)=>!existing.has(a.id));
   const selectable=daySessions.filter((s)=>existing.has(s.athlete_id));
-  $('manage').innerHTML=`<div class="manage-grid"><label>ADD ATHLETE<select id="addAthlete"><option value="">Choose athlete</option>${candidates.map((a)=>`<option value="${safe(a.id)}">${safe(a.display_name)}</option>`).join('')}</select></label>${isThursday()?'<label>TRACK MODE<select id="addMode"><option value="paced">Own pace</option><option value="effort">Own effort</option></select></label>':''}<button id="subscribe" type="button">Subscribe</button></div>`
-  + (isThursday()?`<div class="manage-grid"><label>EXISTING ATHLETE<select id="modeAthlete"><option value="">Choose subscribed athlete</option>${roster.map((r)=>`<option value="${safe(r.athlete_id)}">${safe(r.name)} · ${r.mode==='effort'?'Own effort':'Own pace'}</option>`).join('')}</select></label><label>THURSDAY TARGET MODE<select id="modeValue"><option value="">Choose mode</option><option value="paced">Own pace · shared clock targets</option><option value="effort">Own effort · same sets, no clock targets</option></select></label><button id="changeMode" type="button">Save track mode</button></div><p class="hint">Changing a subscriber's mode applies to upcoming shared Thursdays until the coach changes it again. It does not rewrite an already published version.</p>`:'')
+  $('manage').innerHTML=`<div class="manage-grid"><label>Add athlete<select id="addAthlete"><option value="">Choose athlete</option>${candidates.map((a)=>`<option value="${safe(a.id)}">${safe(a.display_name)}</option>`).join('')}</select></label>${isThursday()?'<label>Track mode<select id="addMode"><option value="paced">Own pace</option><option value="effort">Own effort</option></select></label>':''}<button id="subscribe" type="button">Subscribe</button></div>`
+  + (isThursday()?`<div class="manage-grid"><label>Existing athlete<select id="modeAthlete"><option value="">Choose subscribed athlete</option>${roster.map((r)=>`<option value="${safe(r.athlete_id)}">${safe(r.name)} · ${r.mode==='effort'?'Own effort':'Own pace'}</option>`).join('')}</select></label><label>Thursday target mode<select id="modeValue"><option value="">Choose mode</option><option value="paced">Own pace · shared clock targets</option><option value="effort">Own effort · same sets, no clock targets</option></select></label><button id="changeMode" type="button">Save track mode</button></div><p class="hint">Changing a subscriber's mode applies to upcoming shared Thursdays until the coach changes it again. It does not rewrite an already published version.</p>`:'')
   + (isThursday()?`<p class="hint">Link one exact Thursday session per athlete and date. Changing this link does not erase a prior session.</p>${roster.map((r)=>`<div class="row"><span>${safe(r.name)}</span><label><select data-link="${safe(r.athlete_id)}"><option value="">Choose dated session</option>${selectable.filter((s)=>s.athlete_id===r.athlete_id).map((s)=>`<option value="${safe(s.id)}" ${s.id===r.session_id?'selected':''}>${safe(s.title)}</option>`).join('')}</select></label><button data-attach="${safe(r.athlete_id)}" type="button">Link</button></div>`).join('')}`:'');
 }
 async function loadDateSessions(){
@@ -208,7 +208,7 @@ async function load(){
   $('practiceTitle').textContent=isThursday()?'FORM Thursday':'FORM Saturday';
   $('practiceIntro').textContent=isThursday()?'One shared workout with a reference pace and individual targets where needed. Named exceptions stay protected.':'Everyone runs their assigned distance. No meetup unless one is posted.';
   $('sessionPane').hidden=!isThursday();
-  $('revision').textContent=preview.publication?`REVISION ${preview.publication.revision}`:'FIRST PUBLICATION';
+  $('revision').textContent=preview.publication?`Revision ${preview.publication.revision}`:'First publication';
   const key=`${date}:${lane}:${preview.publication?.revision||0}`;
   if(isThursday()&&editorLoadedKey!==key){
     const source=preview.publication?.payload||roster.find((r)=>allowed(r)&&r.mode==='paced')||roster.find(allowed);

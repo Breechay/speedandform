@@ -10,6 +10,11 @@
 /.well-known/oauth-authorization-server  https://pbgsjjegycacodiltbhn.supabase.co/functions/v1/coaching-mcp/.well-known/oauth-authorization-server  200!
 /.well-known/openid-configuration  https://pbgsjjegycacodiltbhn.supabase.co/functions/v1/coaching-mcp/.well-known/openid-configuration  200!
 
+# ── Not web pages: Netlify needs these at build time, visitors never do ──
+/netlify.toml  /404.html  404!
+/netlify/*     /404.html  404!
+/garmin-push/* /404.html  404!
+
 # Commercial landing pages · one canonical trailing-slash URL each
 /coaching/miami.html /coaching/miami/ 301!
 /coaching/strength.html /coaching/strength/ 301!

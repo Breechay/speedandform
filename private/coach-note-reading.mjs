@@ -39,6 +39,16 @@ export function coachNoteReading(value) {
 
 export function coachNoteReadingHtml(value, { createdAt = '' } = {}) {
   const note = coachNoteReading(value);
+  // The date is already in the margin. An opening that only repeats it is dropped
+  // from the reading, never from the stored note.
+  const day = String(createdAt).slice(0, 10);
+  if (day && note.paragraphs[0]) {
+    note.paragraphs[0] = note.paragraphs[0].replace(/^((?:[A-Z][a-z]{2,8} \d{1,2},? \d{4})|\d{4}-\d{2}-\d{2})\s*[—–:|-]\s*/, (whole, date) => {
+      const at = new Date(date.includes('-') ? `${date}T12:00:00` : `${date} 12:00:00`);
+      const iso = `${at.getFullYear()}-${String(at.getMonth() + 1).padStart(2, '0')}-${String(at.getDate()).padStart(2, '0')}`;
+      return iso === day ? '' : whole;
+    });
+  }
   const distinctSourceDate = note.referenceDate && note.referenceDate !== String(createdAt).slice(0, 10);
   return `<div class="coachNoteProse">${note.paragraphs.map((paragraph) =>
     `<p>${escapeHtml(paragraph)}</p>`).join('')}</div>${note.reference

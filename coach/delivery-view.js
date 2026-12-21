@@ -24,7 +24,7 @@ export function renderCoachAthletePreview(record) {
     fallbackWeek: 1
   });
   return `<details class="consoleAthletePreview">
-    <summary><span>ATHLETE VIEW</span><b>Preview Today</b><em>coach-owned read-only preview · not a sign-in</em></summary>
+    <summary><span>Athlete view</span><b>See what they see today</b><em>coach-owned read-only preview · not a sign-in</em></summary>
     <div class="consoleAthletePreview__frame" inert aria-label="Athlete-facing Today preview">${html}</div>
   </details>`;
 }

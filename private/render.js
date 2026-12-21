@@ -111,14 +111,14 @@ export function structureOf(version, { plain = false } = {}) {
   const spoken = (secs) => secs < 60 ? `${secs} sec` : clock(secs);
   const unit = plain ? spoken : brief;
 
-  // A band names the effort it belongs to rather than repeating two numbers the
-  // athlete already has on the paces page.
+  // The numbers that were authored, and nothing inferred from them. A single number
+  // is a ceiling ("8:00 or slower"); two are a band. What a pace means for this
+  // athlete is the coach's to say: a fixed cutoff once called every easy mile
+  // slower than 6:30 "race pace".
   const effort = (part) => {
-    if (part.pace_low_seconds == null) return '';
-    if (part.pace_low_seconds >= 390 && part.pace_high_seconds <= 405) {
-      return plain ? ' at race pace' : ` @ ${part.pace_low}–${part.pace_high}`;
-    }
-    return plain ? ' at threshold' : ` @ ${part.pace_low}–${part.pace_high}`;
+    if (part.pace_low == null) return '';
+    const pace = part.pace_high ? `${part.pace_low}–${part.pace_high}` : `${part.pace_low} or slower`;
+    return plain ? ` at ${pace}` : ` @ ${pace}`;
   };
 
   const magnitude = (part) => {

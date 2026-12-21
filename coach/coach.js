@@ -6,6 +6,7 @@ import { existingAthleteMatch, newYorkWeekMonday, normalizeNewAthlete } from '/p
 import { buildEditorialProposal, STRENGTH_EMPHASIS, suggestRunIntent, validateAthleteCopy } from '/private/editorial-copy.js';
 import { directionWords, escapeHtml, formatDate } from '/private/record.js';
 import { coachNoteReadingHtml } from '/private/coach-note-reading.mjs';
+import { coachedCount, faceHtml, filterRoster, groupRoster, paintFaces, rosterHtml as sharedRosterHtml } from './roster.mjs';
 import { filingVersionContext, filingVersionExplanation } from '/private/filing-version-context.mjs';
 import { MONTHS, coachRosterLabel, dayLabel, initials, rangeLabel, sessionReadingTitle, sessionTotalLabel, structureOf, titleAlreadySays, workMagnitude } from '/private/render.js';
 import { loadStrengthFallback } from '/athlete/strength-fallback.js';
@@ -153,33 +154,24 @@ function ladderProvenance(mark) {
   return null;
 }
 
-function rosterHtml() {
-  // Four shallow tabs. This band selects an athlete and does nothing else: a rung
-  // in the navigation turned orientation into an editor, and four ladders stacked
-  // down the page pushed the actual work below the fold.
-  const tab = (athlete) => {
-    const read = standingConfidence(athlete.id, athlete.mark?.id);
-    // Someone waiting on you is marked, not moved. The dot says there is
-    // something here; the queue is where it gets ordered.
-    const waiting = (athlete.attention || []).length > 0;
+function rosterListHtml() {
+  // The same grouped list as Athletes. It selects a person and says one thing about
+  // them: what is waiting on the coach here, or how sure the goal looks.
+  const line = (athlete) => {
     const publishCount = (athlete.publicationQueue || []).length;
-    return `<button class="consoleAthleteTab${athlete.id === selectedId ? ' consoleAthleteTab--on' : ''}"
-      type="button" data-select-athlete="${escapeHtml(athlete.id)}"
-      ${athlete.id === selectedId ? 'aria-current="true"' : ''}>
-      <span class="consoleAthleteTab__name">${escapeHtml(coachRosterLabel(athlete, roster))}</span>
-      <em class="consoleAthleteTab__score">${read ? `${escapeHtml(read.score)}%` : '\u2014'}</em>
-      ${waiting ? '<i class="consoleAthleteTab__waiting" aria-label="Waiting on you"></i>' : ''}
-      ${publishCount ? `<span class="consoleAthleteTab__draft" aria-label="${publishCount} publication items">Draft ${publishCount}</span>` : ''}
-    </button>`;
+    if (publishCount) return `<em>${publishCount} to publish</em>`;
+    if ((athlete.attention || []).length) return '<em>Waiting on you</em>';
+    const read = standingConfidence(athlete.id, athlete.mark?.id);
+    return read ? `${escapeHtml(read.score)}% goal confidence` : '';
   };
   const order = attentionOrder
     ? roster.slice().sort((a, b) => (standingConfidence(a.id, a.mark?.id)?.score ?? -1) - (standingConfidence(b.id, b.mark?.id)?.score ?? -1))
     : roster;
-  const query = rosterQuery.trim().toLocaleLowerCase();
-  const visible = query ? order.filter((athlete) =>
-    [athlete.display_name, athlete.first_name, athlete.slug].some((value) =>
-      String(value || '').toLocaleLowerCase().includes(query))) : order;
-  return visible.map(tab).join('') || '<p class="consoleAthleteTabs__empty">No matching athletes</p>';
+  return sharedRosterHtml(order, {
+    activeSlug: roster.find((athlete) => athlete.id === selectedId)?.slug || null,
+    attribute: (athlete) => `data-select-athlete="${escapeHtml(athlete.id)}"`,
+    line
+  });
 }
 
 function athleteMenuHtml() {
@@ -423,20 +415,20 @@ function blockShapeHtml() {
 
   if (!rows) return '';
   const athlete = selectedRecord.athlete;
-  const goal = [athlete.goal_label, athlete.target_event, raceOn ? fullDate(raceOn) : '']
-    .filter(Boolean).join(' \u00b7 ');
+  const goal = [...new Set([athlete.goal_label, athlete.target_event].filter(Boolean).flatMap((text) => String(text).split(' \u00b7 ')))]
+    .concat(raceOn ? fullDate(raceOn) : []).join(', ');
 
-  return `<section class="blockShape" id="blockShape">
+  return `<details class="planCard"><summary>Plan card to send</summary><section class="blockShape" id="blockShape">
     <header class="blockShape-head">
       <h2 class="blockShape-name">${escapeHtml(coachRosterLabel(athlete, roster))}</h2>
-      <p class="blockShape-goal">${escapeHtml(goal.toUpperCase())}</p>
+      <p class="blockShape-goal">${escapeHtml(goal)}</p>
     </header>
     <table class="blockShape-table">
       <thead><tr><th>Out</th><th>Tue</th><th>Thu</th><th>Weekend</th></tr></thead>
       <tbody>${rows}</tbody>
     </table>
     <p class="blockShape-mark">FORM</p>
-  </section>`;
+  </section></details>`;
 }
 
 function runwayHtml() {
@@ -585,8 +577,8 @@ function adHocInspectorHtml(completion) {
     ${evidenceFactsHtml(completion)}
     ${renderCoachReviewChain(selectedRecord, completion.id)}
     <div class="ins-actions">
-      <button type="button" data-correct="${escapeHtml(completion.id)}">CORRECT ENTRY</button>
-      <button type="button" data-judge="${escapeHtml(completion.id)}">SAY WHAT THIS DID</button>
+      <button type="button" data-correct="${escapeHtml(completion.id)}">Correct entry</button>
+      <button type="button" data-judge="${escapeHtml(completion.id)}">Say what this did</button>
     </div>
   </div>`;
 }
@@ -619,10 +611,10 @@ function sessionInspectorHtml(session) {
     ${evidenceFactsHtml(done)}
     ${renderCoachReviewChain(selectedRecord, done.id)}
     <div class="ins-actions">
-      <button type="button" data-correct="${escapeHtml(done.id)}">CORRECT ENTRY</button>
-      <button type="button" data-judge="${escapeHtml(done.id)}">SAY WHAT THIS DID</button>
+      <button type="button" data-correct="${escapeHtml(done.id)}">Correct entry</button>
+      <button type="button" data-judge="${escapeHtml(done.id)}">Say what this did</button>
       ${(selectedRecord.evidenceFiles || []).some((file) => file.completion_id === done.id)
-        ? `<button type="button" data-console-action="source-image" data-completion-id="${escapeHtml(done.id)}">SOURCE IMAGE</button>` : ''}
+        ? `<button type="button" data-console-action="source-image" data-completion-id="${escapeHtml(done.id)}">Source image</button>` : ''}
     </div>
   </div>`;
 
@@ -633,7 +625,7 @@ function sessionInspectorHtml(session) {
   const parts = version.components || [];
   const anatomy = (parts.length > 1 ? parts : []).map((part) => {
     const what = part.shape === 'repetitions'
-      ? `${part.repeat_count} \u00d7 ${Number(part.distance)} ${part.distance_unit}`
+      ? `${part.repeat_count} \u00d7 ${workMagnitude(part)}`
       : part.distance != null ? `${Number(part.distance)} ${part.distance_unit} continuous`
       : `${Math.round((part.duration_seconds || 0) / 60)} min`;
     const at = [part.pace_low, part.pace_high].filter(Boolean).join('\u2013');
@@ -665,10 +657,10 @@ function sessionInspectorHtml(session) {
     ${version.version_number > 1 ? `<p class="ins-rev">version ${escapeHtml(version.version_number)}${
       version.change_reason ? ` \u00b7 ${escapeHtml(version.change_reason)}` : ''}</p>` : ''}
     <div class="ins-actions">
-      <button type="button" data-revise="${escapeHtml(session.id)}">MODIFY SESSION</button>
-      <button type="button" data-reschedule="${escapeHtml(session.id)}">MOVE DAY</button>
-      <button type="button" data-file="${escapeHtml(session.id)}">FILE RESULT</button>
-      <button type="button" data-write="direction" data-subject="${escapeHtml(session.id)}">ADD INSTRUCTIONS</button>
+      <button type="button" data-revise="${escapeHtml(session.id)}">Change session</button>
+      <button type="button" data-reschedule="${escapeHtml(session.id)}">Move day</button>
+      <button type="button" data-file="${escapeHtml(session.id)}">Log result</button>
+      <button type="button" data-write="direction" data-subject="${escapeHtml(session.id)}">Add instructions</button>
     </div>
   </div>`;
 }
@@ -855,7 +847,7 @@ function currentRungHtml() {
     ${current
       ? `<b>${escapeHtml(current.label)} mi</b>`
       : '<b class="consoleRungLine__unset">not set</b>'}
-    ${established && trusted ? `<span class="consoleRungLine__label">Owned</span><b class="consoleRungLine__next">${escapeHtml(established.label)} mi</b>` : ''}
+    ${established && trusted ? `<span class="consoleRungLine__label">Passed</span><b class="consoleRungLine__next">${escapeHtml(established.label)} mi</b>` : ''}
     ${trusted ? '' : '<span class="consoleRungLine__label">Owned</span><b class="consoleRungLine__unset">\u2014</b>'}
     ${next ? `<span class="consoleRungLine__label">Next</span><b class="consoleRungLine__next">${escapeHtml(next.label)} mi</b>` : ''}
     <em>${current ? 'change' : 'choose'} \u203a</em>
@@ -890,7 +882,9 @@ function confidenceHtml() {
   const mark = selectedRecord.primaryMark;
   if (!mark) return '';
   const read = standingConfidence(selectedRecord.athlete.id, mark.id);
-  const cover = proofCoverage(mark);
+  const proven = proofCoverage(mark);
+  const ownedNow = mark.current_value != null ? Number(mark.current_value) : proven?.established || 0;
+  const cover = proven && { ...proven, established: ownedNow, percent: Math.min(100, Math.round((ownedNow / proven.target) * 100)) };
   const provenance = ladderProvenance(mark);
 
   // A proposal is not a confidence. It is an argument waiting for Brice, so it
@@ -975,12 +969,14 @@ function heroHtml() {
   const raceOn = selectedRecord.block?.race_on;
   const goal = (selectedRecord.block?.status === 'scheduled'
     ? [selectedRecord.block.race_name, raceOn ? fullDate(raceOn) : '']
-    : [athlete.goal_label, athlete.target_event, raceOn ? fullDate(raceOn) : ''])
-    .filter(Boolean).join(' · ');
+    : [...new Set([athlete.goal_label, athlete.target_event].filter(Boolean).flatMap((text) => String(text).split(' · ')))]
+      .concat(raceOn ? fullDate(raceOn) : []))
+    .filter(Boolean).join(', ');
 
   return `<section class="consoleHero">
     <div class="consoleHero__identity">
       <div class="consoleHero__identityHead">
+        ${faceHtml(roster.find((entry) => entry.id === athlete.id) || athlete)}
         <h1 class="consoleHero__name">${escapeHtml(coachRosterLabel(athlete, roster))}</h1>
         ${athleteMenuHtml()}
       </div>
@@ -1000,19 +996,19 @@ function heroHtml() {
 // whole rather than patched, because every previous pass moved a component and
 // left the page shape that put the work below the fold.
 function deskHtml() {
-  return `<div class="coachConsole" id="deskMain">
-    <div class="consoleRosterFind"><label for="athleteQuickFind">Athletes <span>${roster.length}</span></label>
-      <input id="athleteQuickFind" type="search" autocomplete="off" placeholder="Find an athlete" value="${escapeHtml(rosterQuery)}" aria-controls="squadStrip">
-      ${athleteCreationAllowed ? '<button class="consoleAddAthlete" id="createAthlete" type="button">Add athlete</button>' : ''}
-    </div>
+  return `<div class="withRail"><aside class="ccRail">
+    <label class="ccRosterSearch"><span class="srOnly">Find an athlete</span><input id="athleteQuickFind" type="search" autocomplete="off" placeholder="Find one of ${coachedCount(roster)} athletes" value="${escapeHtml(rosterQuery)}" aria-controls="squadStrip"></label>
+    <button class="ccRosterFold" id="rosterFold" type="button" aria-expanded="false" aria-controls="squadStrip">All athletes</button>
+    <nav class="ccRoster" id="squadStrip" aria-label="Athletes"></nav>
+    ${athleteCreationAllowed ? '<div class="ccRailUtilities"><button class="consoleAddAthlete" id="createAthlete" type="button">Add athlete</button></div>' : ''}
+  </aside><div class="coachConsole" id="deskMain">
     ${onboardingNotice ? `<p class="consoleOnboardingNotice" role="status">${escapeHtml(onboardingNotice)}</p>` : ''}
-    <nav class="consoleAthleteTabs" id="squadStrip" aria-label="Athletes"></nav>
     ${heroHtml()}
     ${renderDeliveryOverview(selectedRecord.deliveryOverview)}
     ${runwayHtml()}
     ${workbenchHtml()}
     ${renderCoachAthletePreview(selectedRecord)}
-  </div>`;
+  </div></div>`;
 }
 
 // Proportions arrive as data attributes and are applied here. style-src is 'self'
@@ -1043,27 +1039,22 @@ function revealShownWeek() {
   }
 }
 
+let rosterTop = 0;
 function paintSquad() {
-  // Always on the desk, not behind a drawer. The strip is orientation, and
-  // orientation you have to open is not orientation. Selecting is all it does.
-  const squadContainer = document.getElementById('squadStrip');
-  if (!squadContainer) return;
-  squadContainer.innerHTML = rosterHtml();
-  squadContainer.querySelectorAll('[data-select-athlete]').forEach((button) =>
-    button.addEventListener('click', () => selectAthlete(button.dataset.selectAthlete)));
-  // Keep the current athlete identifiable even when the roster grows beyond a
-  // single screen. Horizontal movement must never jump the whole page.
-  const active = squadContainer.querySelector('.consoleAthleteTab--on');
-  if (active && !rosterQuery) {
-    const left = active.offsetLeft - squadContainer.offsetLeft;
-    const right = left + active.offsetWidth;
-    if (left < squadContainer.scrollLeft) squadContainer.scrollLeft = Math.max(0, left - 12);
-    else if (right > squadContainer.scrollLeft + squadContainer.clientWidth) {
-      squadContainer.scrollLeft = right - squadContainer.clientWidth + 12;
-    }
-  }
+  const list = document.getElementById('squadStrip');
+  if (!list) return;
+  list.innerHTML = rosterListHtml();
+  paintFaces(app, new Map(roster.map((athlete) => [athlete.slug, athlete])));
+  if (rosterQuery) filterRoster(list, rosterQuery);
+  // The list keeps its place while the desk beside it changes.
+  list.scrollTop = rosterTop;
+  list.onscroll = () => { rosterTop = list.scrollTop; };
+  list.onclick = (event) => {
+    const row = event.target.closest('[data-select-athlete]');
+    if (row) selectAthlete(row.dataset.selectAthlete);
+  };
   const toggle = document.getElementById('orderToggle');
-  if (toggle) toggle.textContent = attentionOrder ? 'needs attention' : 'roster';
+  if (toggle) toggle.textContent = attentionOrder ? 'Least sure first' : 'In your order';
   const publicationButton = document.getElementById('publicationQueueToggle');
   const total = roster.reduce((sum, athlete) => sum + (athlete.publicationQueue || []).length, 0);
   if (publicationButton) publicationButton.textContent = `Publish queue · ${total}${copyAuditWarning ? ' · Copy audit unavailable' : ''}`;
@@ -1253,9 +1244,18 @@ document.getElementById('publishEditorial')?.addEventListener('click', async () 
 function bindDesk() {
   paintSquad();
   bindCreateAthleteButton();
+  // On a phone the list folds behind one button, so the open athlete's work is the
+  // page and forty-nine names are not. Finding someone unfolds it.
+  const rail = document.querySelector('.withRail > .ccRail');
+  const unfold = (open) => {
+    rail?.classList.toggle('unfolded', open);
+    document.getElementById('rosterFold')?.setAttribute('aria-expanded', String(open));
+  };
+  document.getElementById('rosterFold')?.addEventListener('click', () => unfold(!rail.classList.contains('unfolded')));
+  document.getElementById('athleteQuickFind')?.addEventListener('focus', () => unfold(true));
   document.getElementById('athleteQuickFind')?.addEventListener('input', (event) => {
     rosterQuery = event.target.value;
-    paintSquad();
+    filterRoster(document.getElementById('squadStrip'), rosterQuery);
   });
   paintRails();
   revealShownWeek();
@@ -2572,7 +2572,8 @@ async function boot() {
     roster = await loadCoachRoster(access.coachMemberships);
     if (!roster.length && athleteCreationAllowed) { emptyCoachRosterView(); return; }
     const requested = new URLSearchParams(location.search).get('athlete');
-    selectedId = roster.find((athlete) => athlete.slug === requested)?.id || roster[0]?.id;
+    selectedId = roster.find((athlete) => athlete.slug === requested)?.id
+      || groupRoster(roster)[0]?.entries[0]?.id;
     await selectAthlete(selectedId);
     await refreshCopyAlerts();
   } catch (error) {

@@ -21,12 +21,14 @@
 // Nothing in this file writes a style attribute into a template string.
 
 import { authErrorMessage, getAccessContext, rememberWorkspace } from '/private/auth.js';
-import { addAthleteMeasurement, addObservation, addPrivateNote, createRead, fileForAthlete, loadAthleteRecord, loadAttentionFor, loadCoachBench, loadConsolePreferences, reviseSession, rungFor, saveConsolePreferences, savePortrait, setExceptionStatus, setSessionAsk } from '/private/data.js?v=5';
+import { addAthleteMeasurement, addObservation, addPrivateNote, createRead, fileForAthlete, loadAthleteRecord, loadAttentionFor, loadCoachBench, loadConsolePreferences, reviseSession, loadCoachRoster, loadPlanChanges, loadStrengthWeek, loadTeamRead, rungFor, saveConsolePreferences, savePortrait, setExceptionStatus, setSessionAsk } from '/private/data.js';
+import { coachedCount, faceHtml, filterRoster, nextLine, paintFaces, rosterHtml } from '../roster.mjs';
+import { dayWords, teamHtml, weekWords } from './team.mjs';
 import { quickRevision } from './quick-revision.mjs';
 import { escapeHtml } from '/private/record.js';
 import { coachNoteReadingHtml } from '/private/coach-note-reading.mjs';
 import { filingVersionContext, filingVersionExplanation } from '/private/filing-version-context.mjs';
-import { authoredMiles, coachRosterLabel, completionPaceReading, dayLabel, initials, rangeLabel, sessionReadingTitle, sessionTotalLabel, sessionWorkDistanceLabel, structureOf, titleAlreadySays, workMagnitude, workMiles } from '/private/render.js';
+import { authoredMiles, coachRosterLabel, completionPaceReading, dayLabel, initials, rangeLabel, sessionReadingTitle, sessionTotalLabel, sessionWorkDistanceLabel, structureOf, workMagnitude, workMiles } from '/private/render.js';
 
 const app = document.getElementById('app');
 const nav = document.getElementById('nav');
@@ -67,6 +69,15 @@ let pending = null;
 let consolePreferences = null;
 let dossierWeekId = null;
 let athleteLoadToken = 0;
+// Team, the plans' changes, and records already read this visit. A record that was
+// open a moment ago is shown at once and refreshed behind the reader.
+let teamRead;
+let planChanges;
+let allChanges = false;
+let allNotes = false;
+let railStale = false;
+const seenRecords = new Map();
+const strengthWeeks = new Map();
 let lastRecordReadAt = 0;
 let lastRecordRefreshAttemptAt = 0;
 
@@ -89,7 +100,8 @@ const sentence = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 function characterOf(session) {
   const parts = (session?.currentVersion?.components || []).filter((part) => part.role === 'work');
   if (!parts.length) return 'easy';
-  const banded = parts.some((part) => part.pace_low_seconds != null);
+  // A ceiling on an easy run is not a band. Hard work is held between two numbers.
+  const banded = parts.some((part) => part.pace_low_seconds != null && part.pace_high_seconds != null);
   const miles = authoredMiles(session.currentVersion) || 0;
   if (banded) return 'quality';
   if (miles >= 8) return 'long';
@@ -118,24 +130,6 @@ const clock = (seconds) => {
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
 };
 
-// The splits line under a filing. Pace is stored per piece in seconds per mile
-// and never recomputed from a rounded distance, so this reads them out rather
-// than deriving anything.
-function splitsLine(completion, pieces) {
-  if (!completion) return '';
-  const work = pieces.filter((piece) => piece.kind === 'rep').sort((a, b) => a.position - b.position);
-  const paces = work.map((piece) => clock(piece.pace_seconds)).filter(Boolean);
-  const bits = [];
-  if (paces.length) bits.push(paces.join(' / '));
-  else if (completion.actual_distance != null) bits.push(`${Number(completion.actual_distance)} ${completion.distance_unit || 'mi'}`);
-  if (completion.rpe != null) bits.push(`RPE ${completion.rpe}`);
-  if (completion.surface) bits.push(completion.surface);
-  return bits.join(' · ');
-}
-
-// The plate behind a monogram. Deterministic from the slug so an athlete's
-// column looks the same every morning. It is a background, not a fact.
-const plateOf = (slug) => ['', ' warm', ' cool'][String(slug || '').length % 3];
 
 // ── the bench ───────────────────────────────────────────────────────────────
 
@@ -148,42 +142,6 @@ function raceLine(athlete, block) {
     .filter(Boolean).join(' · ');
 }
 
-
-// The caption under an instrument figure. A mark labelled "miles owned" already
-// says its unit, and "MI MILES OWNED" is the same word twice; a mark labelled
-// "owned" does not, and needs it. The label is authored, so which case applies
-// is not knowable in advance — it is read off the words.
-function instrumentWords(mark) {
-  const label = String(mark.label || '').trim();
-  const unit = String(mark.unit || '').trim();
-  if (!unit) return label.toUpperCase();
-  if (!label) return unit.toUpperCase();
-  return (titleAlreadySays(label, unit) ? label : `${unit} ${label}`).toUpperCase();
-}
-
-
-// The note is one line and it is about what to do, not a transcript.
-//
-// `coach_attention` hands back a generic title and whatever the athlete wrote —
-// José's symptom report is 238 characters of his own words, and two athletes
-// both read "Waiting on your reply. Completed · 3.0 mi", which is a template
-// wearing the place of a sentence. Neither belongs on a column.
-//
-// So each kind gets a short factual line naming the thing and when. The words
-// themselves are on the athlete's page, which is where a report gets read.
-function noteFor(item) {
-  if (!item) return '';
-  const when = item.occurred_at ? dayLabel(item.occurred_at.slice(0, 10)) : null;
-  const on = when ? ` ${when}` : '';
-  switch (item.kind) {
-    case 'athlete_report':   return `Reported something${on}. Unread.`;
-    case 'recovery_flag':    return `Recovery did not settle${on}.`;
-    case 'unread_session':   return `Filed${on}, unread.`;
-    case 'missing_direction':return `${item.summary || 'A session is due'} — no instructions.`;
-    case 'authored':         return item.title || 'Waiting on you.';
-    default:                 return item.title || '';
-  }
-}
 
 // What the last key session SAID. Prescription, then what came back, then a
 // verdict in four words.
@@ -224,12 +182,6 @@ function heldTheBand(completion, pieces, version) {
 // not week of the block — 13 weeks out is how you think about whether there is
 // time; week 2 of 15 is bookkeeping. And every number against its target,
 // because 6.1 owned reads as failure next to 13.1 until you can see both.
-
-function weeksOut(entry) {
-  if (!entry.block?.race_on) return null;
-  const days = (new Date(`${entry.block.race_on}T12:00:00`) - new Date()) / 86400000;
-  return Math.max(0, Math.round(days / 7));
-}
 
 // The position, and the sentence that earns it. Derived only from what the card
 // already holds: did the last key session land in its band, is anything of
@@ -314,52 +266,6 @@ function standing(entry) {
 // Everything else — the splits, the verdict, the prescription, the athlete's own
 // words — is one click away on his page, which is where a thing gets read.
 
-// What the coach is being asked for, in three words or none. Silence is a
-// legitimate answer and the commonest one: an athlete who is simply training
-// says nothing here.
-function askedOf(entry) {
-  const item = entry.topItem;
-  if (!item) return null;
-  const when = item.occurred_at ? dayLabel(item.occurred_at.slice(0, 10)) : null;
-  switch (item.kind) {
-    case 'athlete_report':    return { word: 'Needs a read', when, live: true };
-    case 'recovery_flag':     return { word: 'Recovery did not settle', when, live: true };
-    case 'unread_session':    return { word: 'Filed, unread', when, live: false };
-    case 'missing_direction': return { word: 'Due without instructions', when, live: true };
-    default:                  return { word: item.title || 'Waiting on you', when, live: false };
-  }
-}
-
-function columnHtml(entry) {
-  const mark = entry.mark;
-  const out = weeksOut(entry);
-  const asked = askedOf(entry);
-  const next = entry.next;
-  const nextLine = next ? [shortDose(next.currentVersion) || titleOf(next),
-    next.scheduled_on ? dayLabel(next.scheduled_on) : null].filter(Boolean).join(' · ') : null;
-  const rung = next ? rungFor(next, mark) : null;
-
-  return `<button class="col${entry.portraitUrl ? ' shot' : ''}" type="button" data-slug="${escapeHtml(entry.slug)}">
-    <div class="plate${plateOf(entry.slug)}"></div>
-    <img data-portrait="${escapeHtml(entry.slug)}" alt="">
-    <div class="tint"></div><div class="scrim"></div>
-    <div class="body">
-      <div class="name">${escapeHtml(entry.first_name)}</div>
-      <div class="owned">${mark?.current_value != null
-        ? `<b>${escapeHtml(Number(mark.current_value))}</b><span>${escapeHtml(String(mark.unit || 'mi').toUpperCase())} OWNED</span>`
-        : '<b class="none">—</b><span>NOT YET ESTABLISHED</span>'}</div>
-      <div class="colFoot">
-        ${asked ? `<div class="asked${asked.live ? ' live' : ''}">${escapeHtml(asked.word)}${
-          asked.when ? `<em>${escapeHtml(asked.when)}</em>` : ''}</div>` : ''}
-        ${nextLine ? `<div class="nextUp"><b>NEXT</b><span>${escapeHtml(nextLine)}</span>${
-          rung ? '<em>Moves what he owns</em>' : ''}</div>` : ''}
-        ${out == null ? '' : `<div class="outIn">${escapeHtml(entry.block?.race_place
-          || entry.block?.race_name || entry.target_event || 'Race')} · ${escapeHtml(out)} weeks</div>`}
-      </div>
-    </div>
-  </button>`;
-}
-
 // Ordered by who needs you, then by how close the race is.
 //
 // The roster order was stable and alphabetical, which put the athlete with an
@@ -389,94 +295,7 @@ function benchOrder(a, b) {
   return race(a).localeCompare(race(b));
 }
 
-function benchHtml() {
-  if (!bench.length) return '<div class="failed"><h1>No athletes yet.</h1><p>This account holds no coach memberships.</p></div>';
-  const ordered = bench.slice().sort(benchOrder);
-  return `<main class="view on"><div class="bench">${ordered.map(columnHtml).join('')}</div><div class="benchEdge"></div></main>`;
-}
-
 // ── the athlete ─────────────────────────────────────────────────────────────
-
-// The ladder. Rungs are checkpoints on the primary mark, in authored order,
-// carrying the state Brice put them in. No dates: a checkpoint does not know
-// which session would establish it, and inventing one from the calendar would be
-// a guess wearing a date.
-function ladderHtml() {
-  const mark = record.primaryMark;
-  const rungs = (mark?.checkpoints || []).slice().sort((a, b) => a.position - b.position);
-  if (!rungs.length) return '';
-  // `current` on a checkpoint means current TARGET, and printing it under a rung
-  // the athlete has not reached read as current capability — the page said he
-  // owns two while the ladder said five was current. OWNED is what he has; NEXT
-  // is what is being asked.
-  const stateWord = { reached: 'OWNED', current: 'NEXT', proposed: '', repeated: 'REPEATED', retired: 'RETIRED' };
-  const cls = (state) => state === 'reached' ? 'rung done' : state === 'current' ? 'rung next' : 'rung';
-  // No question here. The page already asked it, in the size it deserves.
-  return `<div class="h">${escapeHtml(String(mark.label || 'The ladder').toUpperCase())}</div>
-  <div class="rail" data-rungs="${rungs.length}">${rungs.map((rung) => `
-    <div class="${cls(rung.state)}"><div class="dot"></div>
-      <div class="work">${escapeHtml(Number(rung.value))}${mark.unit ? ` ${escapeHtml(mark.unit)}` : ''}</div>
-      <div class="at">${escapeHtml(rung.label || '')}</div>
-      <div class="state">${escapeHtml(stateWord[rung.state] ?? String(rung.state).toUpperCase())}</div></div>`).join('')}
-  </div>`;
-}
-
-// What the plan asks of this week. The authored number only — the watch total is
-// Strava, and Strava is not ours until laps ingest lands. A comparison drawn
-// against a number the system does not hold would be hand-written.
-// The week's authored mileage used to sit under the ladder as "AUTHORED 39 mi in
-// week 2, across 4 sessions" — accounting language on a page whose whole job is
-// one coaching thought. Weekly load is a fact about the plan, and the plan has a
-// surface. It lives there.
-function loadHtml() { return ''; }
-
-// The newest filing, and the facts that belong to it.
-//
-// ATHLETE is the athlete's own words off the filing. SYMPTOM is a report they
-// made, immutable, read from session_exception_state. FORM and PATTERN are the
-// coach's standing interpretation and have no table yet, so they are absent
-// rather than approximated.
-function evidenceHtml() {
-  const completion = (record.completions || [])[0];
-  if (!completion) {
-    return `<div class="hRow"><div class="h">LATEST EVIDENCE</div></div>
-      <p class="empty">Nothing filed yet. No evidence is not no ability.</p>`;
-  }
-  const pieces = (record.pieces || []).filter((piece) => piece.completion_id === completion.id);
-  const session = (record.sessions || []).find((item) => item.id === completion.planned_session_id) || null;
-  const filedVersion = filingVersionContext(session, completion).filed;
-  const facts = [];
-  const said = [completion.felt, completion.athlete_note].filter(Boolean).join(' ');
-  if (said) facts.push(`<div class="fact"><div class="src a">ATHLETE</div><p>${escapeHtml(said)}</p></div>`);
-  (record.exceptions || [])
-    .filter((exception) => exception.completion_id === completion.id)
-    .forEach((exception) => {
-      facts.push(`<div class="fact"><div class="src sym">${escapeHtml(String(exception.kind).replace('_', ' ').toUpperCase())}</div>
-        <p class="said">${escapeHtml(exception.detail)}
-        <small>${exception.status === 'open' ? 'Filed by them. Nobody has read it.' : 'Read filed against it.'}</small></p></div>`);
-    });
-
-  return `<div class="hRow"><div class="h">LATEST EVIDENCE</div></div>
-    <div class="evHead"><div class="evWork">${escapeHtml(filedVersion?.title || (session ? titleOf(session) : 'Unattached run'))}</div>
-      <div class="evDate">${escapeHtml(dayLabel(completion.filed_at.slice(0, 10)).toUpperCase())}</div></div>
-    <div class="evSplits">${escapeHtml(splitsLine(completion, pieces))}</div>
-    ${facts.length ? `<div class="facts">${facts.join('')}</div>` : '<p class="empty">Filed with no words against it.</p>'}`;
-}
-
-// The open reports, and the one verb that clears them. A read is what you
-// concluded, tied to the evidence that produced it — one object, one label.
-function openHtml() {
-  const open = (record.exceptions || []).filter((exception) => exception.status === 'open');
-  if (!open.length) {
-    return `<div class="h">OPEN</div><p class="empty section">Nothing open. The bench is quiet for ${escapeHtml(record.athlete.first_name)}.</p>`;
-  }
-  return open.map((exception) => `<div class="hRow"><div class="h">OPEN</div>
-      <button class="act" type="button" data-read="${escapeHtml(exception.id)}" data-completion="${escapeHtml(exception.completion_id || '')}">Read it</button></div>
-    <div class="horizon" data-open="${escapeHtml(exception.id)}">
-      <div class="fig sm">${escapeHtml(sentence(String(exception.kind).replace('_', ' ')))}</div>
-      <p>${escapeHtml(exception.detail)}</p>
-    </div>`).join('');
-}
 
 // THE ATHLETE PAGE HAS ONE DOMINANT THOUGHT.
 //
@@ -522,71 +341,20 @@ const FACETS = [
   ['means', 'MEANS']
 ];
 const FACET_WORD = new Map(FACETS);
-const SOURCE_WORD = { athlete_reported: 'They said', coach_observed: 'You saw', system_detected: 'The rule found' };
-
-function observationsHtml() {
-  const rows = (record.observations || []).slice()
-    .sort((a, b) => String(b.observed_on).localeCompare(String(a.observed_on)));
-  const first = record.athlete?.first_name || '';
-  return `<div class="hRow">
-      <div class="h">WHAT HELPS ${escapeHtml(String(first).toUpperCase())}</div>
-      ${asCoach() ? '<button class="act quiet" type="button" data-observe="new">Add</button>' : ''}
-    </div>
-    ${rows.length
-      ? `<div class="stands">${rows.map((row) => `<div class="stand" data-observation="${escapeHtml(row.id)}">
-          <div class="standTop">
-            <b>${escapeHtml(FACET_WORD.get(row.facet) || String(row.facet).toUpperCase())}</b>
-            <span>${escapeHtml(SOURCE_WORD[row.source] || row.source)} · ${
-              escapeHtml(dayLabel(String(row.observed_on).slice(0, 10)))}</span>
-          </div>
-          <p>${escapeHtml(row.observation)}</p>
-        </div>`).join('')}</div>`
-      : `<p class="empty section">Nothing standing yet. A standing fact is what stays true between
-         sessions — how ${escapeHtml(first)} responds to heat, what his week can absorb, what he is
-         actually training for. Not an event.</p>`}`;
-}
-
-// Private notes are scratch space for the coach, not evidence and not a standing
-// fact. Keep them visibly separate from both. They are append-only here: a note
-// that mattered enough to keep should not quietly change underneath the record.
-function privateNotesHtml() {
-  if (!asCoach()) return '';
-  const notes = (record.privateNotes || []).slice(0, 4);
-  return `<div class="hRow">
-      <div class="h">PRIVATE NOTES</div>
-      <button class="act quiet" type="button" data-private-note="new">Add</button>
-    </div>
-    ${notes.length
-      ? `<div class="privateNotes">${notes.map((note) => `<article class="privateNote">
-          <time datetime="${escapeHtml(note.created_at)}">${escapeHtml(dayLabel(note.created_at.slice(0, 10)))}</time>
-          ${coachNoteReadingHtml(note.body, { createdAt: note.created_at })}
-        </article>`).join('')}</div>`
-      : `<p class="empty section">No private notes. These stay with the coach and are never shown to the athlete.</p>`}`;
-}
 
 function dossierRosterHtml(activeSlug) {
   // loadCoachRoster has already applied the coach's stable presentation order.
-  // Attention appears in the record; it never rearranges this navigation.
-  const ordered = bench;
+  // Attention appears on Team; it never rearranges this navigation.
+  const collapsed = consolePreferences?.rail_collapsed;
   return `<aside class="ccRail">
-    <div class="ccBrand"><span>Coach Console</span><button type="button" data-collapse-rail aria-label="${
-      consolePreferences?.rail_collapsed ? 'Expand athlete rail' : 'Collapse athlete rail'}">▥</button></div>
-    <div class="ccRailLabel">ATHLETES <span>${escapeHtml(ordered.length)}</span></div>
-    <label class="ccRosterSearch"><span class="srOnly">Find an athlete</span><input type="search" id="ccRosterSearch" placeholder="Find an athlete" autocomplete="off"></label>
-    <div class="ccRoster">${ordered.map((entry) => {
-      const next = entry.next;
-      const context = next
-        ? [next.scheduled_on ? dayLabel(next.scheduled_on) : null,
-          shortDose(next.currentVersion) || titleOf(next)].filter(Boolean).join(' · ')
-        : entry.mark?.current_value != null
-          ? `${Number(entry.mark.current_value)} ${entry.mark.unit || ''} established`
-          : '';
-      return `<button class="ccAthlete${entry.slug === activeSlug ? ' active' : ''}" type="button"
-        data-slug="${escapeHtml(entry.slug)}">
-        <span class="ccAvatar"><span class="ccAvatar__initial">${escapeHtml(initials(entry.first_name))}</span><img data-portrait="${escapeHtml(entry.slug)}" alt="" loading="lazy"></span>
-        <span><b>${escapeHtml(coachRosterLabel(entry, bench))}</b>${context ? `<small>${escapeHtml(context)}</small>` : ''}</span>
-      </button>`;
-    }).join('')}</div>
+    <div class="ccBrand"><a href="#/">Coach Console</a><button type="button" data-collapse-rail aria-label="${
+      collapsed ? 'Expand athlete rail' : 'Collapse athlete rail'}"></button></div>
+    <label class="ccRosterSearch"><span class="srOnly">Find an athlete</span><input type="search" id="ccRosterSearch" placeholder="Find one of ${coachedCount(bench)} athletes" autocomplete="off"></label>
+    <div class="ccRoster">${rosterHtml(bench, {
+      activeSlug,
+      attribute: () => 'draggable="true"',
+      line: (entry) => nextLine(entry, entry.next ? sessionLabel(entry.next) : '')
+    })}</div>
   </aside>`;
 }
 
@@ -600,6 +368,17 @@ function coachWorkspaceNav() {
   </nav>`;
 }
 
+// What a session is called in a list: its own short name when it has one, its
+// dose when it does not. "Mobility 20 min", never a bare "20 min".
+function sessionLabel(session) {
+  const version = session?.currentVersion;
+  const title = String(version?.title || '').trim();
+  const words = title.replace(/ · (?=[\d(])/g, ' ').replace(/ · /g, ', ');
+  if (words && isNamed(title) && words.length <= 34) return words;
+  const short = shortDose(version) || sessionReadingTitle(version);
+  return short.split(/\s*→\s*/)[0].replace(/\b(MI|KM|MIN|M)\b/g, (unit) => unit.toLowerCase());
+}
+
 // The seven-day row is an index, not the workout reader. Six interval parts
 // must never print their entire sequence into a single 1/7-width day. The
 // selected session drawer continues to show the exact stored anatomy.
@@ -608,13 +387,29 @@ function dossierSessionTileHtml(session) {
   const count = workParts(version).length;
   const mixed = count > 1;
   const title = sessionReadingTitle(version);
-  const short = (shortDose(version) || title).replace(/\b(MI|KM|MIN|M)\b/g, (unit) => unit.toLowerCase());
+  const label = sessionLabel(session);
   return `<button class="ccSession ${escapeHtml(characterOf(session))}" type="button"
     data-session="${escapeHtml(session.id)}"
-    aria-label="${escapeHtml(mixed ? `${title}, ${count} work parts. Open session details` : `${short}. Open session details`)}">
-    <span class="ccSession__title">${escapeHtml(mixed ? title : short)}</span>
-    ${mixed ? `<span class="ccSession__meta">${count} work parts</span>` : ''}
+    aria-label="${escapeHtml(mixed ? `${title}, ${count} work parts. Open session details` : `${label}. Open session details`)}">
+    <span class="ccSession__title">${escapeHtml(label)}</span>
+    ${mixed ? `<span class="ccSession__meta">${count} parts</span>` : ''}
   </button>`;
+}
+
+// Read once per athlete and week, then the week is drawn again with it.
+function strengthFor(athleteId, week) {
+  const key = `${athleteId}:${week.starts_on}`;
+  if (strengthWeeks.has(key)) return strengthWeeks.get(key);
+  strengthWeeks.set(key, null);
+  loadStrengthWeek(athleteId, week.starts_on, week.ends_on || addDays(week.starts_on, 6)).then((days) => {
+    if (!days) { strengthWeeks.delete(key); return; }
+    strengthWeeks.set(key, days);
+    if (!days.length || record?.athlete?.id !== athleteId || route().view !== 'athlete') return;
+    const section = document.querySelector('.ccWeek');
+    if (section) section.outerHTML = dossierWeekHtml();
+    window.dispatchEvent(new CustomEvent('form:week-drawn'));
+  }).catch(() => strengthWeeks.delete(key));
+  return null;
 }
 
 function dossierWeekHtml() {
@@ -623,7 +418,7 @@ function dossierWeekHtml() {
   if (!week) {
     const baseline = (record.baselines || [])[0];
     return `<section class="ccCard ccWeek ccRelationshipWeek">
-      <header><div><h2>This week</h2></div><a class="ccQuiet" href="/coach/console/?athlete=${encodeURIComponent(record.athlete.slug)}">Open programming ↗</a></header>
+      <header><div><h2>This week</h2></div><a class="ccQuiet" href="/coach/console/?athlete=${encodeURIComponent(record.athlete.slug)}">Open programming</a></header>
       ${baseline?.strength_schedule ? `<p>${escapeHtml(baseline.strength_schedule)}</p>` : ''}
     </section>`;
   }
@@ -631,15 +426,19 @@ function dossierWeekHtml() {
   const weekIndex = orderedWeeks.findIndex((item) => item.id === week.id);
   const previous = weekIndex > 0 ? orderedWeeks[weekIndex - 1] : null;
   const next = weekIndex >= 0 && weekIndex < orderedWeeks.length - 1 ? orderedWeeks[weekIndex + 1] : null;
+  const strength = strengthFor(record.athlete.id, week);
   const days = WEEK_DAYS.map((name, index) => {
     const date = addDays(week.starts_on, index);
     const mine = sessions.filter((session) => session.scheduled_on === date && session.state !== 'cancelled');
     const held = asCoach() ? sessions.filter((session) => session.scheduled_on === date
       && session.state === 'cancelled' && session.withdrawn_at
       && !/^superseded by /i.test(session.withdrawn_reason || '')) : [];
-    return `<div class="ccDay${date === today() ? ' today' : ''}">
-      <div class="ccDayName"><span>${escapeHtml(name.slice(0, 3).toUpperCase())}</span><b>${escapeHtml(Number(date.slice(8)))}</b></div>
+    const lifts = (strength || []).filter((day) => day.scheduled_on === date);
+    return `<div class="ccDay${date === today() ? ' today' : ''}${mine.length || lifts.length ? '' : ' open'}" data-date="${escapeHtml(date)}">
+      <div class="ccDayName"><span>${escapeHtml(name.slice(0, 3))}</span><b>${escapeHtml(Number(date.slice(8)))}</b></div>
       ${mine.map(dossierSessionTileHtml).join('')}
+      ${lifts.map((day) => `<div class="ccSession lift"><span class="ccSession__title">${escapeHtml(day.title)}</span>${
+        day.done ? '<span class="ccSession__meta">Logged</span>' : ''}</div>`).join('')}
       ${held.length ? `<span class="ccHeld" title="${escapeHtml(held[0].withdrawn_reason || 'Coach withdrawal')}">Coach hold</span>` : ''}
     </div>`;
   }).join('');
@@ -647,10 +446,10 @@ function dossierWeekHtml() {
     <header><div class="ccWeekHeading"><div><h2>${week.id === record.currentWeek?.id ? 'This week' : 'Week'}</h2>
       <p>${escapeHtml(rangeLabel(week.starts_on, week.ends_on))}</p></div>
       <nav class="ccWeekNav" aria-label="Choose week">
-        <button type="button" data-dossier-week="${escapeHtml(previous?.id || '')}" ${previous ? '' : 'disabled'} aria-label="Previous week">←</button>
-        <button type="button" data-dossier-week="${escapeHtml(next?.id || '')}" ${next ? '' : 'disabled'} aria-label="Next week">→</button>
+        <button type="button" data-dossier-week="${escapeHtml(previous?.id || '')}" ${previous ? '' : 'disabled'} aria-label="Previous week"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <button type="button" data-dossier-week="${escapeHtml(next?.id || '')}" ${next ? '' : 'disabled'} aria-label="Next week"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
       </nav></div>
-      <a class="ccQuiet" href="/coach/console/?athlete=${encodeURIComponent(record.athlete.slug)}">Open programming ↗</a></header>
+      <a class="ccQuiet" href="/coach/console/?athlete=${encodeURIComponent(record.athlete.slug)}">Open programming</a></header>
     <div class="ccDays">${days}</div>
   </section>`;
 }
@@ -666,7 +465,7 @@ function distanceInstrumentHtml() {
     .sort((a, b) => a.scheduled_on.localeCompare(b.scheduled_on))
     .find((session) => rungFor(session, mark)?.rung?.id === rung.id)?.scheduled_on || null;
   const bands = paceBands();
-  const pace = bands.find((band) => /race/i.test(String(band.label)))?.value || bands[0]?.value || '';
+  const pace = bands.find((band) => /race/i.test(String(band.label)))?.value || '';
   const completedIds = new Set((record.completions || []).map((completion) => completion.planned_session_id).filter(Boolean));
   const broken = (record.currentSessions || []).filter((session) => session.scheduled_on && session.scheduled_on <= today())
     .map((session) => ({ session, miles: workMiles(session.currentVersion) }))
@@ -689,124 +488,172 @@ function distanceInstrumentHtml() {
   </section>`;
 }
 
-function consistencyInstrumentHtml() {
-  const week = record.currentWeek;
-  const filedDays = week ? [...new Set((record.completions || [])
-    .map(filedOn).filter((date) => date >= week.starts_on && date <= week.ends_on))] : [];
-  const minutePart = (record.currentSessions || []).flatMap((session) => session.currentVersion?.components || [])
-    .find((part) => part.role === 'work' && part.duration_seconds != null);
-  const dose = minutePart ? Math.round(Number(minutePart.duration_seconds) / 60) : null;
-  const baseline = (record.baselines || [])[0];
-  const latestOutdoor = (record.completions || []).filter((completion) => completion.actual_distance != null
-    && /outdoor|road|track|trail/i.test(String(completion.surface || '')))
-    .sort((a, b) => String(b.filed_at).localeCompare(String(a.filed_at)))[0];
-  if (record.athlete.slug === 'valerie') {
-    return `<section class="ccCard ccBaseline">
-      <p>Running baseline</p><h2>Starting point to establish.</h2>
-      <div class="ccBaselineLine"><i></i><span>No continuous dose or distance has been established yet.</span></div>
-    </section>`;
-  }
-  return `<section class="ccCard ccConsistency">
-    <div class="ccConsistencyDose"><strong>${dose == null ? '—' : escapeHtml(dose)}</strong><span>min<br>per run</span></div>
-    <div class="ccConsistencyCount"><p>Running days${week ? ` · ${escapeHtml(rangeLabel(week.starts_on, week.ends_on))}` : ''}</p>
-      <strong>${filedDays.length ? escapeHtml(filedDays.length) : '—'}</strong><span>${filedDays.length ? 'days filed' : 'baseline to establish'}</span></div>
-    <div class="ccInstrumentFoot">${latestOutdoor ? `<button type="button" class="ccEvidence"${latestOutdoor.planned_session_id
-      ? ` data-session="${escapeHtml(latestOutdoor.planned_session_id)}"` : ''}>${
-      escapeHtml(Number(latestOutdoor.actual_distance))} ${escapeHtml(latestOutdoor.distance_unit || 'mi')} outdoors · ${
-      escapeHtml(dayLabel(latestOutdoor.filed_at.slice(0, 10)))} →</button>` : '<span>Outdoor-distance evidence will appear when filed.</span>'}</div>
-    ${baseline?.running_history ? `<p class="ccInstrumentNote">${escapeHtml(baseline.running_history)}</p>` : ''}
-  </section>`;
-}
-
 function physiqueInstrumentHtml() {
   const readings = (record.measurements || []).filter((item) => item.measurement_type === 'body_fat')
     .slice().sort((a, b) => String(b.measured_at).localeCompare(String(a.measured_at))
       || String(b.created_at).localeCompare(String(a.created_at)));
   const current = readings[0] || null;
   return `<section class="ccCard ccPhysique">
-    <div class="ccMeasureCurrent"><p>${current ? 'Body-fat reading' : 'Body fat'}</p><strong>${current ? escapeHtml(Number(current.value)) : 'Baseline'}</strong>${current ? '<span>%</span>' : ''}
+    <div class="ccMeasureCurrent"><h2>Body fat</h2>${current ? `<strong>${escapeHtml(Number(current.value))}</strong><span>%</span>` : '<p>No reading yet.</p>'}
       ${current ? `<small>${escapeHtml(dayLabel(current.measured_at))}${current.method ? ` · ${escapeHtml(current.method)}` : ''}${
         current.source ? ` · ${escapeHtml(current.source)}` : ''}</small>` : ''}</div>
     <div class="ccMeasureSide">${current && readings.length > 1
       ? `<div class="ccMeasureTrend">${readings.slice().reverse().map((item) => `<span><i></i><b>${escapeHtml(Number(item.value))}%</b><small>${
         escapeHtml(dayLabel(item.measured_at))}</small></span>`).join('')}</div>`
       : ''}
-      <button class="ccAddReading" type="button" data-add-measurement>＋ ${current ? 'Add reading' : 'Add first reading'}</button>
+      <button class="ccAddReading" type="button" data-add-measurement>${current ? 'Add reading' : 'Add first reading'}</button>
       ${readings.length ? `<details class="ccMeasureDetails"><summary>Details</summary><ol>${readings.map((item) => `<li><time>${
         escapeHtml(dayLabel(item.measured_at))}</time><b>${escapeHtml(Number(item.value))}%</b><span>${escapeHtml([
           item.method, item.source].filter(Boolean).join(' · '))}</span></li>`).join('')}</ol></details>` : ''}</div>
   </section>`;
 }
 
+// What the coach has on file about this person's strength work, in the words it was
+// written in. Nothing on file is nothing on the page.
 function functionalInstrumentHtml() {
   const baseline = (record.baselines || [])[0];
-  return `<section class="ccCard ccFunctional"><p>Functional strength</p><h2>Establish the starting point.</h2>
-    ${baseline?.strength_schedule ? `<span>${escapeHtml(baseline.strength_schedule)}</span>` : ''}</section>`;
+  if (!baseline?.strength_schedule) return '';
+  return `<section class="ccCard ccFunctional"><h2>Strength on file</h2>
+    ${foldHtml(`<p>${escapeHtml(baseline.strength_schedule)}</p>`, baseline.strength_schedule.length)}${baseline.captured_at
+      ? `<small>${escapeHtml(dayLabel(String(baseline.captured_at).slice(0, 10)))}</small>` : ''}</section>`;
 }
 
+// Long text opens to four lines. The rest is one tap away and never lost.
+function foldHtml(html, length) {
+  return length > 260 ? `<div class="fold4" data-fold>${html}</div><button class="textButton" type="button" data-unfold aria-expanded="false">Read all</button>` : html;
+}
+
+// Who this is, in six lines at most. Only facts that exist are drawn.
+function factsHtml() {
+  const person = teamRead?.core?.core?.find((row) => row.athlete_id === record.athlete.id) || null;
+  const lastRun = (record.completions || []).map(filedOn).filter(Boolean).sort().at(-1) || null;
+  const week = record.currentSessions || [];
+  const done = new Set((record.completions || []).map((item) => item.planned_session_id).filter(Boolean));
+  // Today only counts once it is done. Nobody is behind at six in the morning.
+  const planned = week.filter((session) => session.scheduled_on && (session.scheduled_on < today() || done.has(session.id)));
+  const facts = [
+    ['Working toward', person?.race ? `${person.race.name}, ${dayWords(person.race.on, today())}`
+      : String(record.athlete.goal_label || record.athlete.target_event || '').replace(/ · /g, ', ')],
+    ['Last run', lastRun ? dayWords(lastRun, today()) : null],
+    ['This week', planned.length ? `${weekWords(planned.filter((session) => done.has(session.id)).length, planned.length)} so far` : null],
+    ['Opened FORM', person?.last_open ? `${dayWords(person.last_open, today())}${person.app?.version ? `, on ${person.app.version}` : ''}` : null],
+    ['Connected', person?.connected?.length ? person.connected.map((name) => PROVIDERS[name] || sentence(name)).join(', ') : null]
+  ].filter(([, value]) => value);
+  const paces = paceBands().filter((band) => band.value && !/BANDED WORK|CEILING/.test(band.label)).slice(0, 4);
+  if (!facts.length && !paces.length) return '';
+  return `<section class="ccCard ccFacts"><dl>${facts.map(([label, value]) =>
+    `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`).join('')}${paces.map((band) =>
+    `<div><dt>${escapeHtml(paceName(band.label))}</dt><dd>${escapeHtml(band.value)}</dd></div>`).join('')}</dl></section>`;
+}
+const paceName = (label) => { const name = sentence(String(label).trim().toLowerCase()); return /pace/i.test(name) ? name : `${name} pace`; };
+const PROVIDERS = { garmin: 'Garmin', strava: 'Strava', apple_health: 'Apple Health', healthkit: 'Apple Health', coros: 'COROS', suunto: 'Suunto' };
+
+// Chosen by what is on the record, never by whose record it is.
 function athleteInstrumentHtml() {
-  const slug = record.athlete.slug;
-  if (slug === 'jose' || slug === 'hope') return distanceInstrumentHtml();
-  if (slug === 'natalie' || slug === 'valerie') return consistencyInstrumentHtml();
-  if (slug === 'rod' || slug === 'devin') return physiqueInstrumentHtml();
+  if (record.primaryMark?.current_value != null) return distanceInstrumentHtml();
+  const lifter = ['strength', 'foundations'].includes(bench.find((entry) => entry.id === record.athlete.id)?.roster_group);
+  if (lifter || (record.measurements || []).some((item) => item.measurement_type === 'body_fat')) return physiqueInstrumentHtml();
   return functionalInstrumentHtml();
 }
 
 function dossierNotesHtml() {
   const notes = record.privateNotes || [];
+  const shown = allNotes ? notes : notes.slice(0, 4);
   return `<section class="ccCard ccNotes">
     <header><h2>Notes</h2><span>Private to coaches</span></header>
-    ${notes.length ? `<div class="ccNoteHistory">${notes.slice(0, 3).map((note) => `<article><time>${
-      escapeHtml(dayLabel(note.created_at.slice(0, 10)))}</time><div class="ccNoteEntry">${coachNoteReadingHtml(note.body, { createdAt: note.created_at })}</div></article>`).join('')}</div>` : ''}
     <form id="ccNoteForm"><label class="srOnly" for="ccNoteBody">New private note</label>
-      <textarea id="ccNoteBody" rows="2" placeholder="What happened, and what should you remember?"></textarea>
+      <textarea id="ccNoteBody" data-slug="${escapeHtml(record.athlete.slug)}" rows="3" placeholder="What happened, and what should you remember?"></textarea>
       <div><span id="ccNoteStatus" aria-live="polite"></span>
-        <span class="ccNoteShortcut">⌘ Enter</span><button type="submit">Add note</button></div></form>
+        <button type="submit">Add note</button></div></form>
+    ${notes.length ? `<div class="ccNoteHistory">${shown.map((note) => `<article><time>${
+      escapeHtml(dayLabel(note.created_at.slice(0, 10)))}</time><div class="ccNoteEntry">${
+      foldHtml(coachNoteReadingHtml(note.body, { createdAt: note.created_at }), String(note.body || '').length)}</div></article>`).join('')}</div>${
+      notes.length > shown.length ? `<button class="textButton" type="button" data-all-notes>Show all ${notes.length} notes</button>` : ''}` : ''}
   </section>`;
 }
 
-function dossierMediaHtml() {
-  const files = record.evidenceFiles || [];
-  return `<section class="ccCard ccMedia"><header><h2>Photos &amp; movement</h2></header>
-    <p>${files.length ? `${files.length} canonical evidence file${files.length === 1 ? '' : 's'} on this record.`
-      : 'Portraits, progress photos and movement clips will appear here when they are filed as evidence.'}</p></section>`;
+function raceSentence(athlete, block) {
+  if (!block?.race_name) return athlete?.target_event || '';
+  return [block.race_name, block.race_on ? `on ${dayLabel(block.race_on)}` : '', block.race_place ? `in ${block.race_place}` : '']
+    .filter(Boolean).join(' ');
+}
+
+function mastHtml(entry, { under = '', tools = '' } = {}) {
+  return `<header class="ccMast">${asCoach()
+    ? `<button class="ccMastFace" type="button" data-edit-photo aria-label="Change ${escapeHtml(entry.first_name)}'s photo">${faceHtml(entry, 'ccMastAvatar')}</button>`
+    : faceHtml(entry, 'ccMastAvatar')}
+    <div><h1>${escapeHtml(coachRosterLabel(entry, bench))}</h1>${under ? `<p>${escapeHtml(under)}</p>` : ''}</div>${tools}</header>`;
 }
 
 function athleteHtml() {
   const athlete = record.athlete;
-  const showConsolePortrait = !['jose', 'hope', 'simon'].includes(athlete.slug);
-  return `<main class="view on ccApp${consolePreferences?.rail_collapsed ? ' railCollapsed' : ''}">
-    ${dossierRosterHtml(athlete.slug)}
-    <div class="ccWorkspace"><div class="ccContent">
+  const entry = bench.find((item) => item.id === athlete.id) || athlete;
+  const instrument = athleteInstrumentHtml();
+  const wide = /ccDistance|ccPhysique/.test(instrument);
+  return dossierShellHtml(athlete.slug, `<div class="ccWorkspace"><div class="ccContent">
       ${coachWorkspaceNav()}
-      <header class="ccMast"><div class="ccMastAvatar"><span>${escapeHtml(initials(athlete.first_name))}</span>
-        ${showConsolePortrait ? `<img data-portrait="${escapeHtml(athlete.slug)}" alt="">` : ''}</div>
-        <div><h1>${escapeHtml(coachRosterLabel(athlete, bench))}</h1><p>${escapeHtml(raceLine(athlete, record.block))}</p></div>
-        <div class="ccRecordTools"><span id="ccRecordFreshness">Read ${new Date(lastRecordReadAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</span><button type="button" data-refresh-record>Refresh record</button><a href="/method-bible/" target="_blank" rel="noopener noreferrer">Method ↗</a></div>
-      </header>
-      <div class="ccPanelGrid">${dossierWeekHtml()}${athleteInstrumentHtml()}${dossierNotesHtml()}${dossierMediaHtml()}</div>
-    </div></div>
+      ${mastHtml(entry, { under: raceSentence(athlete, record.block), tools: `<div class="ccRecordTools"><span id="ccRecordFreshness">Read at ${
+        new Date(lastRecordReadAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</span><button class="textButton" type="button" data-refresh-record>Refresh</button><a class="textButton" href="/method-bible/" target="_blank" rel="noopener noreferrer">Method</a></div>` })}
+      <div class="ccPanelGrid">${dossierWeekHtml()}
+        <div class="ccMain">${wide ? instrument : ''}${dossierNotesHtml()}</div>
+        <div class="ccSide">${factsHtml()}${wide ? '' : instrument}</div></div>
+    </div></div>`);
+}
+
+function dossierShellHtml(slug, workspace, { loading = false } = {}) {
+  return `<main class="view on ccApp${loading ? ' ccLoading' : ''}${slug ? '' : ' ccApp--team'}${consolePreferences?.rail_collapsed ? ' railCollapsed' : ''}"${loading ? ' aria-busy="true"' : ''}>
+    ${dossierRosterHtml(slug)}
+    ${workspace}
   </main>`;
 }
 
-// Changing athletes must not tear down the Console and briefly reveal Labs'
-// older full-screen reader. Keep the navigation, identity and geometry stable;
-// only the record-dependent panels wait for the canonical read.
+// Changing athletes must not tear down the Console. The rail stays exactly where
+// it was, scrolled and filtered as it was left; only the workspace is replaced.
+// A half-written note belongs to the person it is about. It waits for them while
+// someone else is open, and only keeping it clears it.
+const noteDrafts = new Map();
+function restoreNoteDraft() {
+  const box = document.getElementById('ccNoteBody');
+  if (box && !box.value) box.value = noteDrafts.get(box.dataset.slug) || '';
+}
+
+function mount(html) {
+  const shell = app.querySelector('.ccApp');
+  if (!shell) { app.innerHTML = html; railStale = false; restoreNoteDraft(); return; }
+  const next = document.createElement('template');
+  next.innerHTML = html;
+  const incoming = next.content.querySelector('.ccApp');
+  const slug = incoming.querySelector('.ccAthlete.active')?.dataset.slug || null;
+  shell.className = incoming.className;
+  if (incoming.hasAttribute('aria-busy')) shell.setAttribute('aria-busy', 'true'); else shell.removeAttribute('aria-busy');
+  if (railStale) {
+    // New names, faces or next sessions: the list is redrawn where it stands.
+    const roster = shell.querySelector('.ccRoster');
+    const top = roster.scrollTop;
+    roster.innerHTML = incoming.querySelector('.ccRoster').innerHTML;
+    filterRoster(roster, document.getElementById('ccRosterSearch')?.value);
+    roster.scrollTop = top;
+    railStale = false;
+  }
+  shell.querySelectorAll('.ccAthlete').forEach((row) => {
+    const on = row.dataset.slug === slug;
+    row.classList.toggle('active', on);
+    if (on) { row.setAttribute('aria-current', 'true'); row.closest('details').open = true; } else row.removeAttribute('aria-current');
+  });
+  shell.querySelector('.ccWorkspace').replaceWith(incoming.querySelector('.ccWorkspace'));
+  restoreNoteDraft();
+}
+
+// The shape of the page that is coming, with the person already on it.
 function dossierLoadingHtml(entry) {
-  return `<main class="view on ccApp ccLoading${consolePreferences?.rail_collapsed ? ' railCollapsed' : ''}" aria-busy="true">
-    ${dossierRosterHtml(entry.slug)}
-    <div class="ccWorkspace"><div class="ccContent">
+  return dossierShellHtml(entry.slug, `<div class="ccWorkspace"><div class="ccContent">
       ${coachWorkspaceNav()}
-      <header class="ccMast"><div class="ccMastAvatar"><span>${escapeHtml(initials(entry.first_name))}</span></div>
-        <div><h1>${escapeHtml(coachRosterLabel(entry, bench))}</h1><p>Opening record</p></div>
-      </header>
+      ${mastHtml(entry, { under: raceSentence(entry, entry.block) })}
       <div class="ccPanelGrid" aria-label="Opening ${escapeHtml(entry.first_name)}'s record">
         <section class="ccCard ccLoadWeek"><i></i><div class="ccLoadDays">${'<span></span>'.repeat(7)}</div></section>
-        <section class="ccCard ccLoadInstrument"><i></i><b></b><span></span></section>
         <section class="ccCard ccLoadNotes"><i></i><span></span><span></span></section>
       </div>
-    </div></div>
-  </main>`;
+    </div></div>`, { loading: true });
 }
 
 
@@ -948,13 +795,6 @@ function briefHtml() {
 // quantity — 18 miles at 8:45 or slower — and it carries no scheduled_on,
 // because "Monday" would be a lie about work the athlete spreads across four
 // mornings. Its label is the whole word, not a three-letter stump.
-const WEEKDAYS = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
-function dayChip(session) {
-  const label = String(session.day_label || '').toUpperCase();
-  if (WEEKDAYS.includes(label.slice(0, 3))) return sentence(label.slice(0, 3).toLowerCase());
-  return sentence(label.toLowerCase());
-}
-
 // ── THE PLAN ────────────────────────────────────────────────────────────────
 //
 // TRANCHE A: the matrix mechanics. Every week of the block across, seven days
@@ -1034,29 +874,6 @@ const bandOf = (part) => {
 
 const workParts = (version) => (version?.components || [])
   .filter((part) => part.role === 'work').sort((a, b) => a.position - b.position);
-
-// What the session asks for, in one line, off the typed components — never off
-// the title. A single work piece states its quantity and its band; anything
-// composite states its structure, because "3 min work" is a lie about eight
-// twelve-second hills.
-function workLine(version) {
-  const parts = workParts(version);
-  if (!parts.length) return '';
-  if (parts.length > 1) return structureOf(version) || '';
-  const part = parts[0];
-  const reps = part.shape === 'repetitions' ? (part.repeat_count || 1) : 1;
-  const band = bandOf(part);
-  let quantity = null;
-  if (part.distance != null) {
-    const each = part.distance_unit === 'km' ? Number(part.distance) * 0.621371 : Number(part.distance);
-    quantity = `${Number((each * reps).toFixed(2))} mi${reps > 1 ? ' work' : ''}`;
-  } else if (part.duration_seconds != null) {
-    const seconds = Number(part.duration_seconds) * reps;
-    quantity = `${seconds % 60 === 0 ? seconds / 60 : Math.round(seconds / 60)} min${reps > 1 ? ' work' : ''}`;
-  }
-  if (!quantity) return structureOf(version) || '';
-  return [quantity, band].filter(Boolean).join(' · ');
-}
 
 // Continuous at a band. This is the shape that can move what an athlete owns:
 // one uninterrupted piece with a prescription attached. Three by two miles is six
@@ -2096,29 +1913,16 @@ function closeSessionDrawer() {
 
 function paint() {
   const portraits = new Map(bench.map((entry) => [entry.slug, entry]));
-  if (record?.athlete) portraits.set(record.athlete.slug, record.athlete);
-  document.querySelectorAll('[data-portrait]').forEach((img) => {
+  if (record?.athlete && !portraits.has(record.athlete.slug)) portraits.set(record.athlete.slug, record.athlete);
+  // The Plan and Week readers draw a full-height photograph with its own grade.
+  document.querySelectorAll('.pane img[data-portrait], .whead img[data-portrait]').forEach((img) => {
     const athlete = portraits.get(img.dataset.portrait);
-    const url = athlete?.portraitUrl;
-    // Only reveal a portrait after its pixels load. A missing/expired signed
-    // URL must leave the person's initials visible, never a broken image.
-    img.onload = () => { if (img.naturalWidth > 0) img.classList.add('has-photo'); };
-    img.onerror = () => img.classList.remove('has-photo');
-    if (url) {
-      if (img.getAttribute('src') !== url) {
-        img.classList.remove('has-photo');
-        img.setAttribute('src', url);
-      }
-      if (img.complete && img.naturalWidth > 0) img.classList.add('has-photo');
-    } else { img.removeAttribute('src'); img.classList.remove('has-photo'); }
-    if (!athlete) return;
-    img.style.setProperty('--px', `${athlete.portrait_x ?? 50}%`);
-    img.style.setProperty('--py', `${athlete.portrait_y ?? 40}%`);
-    img.style.setProperty('--pz', String(athlete.portrait_zoom ?? 1));
-    img.style.setProperty('--exp', String(athlete.portrait_exposure ?? 0.9));
-    img.style.setProperty('--con', String(athlete.portrait_contrast ?? 1.16));
-    img.style.setProperty('--grade', String(athlete.portrait_grade ?? 0.2));
+    if (athlete?.portraitUrl && img.getAttribute('src') !== athlete.portraitUrl) img.setAttribute('src', athlete.portraitUrl);
+    img.style.setProperty('--exp', String(athlete?.portrait_exposure ?? 0.9));
+    img.style.setProperty('--con', String(athlete?.portrait_contrast ?? 1.16));
+    img.style.setProperty('--grade', String(athlete?.portrait_grade ?? 0.2));
   });
+  paintFaces(document, portraits);
   document.querySelectorAll('[data-rungs]').forEach((rail) => rail.style.setProperty('--n', rail.dataset.rungs));
   document.querySelectorAll('[data-weeks]').forEach((grid) => grid.style.setProperty('--n', grid.dataset.weeks));
   document.querySelectorAll('[data-height]').forEach((bar) => {
@@ -2175,7 +1979,6 @@ function plApply() {
     if (plFile) { img.setAttribute('src', plFile.url); img.classList.add('has-photo'); }
     img.style.setProperty('--px', `${plCrop.x}%`);
     img.style.setProperty('--py', `${plCrop.y}%`);
-    img.style.setProperty('--pz', String(plCrop.zoom / 100));
     img.style.setProperty('--exp', String(plCrop.exposure / 100));
     img.style.setProperty('--con', String(plCrop.contrast / 100));
     img.style.setProperty('--grade', String(plCrop.grade / 100));
@@ -2697,7 +2500,7 @@ function route() {
   if (kind === 'a' && slug && leaf === 'week') return { view: 'week', slug, week: hash.split('/')[3] };
   if (kind === 'a' && slug) return { view: (leaf === 'plan' || leaf === 'block') ? 'plan' : 'athlete', slug };
   if (kind === 'brief') return { view: 'brief' };
-  return { view: 'bench' };
+  return { view: 'team' };
 }
 
 function markNav(view, slug) {
@@ -2723,14 +2526,22 @@ function markNav(view, slug) {
 async function selectAthlete(slug, { silent = false } = {}) {
   const entry = bench.find((item) => item.slug === slug);
   if (!entry) {
-    const fallback = bench[0]?.slug;
-    if (fallback) location.hash = `#/a/${fallback}`;
+    location.hash = '#/';
     return;
   }
   const token = ++athleteLoadToken;
   if (!silent) {
-    app.innerHTML = dossierLoadingHtml(entry);
-    markNav('athlete', slug);
+    allNotes = false;
+    const seen = seenRecords.get(slug);
+    if (seen) {
+      ({ record, attention, readAt: lastRecordReadAt } = seen);
+      dossierWeekId = record.currentWeek?.id || null;
+      render();
+    } else {
+      mount(dossierLoadingHtml(entry));
+      markNav('athlete', slug);
+      paint();
+    }
     window.scrollTo({ top: 0, behavior: 'auto' });
   }
   const [nextRecord, nextAttention] = await Promise.all([
@@ -2738,12 +2549,16 @@ async function selectAthlete(slug, { silent = false } = {}) {
     loadAttentionFor(entry.id)
   ]);
   if (token !== athleteLoadToken || route().slug !== slug) return;
+  // Never repaint over a session being read. A half-written note is carried across.
+  const reading = document.querySelector('#sessionDrawer.on, #sheet.on');
   record = nextRecord;
   attention = nextAttention;
   lastRecordReadAt = Date.now();
-  dossierWeekId = record.currentWeek?.id || null;
-  render();
-  if (!silent) window.scrollTo({ top: 0, behavior: 'auto' });
+  seenRecords.delete(slug);
+  seenRecords.set(slug, { record, attention, readAt: lastRecordReadAt });
+  if (seenRecords.size > 12) seenRecords.delete(seenRecords.keys().next().value);
+  if (!record.weeks?.some((week) => week.id === dossierWeekId)) dossierWeekId = record.currentWeek?.id || null;
+  if (!reading) render();
   if (consolePreferences?.layout?.last_athlete_slug !== slug) {
     const layout = { ...(consolePreferences?.layout || {}), last_athlete_slug: slug };
     consolePreferences = { ...(consolePreferences || {}), layout };
@@ -2760,11 +2575,11 @@ function render() {
   const scroller = document.querySelector('.pgScroll');
   if (scroller) planScroll = scroller.scrollLeft;
   const { view, slug } = route();
-  if (view === 'bench') app.innerHTML = benchHtml();
+  if (view === 'team') mount(dossierShellHtml(null, teamHtml({ read: teamRead, changes: planChanges, bench, today: today(), allChanges, nav: coachWorkspaceNav() })));
   else if (view === 'brief') app.innerHTML = briefHtml();
   else if (view === 'plan') app.innerHTML = planHtml();
   else if (view === 'week') app.innerHTML = weekHtml(route().week);
-  else app.innerHTML = athleteHtml();
+  else mount(athleteHtml());
   markNav(view, slug);
   paint();
   if (view === 'plan') {
@@ -2773,18 +2588,29 @@ function render() {
   }
 }
 
+let teamReadAt = 0;
+async function refreshTeam() {
+  teamReadAt = Date.now();
+  const redraw = () => { if (route().view === 'team') render(); };
+  await Promise.all([
+    loadTeamRead().catch(() => null).then((read) => { teamRead = read || { core: null, quiet: null }; redraw(); }),
+    loadPlanChanges().catch(() => null).then((rows) => { planChanges = rows; redraw(); })
+  ]);
+}
+
 async function show() {
   const { view, slug } = route();
-  if (view === 'bench') {
-    const preferred = consolePreferences?.layout?.last_athlete_slug;
-    const destination = bench.some((entry) => entry.slug === preferred) ? preferred : bench[0]?.slug;
-    if (destination) location.hash = `#/a/${destination}`;
+  if (view === 'team' && asCoach()) {
+    record = null;
+    render();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    if (teamRead === undefined || Date.now() - teamReadAt > 60000) refreshTeam();
     return;
   }
   // `viewAs` is not a route. Landing on a coach surface while looking through
   // the athlete's eyes goes to the plan rather than rendering a page the athlete
   // would never be given.
-  if (!asCoach() && (view === 'bench' || view === 'brief' || view === 'athlete')) {
+  if (!asCoach() && (view === 'team' || view === 'brief' || view === 'athlete')) {
     const who = slug || record?.athlete?.slug || bench.slice().sort(benchOrder)[0]?.slug;
     if (who) { location.hash = `#/a/${who}/plan`; return; }
   }
@@ -2796,8 +2622,25 @@ async function show() {
 // ── binding ─────────────────────────────────────────────────────────────────
 
 document.addEventListener('click', (event) => {
+  // Athletes, from inside Athletes, is Team. No reload.
+  if (event.target.closest('.coachSiteNav a[href="/coach/labs/"]') && !event.metaKey && !event.ctrlKey) {
+    event.preventDefault();
+    location.hash = '#/';
+    return;
+  }
   if (event.target.closest('[data-refresh-record]')) {
     refreshVisibleRecord(true);
+    return;
+  }
+  if (event.target.closest('[data-refresh-team]')) { refreshTeam(); return; }
+  if (event.target.closest('[data-all-changes]')) { allChanges = true; render(); return; }
+  if (event.target.closest('[data-all-notes]')) { allNotes = true; render(); return; }
+  if (event.target.closest('[data-edit-photo]')) { document.getElementById('plToggle').click(); return; }
+  const unfold = event.target.closest('[data-unfold]');
+  if (unfold) {
+    const open = unfold.previousElementSibling.classList.toggle('open');
+    unfold.textContent = open ? 'Show less' : 'Read all';
+    unfold.setAttribute('aria-expanded', String(open));
     return;
   }
   const column = event.target.closest('[data-slug]');
@@ -2862,7 +2705,7 @@ document.addEventListener('click', (event) => {
   if (!go) return;
   const where = go.dataset.nav;
   if (where === 'today') { location.href = '/coach/ops/'; return; }
-  if (where === 'athletes') { location.href = '/coach/labs/'; return; }
+  if (where === 'athletes') { location.hash = '#/'; return; }
   if (where === 'console') { location.href = '/coach/console/'; return; }
   if (where === 'group') { location.href = '/coach/miami/'; return; }
   if (where === 'runs') { location.href = '/coach/runs/'; return; }
@@ -2882,8 +2725,14 @@ document.addEventListener('submit', async (event) => {
   if (!body) { status.textContent = 'Write something before keeping the note.'; return; }
   button.disabled = true; status.textContent = 'Keeping…';
   try {
-    await addPrivateNote(record.athlete.id, body);
-    await selectAthlete(record.athlete.slug, { silent: true });
+    const about = record.athlete;
+    await addPrivateNote(about.id, body);
+    noteDrafts.delete(about.slug);
+    // Someone else may be open by the time the save lands. Their page is left alone.
+    if (record?.athlete.slug !== about.slug) return;
+    const box = document.getElementById('ccNoteBody');
+    if (box?.dataset.slug === about.slug) box.value = '';
+    await selectAthlete(about.slug, { silent: true });
   } catch (failure) {
     status.textContent = failure.message;
     button.disabled = false;
@@ -2892,13 +2741,11 @@ document.addEventListener('submit', async (event) => {
 
 document.addEventListener('input', (event) => {
   if (event.target.id === 'ccRosterSearch') {
-    const term = event.target.value.trim().toLocaleLowerCase();
-    document.querySelectorAll('.ccRoster .ccAthlete').forEach((button) => {
-      button.hidden = !button.textContent.toLocaleLowerCase().includes(term);
-    });
+    filterRoster(document.querySelector('.ccRoster'), event.target.value);
     return;
   }
   if (event.target.id !== 'ccNoteBody') return;
+  noteDrafts.set(event.target.dataset.slug, event.target.value);
   event.target.style.height = 'auto';
   event.target.style.height = `${Math.min(event.target.scrollHeight, 280)}px`;
 });
@@ -2930,6 +2777,16 @@ document.addEventListener('keydown', (event) => {
 });
 window.addEventListener('hashchange', () => { show().catch(fail); });
 
+const busyWriting = () => Boolean(document.querySelector(
+  '#sheet[aria-hidden="false"], #sessionDrawer.on, dialog[open], .ccAccount details[open], textarea:focus, input:focus, #plPanel.on')
+  || document.getElementById('ccNoteBody')?.value.trim());
+
+// The order survives a drag without waiting for the next read.
+window.addEventListener('form:roster-order', (event) => {
+  const at = new Map((event.detail || []).map((slug, index) => [slug, index]));
+  bench.sort((a, b) => (at.get(a.slug) ?? 999) - (at.get(b.slug) ?? 999));
+});
+
 function canRefreshVisibleRecord() {
   return Boolean(access && route().view === 'athlete' && record?.athlete?.slug
     && !document.querySelector('#sheet[aria-hidden="false"], #sessionDrawer.on, #sessionDrawer.open, dialog[open]')
@@ -2941,6 +2798,7 @@ async function refreshVisibleRecord(force = false) {
     || Date.now() - lastRecordRefreshAttemptAt < 5 * 60 * 1000)) return;
   lastRecordRefreshAttemptAt = Date.now();
   const slug = record.athlete.slug;
+  strengthWeeks.clear();
   const status = document.querySelector('#ccRecordFreshness');
   if (status) status.textContent = 'Checking current record…';
   try {
@@ -2955,7 +2813,7 @@ async function refreshVisibleRecord(force = false) {
 // on return is cheaper than a longer signature.
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible' || !access) return;
-  loadCoachBench(access.coachMemberships).then((rows) => { bench = rows; paint(); }).catch(() => {});
+  loadCoachBench(access.coachMemberships).then((rows) => { bench = rows; railStale = true; if (['athlete', 'team'].includes(route().view) && !busyWriting()) render(); }).catch(() => {});
   refreshVisibleRecord();
 });
 window.setInterval(() => {
@@ -2977,16 +2835,21 @@ async function boot() {
     if (!access.session) { location.href = '/coach/console/'; return; }
     if (!access.coachMemberships.length) { location.href = '/coach/console/'; return; }
     rememberWorkspace('coach');
+    // Names, faces and groups first: the page opens on them. Each person's next
+    // session follows and fills in the same rows.
     [bench, consolePreferences] = await Promise.all([
-      loadCoachBench(access.coachMemberships),
+      loadCoachRoster(access.coachMemberships),
       loadConsolePreferences()
     ]);
     bindPhotoLab();
-    if (!location.hash || route().view === 'bench') {
-      const preferred = consolePreferences?.layout?.last_athlete_slug;
-      const destination = bench.some((entry) => entry.slug === preferred) ? preferred : bench[0]?.slug;
-      if (destination) location.hash = `#/a/${destination}`;
-    }
+    const fuller = loadCoachBench(access.coachMemberships, bench).then((rows) => {
+      bench = rows;
+      railStale = true;
+      if (['athlete', 'team'].includes(route().view) && !busyWriting() && (record || route().view === 'team')) render();
+    });
+    // Plan, Week and Brief read the full bench, so they wait for it.
+    if (!['athlete', 'team'].includes(route().view)) await fuller;
+    else fuller.catch(() => {});
     await show();
   } catch (error) { fail(error); }
 }

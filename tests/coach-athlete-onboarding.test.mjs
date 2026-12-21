@@ -7,10 +7,10 @@ const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'
 
 test('portrait editor is available on a selected coach dossier and opens for that athlete', () => {
   const labs = read('coach/labs/labs.js');
-  const css = read('coach/labs/labs.css');
   assert.match(labs, /plToggle'\)\.hidden = !asCoach\(\) \|\| view !== 'athlete'/);
   assert.match(labs, /PL\.who\.value = record\.athlete\.slug/);
-  assert.match(css, /body:has\(\.ccApp\)>\.plToggle:not\(\[hidden\]\)\{display:block!important/);
+  assert.match(labs, /data-edit-photo/, 'the photo on the page is the way into the editor');
+  assert.match(labs, /closest\('\[data-edit-photo\]'\)\) \{ document\.getElementById\('plToggle'\)\.click\(\)/);
 });
 
 test('invite email accepts a valid address and rejects malformed or oversized addresses', () => {
@@ -72,7 +72,7 @@ test('coach console exposes the writer but keeps access and athlete publication 
   for (const name of ['displayName', 'firstName', 'email', 'programName', 'accountLabel', 'targetEvent', 'goalLabel']) {
     assert.match(html, new RegExp(`name="${name}"`));
   }
-  assert.match(js, /athleteCreationAllowed \? '<button class="consoleAddAthlete"/);
+  assert.match(js, /athleteCreationAllowed \? '<div class="ccRailUtilities"><button class="consoleAddAthlete"/);
   assert.match(js, /await canAuthorCoachAthletes\(\)/);
   assert.match(js, /await createCoachAthlete\(payload, roster\)/);
   assert.match(js, /await createAthleteInvite\(created\.id, created\.email\)/);

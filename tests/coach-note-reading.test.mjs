@@ -34,7 +34,8 @@ test('historical notes remain exact and user-authored line breaks stay readable'
 test('all three coach note surfaces use the same paragraph reader', () => {
   const labs = read('coach/labs/labs.js');
   const programming = read('coach/coach.js');
-  assert.equal((labs.match(/coachNoteReadingHtml\(note\.body, \{ createdAt: note\.created_at \}\)/g) || []).length, 2);
+  assert.equal((labs.match(/coachNoteReadingHtml\(note\.body, \{ createdAt: note\.created_at \}\)/g) || []).length, 1,
+    'the unused second reader was removed');
   assert.match(programming, /coachNoteReadingHtml\(note\.body, \{ createdAt: note\.created_at \}\)/);
   assert.match(read('coach/workspace-light.css'), /\.coach-page \.coachNoteProse p \{/);
 });
@@ -45,5 +46,5 @@ test('the seven-day dossier is a session index rather than a full interval trans
   assert.match(labs, /const mixed = count > 1/);
   assert.match(labs, /\$\{count\} work parts/);
   assert.match(labs, /mine\.map\(dossierSessionTileHtml\)/);
-  assert.match(read('coach/workspace-light.css'), /\.ccSession__title \{/);
+  assert.match(read('coach/people.css'), /\.ccSession__title \{/);
 });
