@@ -345,3 +345,10 @@ h1{letter-spacing:-.049em}
 #screen .dayline img,#screen .dayline .plate{width:14.5cqw;height:14.5cqw}
 #screen .dayline{margin-bottom:3.6cqw}
 #screen .nowcard .fig{height:25cqw}
+
+/* Today through the day: the sun climbs and sets, a finished lift folds to one checked row, the next meal takes the card. */
+#screen button.sun,#screen button.moon{cursor:pointer;transition:transform .5s var(--ease)}
+#screen .sun.at-pm{transform:translateY(-5cqw)}#screen .sun.at-done{transform:translateY(3cqw);background:radial-gradient(circle,#e3c39a 0 33%,#efdfc6 34%)}
+#screen .nowcard .dish{width:100%;height:25cqw;object-fit:cover;border-radius:5cqw}
+#screen .nowcard.open{grid-template-columns:1fr}
+#screen .tickc{display:grid;place-items:center;flex:none!important;width:11.6cqw;height:11.6cqw;margin-left:1.6cqw;border-radius:50%;background:var(--accent);color:var(--paper);font-size:5.4cqw}

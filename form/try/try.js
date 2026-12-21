@@ -137,13 +137,27 @@ function body(){
  return head('Dec 21–27','Muscles at work','4 lifts · 73 sets')+`<div class="anatomy">${half(0)}${half(5)}</div><p>${part===-1?'Choose a muscle group.':bodyRows[part].split('|').join('<br>')}</p>
  <div class="choices">${parts.map((x,i)=>choice('part',x,part===i)).join('')}</div>`;}
 const dayTimes=['','12:30','3:30','6:30'];
+// Today changes through the day. On this page, tap the sun or moon to move the clock (a preview only).
+const dayStates=['am','pm','done','eve','night'];
+let tstate=new URLSearchParams(location.search).get('t')||'';
+const nowState=()=>tstate||(root.dataset.look==='night'?'eve':'am');
 function today(){
- const night=root.dataset.look==='night';
- return `<div class="mast"><span>${night?'Monday evening':'Monday morning'}</span>${avatar()}</div>
- <div class="moment"><h3>Today,<br>chest & back.</h3><span class="${night?'moon':'sun'}" aria-hidden="true"></span></div>
- <p class="why">Eat well before you lift.<br>Dinner after, heavy on the rice.</p>
- <button class="nowcard" data-go="strength" data-i="0"><span class="t"><small>Any time today</small><b>Chest & back</b><em>${lifts[0].length} lifts, ${sets(0)} sets</em><span class="key">Start<i aria-hidden="true">→</i></span></span>${art(graphic(0),'fig')}</button>
- <button class="laterrow" data-go="meals" data-i="${night?3:0}">${art(night?'x027.jpeg':'x025.jpeg','thumb')}<span><small>${night?'Tonight':'First'}</small>${night?'Dinner, beef and rice':'Breakfast, toast and fruit'}</span><i aria-hidden="true">›</i></button>
+ const st=nowState(), dark=st==='eve'||st==='night';
+ const say={am:['Monday morning','Today,<br>chest & back.','Eat well before you lift.<br>Dinner after, heavy on the rice.'],
+  pm:['Monday afternoon','Today,<br>chest & back.','Pasta at 3:30, then go lift.<br>Dinner after, heavy on the rice.'],
+  done:['Monday, after your lift','Chest & back,<br>done.','All 21 sets. That’s the work.<br>Dinner next, heavy on the rice.'],
+  eve:['Monday evening','Today,<br>chest & back.','Eat well before you lift.<br>Dinner after, heavy on the rice.'],
+  night:['Monday night','Tomorrow<br>is open.','Rest, walk, or do your own thing.<br>Thursday is hinge and legs.']}[st];
+ const liftCard=`<button class="nowcard" data-go="strength" data-i="0"><span class="t"><small>Any time today</small><b>Chest & back</b><em>${lifts[0].length} lifts, ${sets(0)} sets</em><span class="key">Start<i aria-hidden="true">→</i></span></span>${art(graphic(0),'fig')}</button>`;
+ const dinnerCard=`<button class="nowcard" data-go="meals" data-i="3"><span class="t"><small>Next, 6:30</small><b>Dinner</b><em>Beef, rice and beans</em><span class="key">Had it<i aria-hidden="true">✓</i></span></span>${art('x027.jpeg','dish')}</button>`;
+ const openCard=`<button class="nowcard open" data-go="week"><span class="t"><small>Tuesday and Wednesday</small><b>Open days</b><em>Rest counts.</em><span class="key">The week<i aria-hidden="true">→</i></span></span></button>`;
+ const mealRow=(i,label,text,img)=>`<button class="laterrow" data-go="meals" data-i="${i}">${art(img,'thumb')}<span><small>${label}</small>${text}</span><i aria-hidden="true">›</i></button>`;
+ const doneRow=`<button class="laterrow" data-go="sets"><span class="tickc" aria-hidden="true">✓</span><span><small>Done today</small>Chest & back, ${sets(0)} sets</span><i aria-hidden="true">›</i></button>`;
+ const body={am:liftCard+mealRow(0,'First','Breakfast, toast and fruit','x025.jpeg'),pm:liftCard+mealRow(2,'Next, 3:30','Pasta box, spaghetti','x026.jpeg'),done:dinnerCard+doneRow,eve:liftCard+mealRow(3,'Tonight','Dinner, beef and rice','x027.jpeg'),night:openCard+doneRow}[st];
+ return `<div class="mast"><span>${say[0]}</span>${avatar()}</div>
+ <div class="moment"><h3>${say[1]}</h3><button class="${dark?'moon':'sun'} at-${st}" data-time aria-label="Move the clock forward"></button></div>
+ <p class="why">${say[2]}</p>
+ ${body}
  <button class="nextup" data-go="strength" data-i="1"><span class="t"><small>Still to come</small><b>Thursday</b><span>${gym[1]}</span><em>Then Friday and Sunday</em></span>${art(graphic(1))}</button>`;
 }
 const draw={road,week,run,lift:()=>strength(true),mobility,after,mile,sunday,next:between,today,strength,sets:filing,meals:food,body};
@@ -197,7 +211,7 @@ $('#close').onclick=()=>dialog.close();
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.look){
- root.dataset.look=d.look;$$('.mode button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+ root.dataset.look=d.look;tstate='';$$('.mode button').forEach(x=>x.setAttribute('aria-pressed',x===b));
  $('meta[name=theme-color]').content=d.look==='night'?'#0b141d':'#f7f5f1';
  if(current()==='body')render(true);return}
  if(d.person)return choose(d.person);
@@ -213,6 +227,7 @@ document.addEventListener('click',e=>{
  else if('short' in d){short=!short;render();return}
  else if('sun' in d){if(page===3){move('next');return}page++;render();screen.focus({preventScroll:true});return}
  else if('prev' in d){page--;render();return}
+ else if('time' in d){tstate=dayStates[(dayStates.indexOf(nowState())+1)%dayStates.length];render();return}
  else if(d.feel)feel=d.feel;
  else if(d.day)selectedDays.has(d.day)?selectedDays.delete(d.day):selectedDays.add(d.day);
  else if(d.goal)goal=goal===d.goal?'':d.goal;
