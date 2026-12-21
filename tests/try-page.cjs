@@ -26,7 +26,7 @@ module.exports = async function checkTry({ context, origin, out, engineName }) {
     for (const who of ['emily','brice','adrian']) {
       await click('button[data-person='+who+']');
       const tabs=await page.locator('#tabs button').count();
-      assert.equal(tabs,who==='adrian'?6:5);
+      assert.equal(tabs,who==='brice'?5:6);
       for (const mode of ['paper','night']) {
         await click('button[data-look='+mode+']');
         for(let i=0;i<tabs;i++){
@@ -136,7 +136,7 @@ module.exports = async function checkTry({ context, origin, out, engineName }) {
     assert.equal(feedback.kind,'feedback');
     assert.deepEqual(feedback.answers,{note:'Example feedback'});
     assert.deepEqual(errors,[]);
-    console.log('PASS: Try, 32 phone views, four widths, local changes and undo, practice demo, simulated retry and feedback privacy. No live submission.');
+    console.log('PASS: Try, 34 phone views, four widths, local changes and undo, practice demo, simulated retry and feedback privacy. No live submission.');
   } catch (error) {
     const status=await page.evaluate(()=>({
       step:document.querySelector('#step40')?.textContent,
