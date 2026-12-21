@@ -82,7 +82,7 @@ function strength(em=false,opening=false){
  const first=days?head('Strength',title)+days:hero(em?['Wednesday, Dec 23','Thursday, Dec 24'][w]:['Monday, Dec 21','Thursday, Dec 24','Friday, Dec 25','Sunday, Dec 27'][w],title,em?(w?'fig_hinge.webp':'female_pull.webp'):graphic(w),true);
  return first+`<div class="${days?'':'surface'}"><${em?'div':'button data-start="0"'} class="lead${!em&&(uses.start||0)<2?' peek':''}"><small>Start with</small><b>${rows[0][0]}</b>${bricks(rows[0][1])}<em>${rows[0][1]} sets of ${rows[0][2]}</em>${em?'':'<span class="arrow" aria-hidden="true">→</span>'}</${em?'div':'button'}>
  ${em?'':days?tip('workout','Rather do another day’s? Tap it.'):tip('start','Tap a lift to log its sets.')}
- <div class="pair then"><b>Then</b><small>${rows.length-1} more</small></div>
+ <div class="pair then"><b>Then ${rows.length-1} more</b><small>${rows.reduce((s,r)=>s+r[1],0)} sets in all</small></div>
  ${em?list(rows.slice(1).map(([a,b,c])=>[a,b+' × '+c])):`<div class="work">${rows.slice(1).map(([a,b,c],i)=>`<button data-start="${i+1}"><span>${a}</span><b>${b} × ${c}</b></button>`).join('')}</div>`}
  ${em?go('lift',emLift?'Upper push & pull':'Glutes',emLift?'Wednesday':'Thursday','',1-emLift):opening?go('meals','Four meals','Sample day','x025.jpeg'):go('week','All four lifts')}
  </div>`;

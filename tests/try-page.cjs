@@ -43,7 +43,7 @@ module.exports = async function checkTry({ context, origin, out, engineName }) {
     await click('[data-tab=strength]');
     for(const [i,total] of [21,17,21,14].entries()){
       await click('[data-workout="'+i+'"]');
-      assert.equal(await page.locator('.pair small').innerText(),total+' sets');
+      assert.equal(await page.locator('.pair small').innerText(),total+' sets in all');
     }
     await click('[data-start="0"]');
     assert.match(await page.locator('#screen h4').innerText(),/Step-Up/);
