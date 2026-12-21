@@ -85,13 +85,13 @@ h2{font-size:clamp(38px,4vw,60px);font-weight:510;line-height:1.02;letter-spacin
 .scenes p,.meet p,.side p{font-size:clamp(18px,1.5vw,22px);max-width:22em;margin-top:16px;line-height:1.4}
 .scenes h2{max-width:10em}
 .trials{display:grid;grid-template-columns:1fr 1fr;gap:0 22px}
-.trials button{display:flex;align-items:center;justify-content:space-between;text-align:left;min-height:68px;gap:8px;border-bottom:1px solid var(--rule);font-size:clamp(16px,1.47vw,21px);font-weight:510}
+.trials button{display:flex;align-items:center;justify-content:space-between;text-align:left;min-height:60px;gap:8px;font-size:clamp(16px,1.47vw,21px);font-weight:510}
 .trials span{color:var(--accent)}
 .local{font-size:14px;color:var(--muted);margin-top:24px}
 .meet{grid-template-columns:1.22fr 1fr;padding-block:clamp(55px,8vw,108px);gap:9%}
 .meet img{display:block;width:100%;height:auto;border-radius:clamp(18px,2.3vw,32px)}
 .meet dl{margin:26px 0 14px}
-.meet dl div{display:grid;grid-template-columns:30% 1fr;padding:14px 0;border-top:1px solid var(--rule);gap:10px}
+.meet dl div{display:grid;grid-template-columns:30% 1fr;padding:9px 0;gap:10px}
 .meet dt{color:var(--muted)}.meet dd{font-weight:540}
 .meet a{color:var(--accent)}
 .entry{border-top:1px solid var(--rule)}
@@ -166,6 +166,7 @@ h1{letter-spacing:-.049em}
 #screen button:focus-visible,#tabs button:focus-visible{outline-offset:-2px}
 #screen h3{font-size:9.15cqw;line-height:1.02;letter-spacing:-.044em;font-weight:600;margin-block:3cqw 1.6cqw}
 #screen h4{font-size:5.7cqw;line-height:1.12;letter-spacing:-.027em;font-weight:580;margin:5cqw 0 2cqw}
+#screen .pair + .work,#screen .pair + .list{margin-top:1.6cqw}
 #screen p{color:var(--muted);margin-block:2.4cqw 4cqw}
 #screen .sub,#screen small,.mast{color:var(--accent);font-size:max(12px,3.96cqw);display:block;font-weight:460}
 #screen .sub{font-size:max(14px,4.8cqw);margin:0 0 3.6cqw}
@@ -200,21 +201,21 @@ h1{letter-spacing:-.049em}
 #tabs button{display:flex;flex:1 1 0;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:max(44px,15cqw);font-size:clamp(10px,3.13cqw,12px);font-weight:500;gap:1.05cqw;letter-spacing:-.012em;line-height:1;color:var(--muted);border-radius:9cqw}
 #tabs svg{width:5.4cqw;height:5.4cqw}
 #tabs button[aria-pressed=true]{color:var(--accent);background:var(--tile);font-weight:660}
-#screen .row,.work button,.list>div{width:100%;display:flex;align-items:center;justify-content:space-between;gap:3cqw;text-align:left;line-height:1.22;padding:3.7cqw 0;border-bottom:1px solid var(--rule);min-height:44px}
-#screen .row{min-height:18cqw;font-weight:550;font-size:max(15px,5.12cqw);letter-spacing:-.022em}
+#screen .row,.work button,.list>div{width:100%;display:flex;align-items:center;justify-content:space-between;gap:3cqw;text-align:left;line-height:1.22;padding:2.3cqw 0;min-height:44px;text-wrap:balance}
+#screen .row{min-height:19cqw;font-weight:550;font-size:max(15px,5.12cqw);letter-spacing:-.022em}
 #screen .row span:not(.lunch){flex:1}
 #screen .row i{color:var(--accent);font-size:6cqw;font-weight:420;font-style:normal;padding-right:.5cqw}
 #screen .row small{margin:0 0 1.1cqw;letter-spacing:0}
 #screen .row img{width:18cqw;height:15cqw;object-fit:contain}
 #screen .row .thumb,.lunch{width:19cqw;height:14cqw;object-fit:cover;border-radius:2.6cqw}
 .lunch{display:grid;place-items:center;background:var(--tile);font-size:4.3cqw}
-#screen .list>div{min-height:12cqw}
+#screen .list>div{min-height:11cqw}
 #screen .list span{color:var(--muted)}
 #screen b{font-weight:570}
 .list b,.work b{text-align:right;max-width:67%;font-variant-numeric:tabular-nums}
-.work button{font-size:max(13px,4.15cqw);padding:3.2cqw 0}
+.work button{font-size:max(13px,4.15cqw);padding:2.2cqw 0}
 .work b{white-space:nowrap;color:var(--accent)}
-#screen .work button[aria-pressed=true],#screen .row[aria-pressed=true]{color:var(--accent);font-weight:650;border-color:var(--accent)}
+#screen .work button[aria-pressed=true],#screen .row[aria-pressed=true]{color:var(--accent);font-weight:650}
 .strip,.reps,.sets,.choices{display:flex;gap:1.35cqw;margin:5cqw 0}
 .strip div{flex:1;padding:2.4cqw 0;text-align:center;border-radius:3cqw;color:var(--muted);font-weight:520}
 .strip .has{background:var(--tile);color:var(--ink)}
