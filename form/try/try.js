@@ -76,7 +76,7 @@ function run(){return longRun?hero(changed?'Sunday, Dec 27':'Saturday, Dec 26','
 function strength(em=false,opening=false){
  const w=em?emLift:workout, rows=em?emLifts[w]:lifts[w],title=em?['Upper push & pull','Glutes'][w]:gym[w];
  const days=!em&&!opening?`<div class="switch" role="group" aria-label="Choose a lift">${gymDays.map((day,i)=>`<button aria-pressed="${i===w}" data-workout="${i}">${day}</button>`).join('')}</div>`:'';
- const first=days?head('Strength',title)+days:hero(em?['Wednesday, Dec 23','Thursday, Dec 24'][w]:gymDays[w]+' · December',title,em?(w?'fig_hinge.webp':'female_pull.webp'):graphic(w),true);
+ const first=days?head('Strength',title)+days:hero(em?['Wednesday, Dec 23','Thursday, Dec 24'][w]:['Monday, Dec 21','Thursday, Dec 24','Friday, Dec 25','Sunday, Dec 27'][w],title,em?(w?'fig_hinge.webp':'female_pull.webp'):graphic(w),true);
  return first+`<div class="${days?'':'surface'}"><div class="pair"><b>${rows.length} exercises</b><small>${rows.reduce((s,r)=>s+r[1],0)} sets</small></div>
  ${em?list(rows.map(([a,b,c])=>[a,b+' × '+c])):`<div class="work">${rows.map(([a,b,c],i)=>`<button data-start="${i}"><span>${a}</span><b>${b} × ${c}</b></button>`).join('')}</div>`}
  ${em?go('lift',emLift?'Upper push & pull':'Glutes',emLift?'Wednesday':'Thursday','',1-emLift):opening?go('meals','Four meals','Sample day','x025.jpeg'):go('week','All four lifts')}

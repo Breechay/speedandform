@@ -255,6 +255,7 @@ h1{letter-spacing:-.049em}
 .anatomy>div{position:relative;width:50%}
 .anatomy img{display:block;width:100%;height:auto}
 .anatomy .overlay{position:absolute;inset:0}
+[data-look=night] .reps b{background:#2e5577;color:#edf4f8}
 [data-look=night] .splits i{box-shadow:0 0 9px #78b6ef44}
 @media(hover:hover){#screen button:hover,#tabs button:hover{color:var(--accent)}#screen .chip[aria-pressed=true]:hover{color:var(--paper)}}
 @media(prefers-reduced-motion:reduce){.splits i{animation:none}}
