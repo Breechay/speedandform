@@ -65,14 +65,13 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .stamp{position:fixed;top:29px;right:30px;z-index:60;font-size:11.5px;color:var(--secondary);
   letter-spacing:.05em;text-shadow:0 2px 18px #000c}
 .view{display:none;height:100vh}
-.view.on{display:block}
+.view.on:not(.ccApp){display:block}
+.view.ccApp{height:auto}
 
 /* ══ BENCH ══ every column composed to the same baselines ══ */
 .bench{position:relative;height:100vh;display:flex;gap:2px;padding:0 2px 2px;
   overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
 .bench::-webkit-scrollbar{display:none}
-.benchEdge{position:fixed;top:0;right:0;bottom:0;width:96px;z-index:30;pointer-events:none;
-  background:linear-gradient(90deg,#07090a00,#07090ad0)}
 .col{position:relative;flex:0 0 272px;height:100%;overflow:hidden;background:var(--field-2);
   transition:flex-basis .4s var(--ease)}
 .col:hover,.col:focus-visible{flex-basis:300px}
@@ -99,12 +98,10 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
 /* fixed rows, tight: name · registers · note · instrument. no stretch, no gap. */
 .body{position:absolute;inset:auto 0 0;padding:0 19px 22px;display:flex;flex-direction:column}
-.nameBlk{min-height:96px;display:flex;flex-direction:column;justify-content:flex-end}
 .name{font-family:var(--serif);font-weight:400;font-size:38px;letter-spacing:-.012em;line-height:.94;
   text-shadow:0 2px 34px #000b}
 .meta{font-size:12.5px;color:var(--secondary);margin-top:8px}
 .week{font-size:12.5px;color:var(--muted);margin-top:2px}
-.regs{display:flex;flex-direction:column;gap:13px;padding-top:17px;min-height:176px}
 .lab{font-size:10px;letter-spacing:.18em;color:var(--muted);font-weight:600}
 .val{font-size:13.5px;line-height:1.36;margin-top:4px;font-variant-numeric:tabular-nums}
 .goal{font-size:14.5px;line-height:1.34;margin-top:4px}
@@ -124,14 +121,12 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .inst span{font-size:10px;letter-spacing:.14em;color:var(--muted);font-weight:600}
 .inst .none{color:var(--muted);font-weight:400}
 .col.needs::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--lime);z-index:4}
-.tint{position:absolute;inset:0;background:#1b2c36;mix-blend-mode:color;opacity:.62;pointer-events:none}
 /* Per-frame exposure, so a noon sky and a night track sit at the same value.
    The design file hardcoded six values per athlete here by name. They are
    columns now — portrait_exposure, portrait_contrast, portrait_x, portrait_y,
    portrait_zoom, portrait_grade — and paint() writes them onto the element.
    The defaults below are what an athlete with no portrait row renders at. */
 img[data-portrait]{--exp:.9;--con:1.16;--px:50%;--py:40%;--pz:1;--grade:.20}
-.pane .tint{opacity:.56}
 /* A dangling ".pane " sat here in the design file, which turned the rule below
    into ".pane .stage" and dropped the two-column composition above 1100px. */
 /* ══ ATHLETE ══ photo left, dissolving into the field ══ */
@@ -151,14 +146,6 @@ img[data-portrait]{--exp:.9;--con:1.16;--px:50%;--py:40%;--pz:1;--grade:.20}
 /* the dissolve — photo is whole at the left, gone by the pane's right edge */
 .pane::after{content:"";position:absolute;inset:0;
   background:linear-gradient(90deg,#07090a00 0%,#07090a00 52%,#07090a80 76%,#07090ae6 91%,#07090a 100%)}
-.paneFloor{position:absolute;inset:auto 0 0;height:46%;z-index:2;
-  background:linear-gradient(180deg,#07090a00,#07090aad 56%,#07090a)}
-.plateName{position:absolute;left:34px;bottom:40px;z-index:4;right:26px}
-.plateName h1{margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(52px,5.2vw,86px);
-  letter-spacing:-.022em;line-height:.88;text-shadow:0 4px 54px #000d}
-.plateName .race{margin-top:15px;font-size:13px;color:var(--text)}
-.plateName .pr{margin-top:4px;font-size:12.5px;color:var(--secondary);font-variant-numeric:tabular-nums}
-.plateName .pr b{color:var(--text);font-weight:600}
 
 .fold{position:relative;height:100vh;padding:78px 44px 30px 16px;overflow-y:auto;scrollbar-width:thin}
 .fold::-webkit-scrollbar{width:5px}
@@ -167,10 +154,6 @@ img[data-portrait]{--exp:.9;--con:1.16;--px:50%;--py:40%;--pz:1;--grade:.20}
 .back:hover{color:var(--lime)}
 .h{font-size:10px;letter-spacing:.19em;color:var(--muted);font-weight:600}
 .rule{height:1px;background:#ffffff12;margin:26px 0}
-.goalLine{font-family:var(--serif);font-weight:400;font-size:clamp(27px,2.5vw,36px);
-  letter-spacing:-.012em;line-height:1.14;margin:13px 0 0;max-width:19ch}
-.elab{margin-top:16px;max-width:58ch;font-size:14px;line-height:1.66;color:var(--secondary)}
-.elab b{color:var(--text);font-weight:500}
 
 .rail{position:relative;display:grid;grid-template-columns:repeat(4,1fr);padding-top:24px;
   max-width:660px}
@@ -221,8 +204,7 @@ img[data-portrait]{--exp:.9;--con:1.16;--px:50%;--py:40%;--pz:1;--grade:.20}
   .stage{grid-template-columns:1fr;height:auto}
   .pane{height:56vh}
   .pane::after{background:linear-gradient(180deg,#07090a00 40%,#07090a 100%)}
-  .fold{height:auto;padding:26px 24px 48px;overflow:visible}
-}
+  .fold{height:auto;padding:26px 24px 48px;overflow:visible}}
 
 /* ── photo lab ── */
 .plToggle{position:fixed;right:18px;bottom:18px;z-index:70;padding:9px 15px;border-radius:999px;
@@ -250,25 +232,13 @@ img[data-portrait]{--exp:.9;--con:1.16;--px:50%;--py:40%;--pz:1;--grade:.20}
 .plActs button{font-size:11px;font-weight:600;color:var(--secondary)}
 .plActs button:hover{color:var(--text)}
 .plNote{font-size:10.5px;color:var(--muted);margin-top:12px;line-height:1.45}
-.plOut{margin:0;padding:9px 10px;background:#0e1213;border:1px solid var(--edge);border-radius:6px;
-  font-family:ui-monospace,Menlo,monospace;font-size:10px;line-height:1.6;color:var(--secondary);
-  white-space:pre-wrap;word-break:break-all}
 .asp{margin-top:13px;display:flex;gap:12px;align-items:baseline;font-size:13px;color:var(--secondary)}
 .then{color:var(--muted);letter-spacing:.17em;font-size:10px;font-weight:600;flex:0 0 auto}
 .rail{grid-template-columns:repeat(var(--n,4),1fr)}
 .rail::before{width:calc((var(--n,4) - 1) / var(--n,4) * 100% - 14px)}
 /* rep trace: prescribed against executed, one row per rep */
-.trace{margin-top:15px;display:flex;flex-direction:column;gap:6px;max-width:360px}
 .tr{display:grid;grid-template-columns:40px 1fr 56px;gap:11px;align-items:center;font-size:12px;
   color:var(--secondary);font-variant-numeric:tabular-nums}
-.tbar{position:relative;height:15px}
-.tbar::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:#ffffff2e}
-.tbar i{position:absolute;top:4px;height:7px;background:#8e969870}
-.tbar i.up{right:50%} .tbar i.dn{left:50%;background:#ff735f70}
-.trHead{display:grid;grid-template-columns:40px 1fr 56px;gap:11px;font-size:9.5px;letter-spacing:.15em;
-  color:var(--muted);font-weight:600;margin-top:16px}
-.trHead span:nth-child(2){text-align:center}
-.trFoot{font-size:12px;color:var(--secondary);margin-top:11px;max-width:44ch;line-height:1.5}
 
 .block{height:100vh;padding:74px 34px 30px;display:flex;flex-direction:column;overflow-y:auto}
 .bHead{display:flex;align-items:flex-end;justify-content:space-between;gap:34px;margin-bottom:20px}
@@ -277,8 +247,6 @@ img[data-portrait]{--exp:.9;--con:1.16;--px:50%;--py:40%;--pz:1;--grade:.20}
 
 .nextUp{display:grid;grid-template-columns:104px minmax(0,1fr);gap:16px;align-items:start;
   padding:16px 0 18px;border-top:1px solid #ffffff14;border-bottom:1px solid #ffffff14;margin-bottom:20px}
-.nuLab{font-size:9.5px;letter-spacing:.17em;color:var(--lime);font-weight:600;padding-top:3px}
-.nuRow{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
 .nu b{display:block;font-size:10px;letter-spacing:.15em;color:var(--muted);font-weight:600}
 .nu span{display:block;font-size:15px;margin-top:6px;letter-spacing:-.01em}
 .nu em{display:block;font-style:normal;font-size:12.5px;color:var(--secondary);margin-top:3px;
@@ -286,8 +254,6 @@ img[data-portrait]{--exp:.9;--con:1.16;--px:50%;--py:40%;--pz:1;--grade:.20}
 
 /* shape strip: an index, not the instrument */
 .strip{display:grid;grid-template-columns:104px minmax(0,1fr);gap:16px;align-items:end;margin-bottom:6px}
-.stripLab{font-size:9.5px;letter-spacing:.17em;color:var(--muted);font-weight:600;padding-bottom:4px}
-.stripGrid{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:4px;height:58px;align-items:end}
 .sw{display:flex;flex-direction:column;justify-content:flex-end;gap:2px;height:100%;cursor:pointer;
   padding-bottom:0}
 .sw i{display:block;background:#8e969826;border-top:1px solid #8e969855}
@@ -295,21 +261,6 @@ img[data-portrait]{--exp:.9;--con:1.16;--px:50%;--py:40%;--pz:1;--grade:.20}
 .sw i.l{background:#8e969838;border-top-color:#8e969870}
 .sw:hover i{filter:brightness(1.7)}
 .sw.cur i{background:#d8ff6840;border-top-color:var(--lime)}
-.swk{display:grid;grid-template-columns:104px minmax(0,1fr);gap:16px}
-.swkGrid{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:4px;font-size:9.5px;color:var(--muted);
-  text-align:center;font-weight:600;letter-spacing:.04em;padding-top:5px}
-.swkGrid span.cur{color:var(--lime)}
-
-.planLab{font-size:9.5px;letter-spacing:.17em;color:var(--muted);font-weight:600;margin:24px 0 12px}
-.wrow{display:grid;grid-template-columns:104px minmax(0,1fr);gap:16px;padding:11px 0;
-  border-top:1px solid #ffffff0f}
-.wrow.cur{background:linear-gradient(90deg,#d8ff6809,#d8ff6800 60%);border-top-color:#d8ff6840}
-.wmeta{display:flex;flex-direction:column;gap:2px;padding-top:2px}
-.wmeta b{font-size:13px;font-weight:600}
-.wrow.cur .wmeta b{color:var(--lime)}
-.wmeta span{font-size:11.5px;color:var(--muted)}
-.wmeta em{font-style:normal;font-size:11.5px;color:var(--secondary);font-variant-numeric:tabular-nums}
-.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .chip{padding:8px 11px;border:1px solid #ffffff12;border-left:2px solid #8e969840;background:#ffffff05}
 .chip b{display:block;font-size:9.5px;letter-spacing:.14em;color:var(--muted);font-weight:600}
 .chip span{display:block;font-size:13.5px;margin-top:4px;letter-spacing:-.005em}
@@ -325,14 +276,12 @@ img[data-portrait]{--exp:.9;--con:1.16;--px:50%;--py:40%;--pz:1;--grade:.20}
 .chip.filed{background:#ffffff0d}
 .chip.hole{border-left-color:var(--coral);grid-column:1 / -1}
 .chip.run{border-left-color:#8e969855;background:#ffffff08}
-.wrow.asrun .chips{grid-template-columns:repeat(4,minmax(0,1fr))}
 .chip.hole span{color:var(--coral)}
 .bFoot{display:grid;grid-template-columns:1fr 1fr 1fr;gap:34px;margin-top:26px;padding-top:20px;
   border-top:1px solid #ffffff12}
 .bFoot h4{margin:0 0 9px;font-size:9.5px;letter-spacing:.17em;color:var(--muted);font-weight:600}
 .bFoot p{margin:0 0 10px;font-size:13px;line-height:1.55;color:var(--secondary);max-width:44ch}
 .bFoot b{color:var(--text);font-weight:500}
-.bFoot .alarm{color:var(--coral)}
 
 
 /* ── phone ── one athlete per screen, swiped, not shrunk ── */
@@ -345,20 +294,15 @@ img[data-portrait]{--exp:.9;--con:1.16;--px:50%;--py:40%;--pz:1;--grade:.20}
   .col:hover,.col:focus-visible{flex-basis:100vw}
   .col .body{padding:0 22px 30px;height:auto}
   .col .name{font-size:46px}
-  .col .regs{min-height:0;gap:15px}
   .col .goal{font-size:16px}
   .col .val{font-size:15px}
   .col .note{min-height:0;font-size:14px;padding-top:8px}
   .col .inst b{font-size:27px}
-  .benchEdge{display:none}
   .scrim{inset:30% 0 0}
 
   .stage{grid-template-columns:1fr;height:auto}
   .pane{height:64svh}
   .fold{height:auto;padding:24px 22px 60px;overflow:visible}
-  .plateName{left:22px;right:22px;bottom:26px}
-  .goalLine{font-size:29px;max-width:none}
-  .elab{font-size:15px;max-width:none}
   .rail{grid-template-columns:repeat(2,1fr);row-gap:22px;max-width:none}
   .rail::before{display:none}
   .cols{grid-template-columns:1fr;gap:28px;max-width:none}
@@ -366,39 +310,13 @@ img[data-portrait]{--exp:.9;--con:1.16;--px:50%;--py:40%;--pz:1;--grade:.20}
 
   .block{height:auto;padding:64px 20px 60px}
   .bTitle{font-size:28px}
-  .strip,.swk{display:none}
+.strip {display:none}
   .nextUp{grid-template-columns:1fr;gap:12px}
-  .nuRow{grid-template-columns:1fr 1fr;gap:18px}
-  .wrow{grid-template-columns:1fr;gap:9px}
-  .chips{grid-template-columns:1fr}
-  .wrow.asrun .chips{grid-template-columns:1fr}
   .bFoot{grid-template-columns:1fr;gap:22px}
   .plPanel{right:12px;left:12px;bottom:62px;width:auto}
-  .plToggle{right:14px;bottom:14px}
-}
+  .plToggle{right:14px;bottom:14px}}
 
 /* ── a note to yourself, from anywhere ── */
-.noteBtn{position:fixed;right:132px;bottom:18px;z-index:70;padding:9px 15px;border-radius:999px;
-  border:1px solid #3a4245;background:#090d0eea;backdrop-filter:blur(12px);
-  font-size:11.5px;font-weight:600;letter-spacing:.04em;box-shadow:0 8px 28px #0008}
-.noteBtn:hover{border-color:#6a7477}
-.notePanel{position:fixed;right:18px;bottom:66px;z-index:69;width:min(360px,calc(100vw - 36px));
-  padding:16px;background:#0b0f10f7;border:1px solid #333b3e;border-radius:12px;
-  box-shadow:0 22px 60px #000c;backdrop-filter:blur(16px);display:none}
-.notePanel.on{display:block}
-.notePanel h4{margin:0 0 3px;font-size:13.5px}
-.notePanel p{margin:0 0 12px;font-size:11px;color:var(--muted);line-height:1.45}
-.notePanel select,.notePanel textarea{width:100%;border:1px solid var(--edge);background:#151a1c;
-  color:var(--text);padding:9px 10px;border-radius:6px;font:inherit;font-size:13px}
-.notePanel textarea{min-height:88px;margin-top:9px;resize:vertical;line-height:1.5}
-.noteActs{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
-.noteActs button{font-size:11.5px;font-weight:600;color:var(--lime)}
-.noteList{margin-top:14px;padding-top:12px;border-top:1px solid var(--edge);display:flex;
-  flex-direction:column;gap:10px;max-height:180px;overflow-y:auto}
-.noteItem{font-size:12.5px;line-height:1.45}
-.noteItem b{display:block;font-size:9.5px;letter-spacing:.14em;color:var(--muted);font-weight:600;
-  margin-bottom:3px}
-@media (max-width:760px){.notePanel{left:12px;right:12px;width:auto;bottom:62px}.noteBtn{right:110px;bottom:14px}}
 
 /* ── the drawer: every verb happens here, in one place ── */
 .sheet{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);z-index:85;
@@ -421,7 +339,6 @@ img[data-portrait]{--exp:.9;--con:1.16;--px:50%;--py:40%;--pz:1;--grade:.20}
 .f textarea{min-height:96px;resize:vertical;line-height:1.55}
 .f .hint{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.45}
 .fRow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.fRow3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 .shFoot{padding:16px 24px 22px;border-top:1px solid var(--edge);display:flex;
   align-items:center;justify-content:space-between;gap:14px}
 .btn{padding:10px 18px;border-radius:7px;background:var(--lime);color:#10140c;
@@ -443,16 +360,12 @@ img[data-portrait]{--exp:.9;--con:1.16;--px:50%;--py:40%;--pz:1;--grade:.20}
 .hRow .act+.act{margin-left:0}
 .resolved{color:var(--secondary)!important}
 .resolved .fig{color:var(--secondary)}
-.doneTag{display:inline-block;font-size:9.5px;letter-spacing:.14em;font-weight:600;color:var(--lime);
-  border:1px solid #d8ff6840;border-radius:999px;padding:2px 8px;margin-left:9px;vertical-align:2px}
 .chip{position:relative;cursor:pointer}
 .chip:hover{border-color:#ffffff26;background:#ffffff09}
 .chip.edited{border-left-color:var(--lime)}
 .chip.edited::after{content:"REVISED";position:absolute;top:7px;right:9px;font-size:8.5px;
   letter-spacing:.14em;color:var(--lime);font-weight:600}
 .rung{cursor:pointer}
-.addWk{margin-top:9px;font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.03em}
-.addWk:hover{color:var(--lime)}
 .navSet{position:fixed;top:24px;left:50%;transform:translateX(-50%);z-index:60;display:flex;gap:2px;
   padding:3px;border:1px solid #ffffff14;border-radius:999px;background:#0a0e0fcc;backdrop-filter:blur(12px)}
 .navSet button{padding:6px 15px;border-radius:999px;font-size:11.5px;font-weight:600;color:var(--muted)}
@@ -463,23 +376,11 @@ img[data-portrait]{--exp:.9;--con:1.16;--px:50%;--py:40%;--pz:1;--grade:.20}
     border-radius:16px 16px 0 0;transform:translateY(102%)}
   .sheet.on{transform:none}
   .navSet{top:auto;bottom:14px;left:14px;transform:none}
-  .noteBtn,.plToggle{display:none}
-}
+.plToggle {display:none}}
 
 /* ── paste a watch, get evidence ── */
-.pv{margin-top:4px;border:1px solid var(--edge);border-radius:8px;overflow:hidden}
-.pvHead,.pvRow{display:grid;grid-template-columns:26px 1fr 62px 62px 58px;gap:8px;align-items:center;
-  padding:7px 10px;font-size:11.5px;font-variant-numeric:tabular-nums}
-.pvHead{background:#141819;color:var(--muted);font-size:9px;letter-spacing:.14em;font-weight:600}
-.pvRow{border-top:1px solid #ffffff0d}
-.pvRow.rec{color:var(--muted)}
-.pvRow.rec .k{border-color:var(--edge);color:var(--muted)}
 .k{font-size:9px;letter-spacing:.1em;font-weight:700;border:1px solid #d8ff6850;color:var(--lime);
   border-radius:999px;padding:2px 0;text-align:center;cursor:pointer;width:100%}
-.pvSum{padding:10px 11px;background:#0e1213;border-top:1px solid var(--edge);font-size:12px;
-  color:var(--secondary);font-variant-numeric:tabular-nums}
-.pvSum b{color:var(--text);font-weight:600}
-.pvEmpty{padding:16px 12px;font-size:12px;color:var(--muted);line-height:1.5}
 
 /* ══ GEOMETRY AND UTILITIES ══
    Everything above is the design file, unchanged. Everything below replaces an
@@ -502,15 +403,13 @@ img[data-portrait]{--exp:.9;--con:1.16;--px:50%;--py:40%;--pz:1;--grade:.20}
 .fact p.said{color:var(--text)}
 .src.sym{color:var(--coral)}
 .fact small{color:var(--coral);display:block;margin-top:4px}
-.trFoot b{color:var(--text);font-weight:500}
 .hRow{display:flex;align-items:baseline;gap:16px}
-.hRow .planLab{margin-bottom:0}
 .hRow .act{margin-bottom:12px}
 
 /* The shape strip. Bar height is the week's authored volume against the tallest
    week in the block, and it is set per bar from JS. */
 .sw i{height:var(--h,0px)}
-.stripGrid,.swkGrid,.rail{--n:15}
+.rail {--n:15}
 
 /* States the console has and the mock did not need. A surface that cannot say
    "nothing here yet" tells you the query failed. */
@@ -524,7 +423,6 @@ img[data-portrait]{--exp:.9;--con:1.16;--px:50%;--py:40%;--pz:1;--grade:.20}
 .failed button{margin-top:18px;font-size:12px;font-weight:600;color:var(--lime)}
 
 /* The read drawer's filed state, and the queue item it clears. */
-.doneTag{font-size:10px;letter-spacing:.14em;font-weight:600;color:var(--lime)}
 .horizon.resolved{opacity:.42}
 .act[disabled]{opacity:.4;cursor:default}
 .shBody .hint.err{color:var(--coral)}
@@ -534,8 +432,7 @@ img[data-portrait]{--exp:.9;--con:1.16;--px:50%;--py:40%;--pz:1;--grade:.20}
    room rather than the pill moving, because the pill's position is the thing
    a thumb learns. */
 @media (max-width:760px){
-  .col .body{padding-bottom:62px}
-}
+  .col .body{padding-bottom:62px}}
 
 /* Mark labels are authored sentences in the real rows — "Longest continuous run
    at race pace", not the mock's "owned". The caption wraps rather than being
@@ -583,13 +480,11 @@ img[data-portrait]{--exp:.9;--con:1.16;--px:50%;--py:40%;--pz:1;--grade:.20}
   .brief{padding:80px 20px 60px}
   .brief .bTitle{font-size:30px}
   .bAsk{flex-direction:column;gap:9px}
-  .bCopy{margin-top:0}
-}
+  .bCopy{margin-top:0}}
 
 /* What came back, under what was asked. The outcome line is the quieter of the
    two because the prescription is what gives it meaning. */
 .val.out{color:var(--secondary);font-size:12.5px;margin-top:3px}
-.regs{min-height:196px}
 
 /* The verdict, which is the reason the column exists. It sits directly under
    the name because it is the first thing read and the last thing computed. */
@@ -599,7 +494,6 @@ img[data-portrait]{--exp:.9;--con:1.16;--px:50%;--py:40%;--pz:1;--grade:.20}
 .verdict.ok b{color:var(--lime)}
 .verdict.amb b{color:var(--coral)}
 .verdict.dim b{color:var(--secondary)}
-.regs{min-height:168px;padding-top:15px}
 
 /* A rung reads in the instrument's colour, because it is the ladder speaking. */
 .val.rung{color:var(--lime);font-size:12px;margin-top:3px;line-height:1.35}
@@ -668,7 +562,6 @@ body:has(.view.planv){overflow:auto}
 .pg tbody td{background:var(--band-2);border-right:2px solid var(--field);
   border-bottom:2px solid var(--field)}
 .pg tbody tr.heavy td{background:var(--heavy)}
-.pg tbody tr.easyrow td{background:#0a0d0e}
 
 /* THE ROW RHYTHM.
    Tuesday, Thursday and Saturday carry the argument; Monday, Wednesday and
@@ -699,7 +592,8 @@ body:has(.view.planv){overflow:auto}
 .pg tr.prow td{background:#0a0d0e;border-right:2px solid var(--field);border-bottom:2px solid var(--field);
   font-size:10.5px;letter-spacing:.04em;color:var(--secondary);padding:7px 11px}
 .pg tr.prow td.cur{color:var(--lime)}
-.pg tr.prow .d,.pg tr.easyrow .d,.pg tr.volrow .d{font-size:9px;letter-spacing:.15em;
+.pg tr.prow .d,
+.pg tr.volrow .d {font-size:9px;letter-spacing:.15em;
   text-transform:uppercase;color:var(--muted);font-weight:600}
 .pg tr.volrow td{background:none;border:0;padding-top:12px;font-size:13px;font-weight:600;
   font-variant-numeric:tabular-nums}
@@ -717,8 +611,6 @@ body:has(.view.planv){overflow:auto}
    Who this is, what the block asks, and what the numbers on the cells mean.
    Three columns that do not compete: the athlete, the question, the answer so
    far. Then the pace key, then the week as a rhythm. */
-.phero{display:grid;grid-template-columns:1.25fr 1fr .95fr;gap:46px;align-items:start;
-  padding:4px 30px 26px}
 .pwho{display:flex;gap:20px;align-items:center}
 /* A frame, not a badge. The portrait is the design's premise and a 74px circle
    was treating it as an avatar. */
@@ -735,13 +627,6 @@ body:has(.view.planv){overflow:auto}
   margin:0;line-height:.95}
 .prace{font-size:11px;letter-spacing:.12em;color:var(--secondary);margin-top:11px;
   text-transform:uppercase}
-.plab{font-size:9.5px;letter-spacing:.18em;color:var(--muted);font-weight:600}
-.phero h2{font-family:var(--serif);font-weight:400;font-size:24px;letter-spacing:-.012em;
-  margin:10px 0 0;line-height:1.22}
-.phero h2.pfig{font-size:42px;letter-spacing:-.024em;font-variant-numeric:tabular-nums}
-.phero h2.pfig small{font-family:var(--sans);font-size:13px;letter-spacing:.06em;
-  color:var(--secondary);font-weight:500}
-.phero p{font-size:13px;color:var(--secondary);margin:10px 0 0;line-height:1.55;max-width:44ch}
 
 .pbands,.prhythm{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin:0 30px 2px}
 .prhythm{margin-bottom:26px}
@@ -754,8 +639,9 @@ body:has(.view.planv){overflow:auto}
   font-variant-numeric:tabular-nums;line-height:1.4}
 .pbands em,.prhythm em{display:block;font-style:normal;font-size:12px;color:var(--secondary);
   margin-top:7px;line-height:1.5}
-@media (max-width:1000px){.phero,.pbands,.prhythm{grid-template-columns:1fr;gap:20px 2px}
-  .phero{padding-left:16px;padding-right:16px}.pbands,.prhythm{margin-left:16px;margin-right:16px}}
+@media (max-width:1000px){
+.pbands,
+.prhythm {grid-template-columns:1fr;gap:20px 2px}.pbands,.prhythm{margin-left:16px;margin-right:16px}}
 
 /* The session, over the matrix. The grid stays lit behind it — losing the season
    while you read the day is the one thing the drawer must not cost. */
@@ -819,8 +705,6 @@ body:has(.view.planv){overflow:auto}
   font-variant-numeric:tabular-nums;color:var(--lime)}
 .col .owned b.none{color:var(--muted);font-weight:400}
 .col .owned span{font-size:9.5px;letter-spacing:.16em;color:var(--secondary);font-weight:600}
-.col .colFoot{margin-top:20px;padding-top:15px;border-top:1px solid #ffffff1a;
-  display:flex;flex-direction:column;gap:11px;min-height:104px}
 /* Quiet by design. This is "your judgment is useful here", not an alert. */
 .col .asked{font-size:12.5px;color:var(--secondary);display:flex;align-items:baseline;gap:8px}
 .col .asked em{font-style:normal;font-size:10.5px;color:var(--muted);letter-spacing:.04em}
@@ -832,7 +716,6 @@ body:has(.view.planv){overflow:auto}
 .col .nextUp span{font-size:13.5px;color:var(--text);font-variant-numeric:tabular-nums;
   letter-spacing:-.005em}
 .col .nextUp em{font-style:normal;font-size:10.5px;color:var(--lime);letter-spacing:.03em}
-.col .outIn{font-size:10.5px;color:var(--muted);letter-spacing:.03em;margin-top:auto}
 
 /* The photoless plate. A wash, a horizon and a solid mark — no ghost letter. */
 .col .mono{display:none}
@@ -860,8 +743,6 @@ body:has(.view.planv){overflow:auto}
   color:var(--lime);font-variant-numeric:tabular-nums}
 .owns span{font-size:9.5px;letter-spacing:.16em;color:var(--secondary);font-weight:600;
   line-height:1.5;padding-bottom:5px}
-.nextQ{padding-bottom:5px}
-.nextQ p{margin:7px 0 0;font-size:17px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 
 /* The ladder supports the sentence; it is not the sentence. */
 .rail{padding-top:20px}
@@ -926,145 +807,13 @@ body:has(.view.planv){overflow:auto}
 /* ── Coach Console dossier ────────────────────────────────────────────────
    The reference file supplies the composition, not its storage model. Every
    value in this shell still comes from private/data.js. */
-body:has(.ccApp){overflow:auto;background:#f6f5f1;color:#1c2926}
 body:has(.loading){background:#f6f5f1;color:#1c2926}
 body:has(.loading)>.mark,body:has(.loading)>.stamp,body:has(.loading)>.viewAs,
 body:has(.loading)>.navSet,body:has(.loading)>.plToggle,body:has(.loading)>.grain{display:none!important}
-body:has(.ccApp)>.mark,body:has(.ccApp)>.stamp,body:has(.ccApp)>.viewAs,
-body:has(.ccApp)>.navSet,body:has(.ccApp)>.plToggle,body:has(.ccApp)>.grain{display:none!important}
 /* The portrait editor is available only on the selected coach athlete dossier.
    Keep its launcher visible in the new light console while [hidden] wins elsewhere. */
-body:has(.ccApp)>.plToggle:not([hidden]){display:block!important;background:#f6f5f1;color:#1c2926;border-color:#b9c7c2}
-body:has(.ccApp)>.plToggle[hidden]{display:none!important}
 .srOnly{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
   clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.ccApp{min-height:100vh;height:auto!important;display:grid!important;grid-template-columns:218px minmax(0,1fr);
-  gap:38px;padding:14px 36px 48px 14px;background:transparent;font-family:var(--sans)}
-.ccRail{position:sticky;top:14px;height:calc(100vh - 28px);padding:29px 9px 18px;border:1px solid #7a98d31b;
-  border-radius:18px;background:radial-gradient(ellipse at 40% 0,#223c6926,transparent 55%),
-  linear-gradient(175deg,#101a30,#0d1728);box-shadow:0 16px 46px #02050d20;display:flex;flex-direction:column}
-.ccBrand{padding:0 8px 47px;font-size:15px;font-weight:600;letter-spacing:-.02em;display:flex;align-items:center;
-  justify-content:space-between;gap:6px;white-space:nowrap}.ccBrand button{padding:5px;color:#a7b4cf;font-size:15px}
-.ccRailLabel{padding:0 10px 17px;color:#8fa1c2;font-size:10px;font-weight:700;letter-spacing:.18em}
-.ccRailLabel span{margin-left:7px;color:#657795}
-.ccRoster{display:flex;flex-direction:column;gap:6px}
-.ccAthlete{width:100%;min-height:64px;padding:10px;border:1px solid transparent;border-radius:13px;
-  display:grid;grid-template-columns:35px minmax(0,1fr);gap:11px;align-items:center;background:transparent}
-.ccAthlete:hover{background:#ffffff04}.ccAthlete.active{background:radial-gradient(ellipse at 0 50%,#7669e536,transparent 80%),
-  linear-gradient(100deg,#252e50,#16223a);border-color:#a99bec52;box-shadow:inset 0 1px 0 #d6cfff10,0 8px 22px #02071724}
-.ccAvatar,.ccMastAvatar{display:grid;place-items:center;background:linear-gradient(145deg,#253453,#18253e);
-  border:1px solid #8098d318;color:#aebde4;overflow:hidden}
-.ccAvatar{width:35px;height:38px;border-radius:9px;font-size:11px}.ccAthlete.active .ccAvatar{color:#e7e3ff;
-  background:linear-gradient(145deg,#625caa77,#334e814d);border-color:#a394ef40}
-.ccAvatar{position:relative;width:38px;height:38px;border-radius:50%;font-size:13px;flex:0 0 auto}
-.ccAvatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
-  object-position:var(--px,50%) var(--py,40%);transform:scale(var(--pz,1));
-  transform-origin:var(--px,50%) var(--py,40%);display:none}
-.ccAvatar img.has-photo{display:block}
-.ccAthlete>span:last-child{min-width:0}.ccAthlete b{display:block;font-size:14px;font-weight:600;color:#e9edf9}
-.ccAthlete small{display:block;margin-top:2px;color:#9baccc;font-size:11px;line-height:1.35;white-space:normal}
-.ccRailFoot{margin-top:auto;padding:28px 7px 0;display:grid;gap:4px}.ccRailFoot button{padding:7px 4px;color:#8297b8;font-size:12px}
-.ccApp.railCollapsed{grid-template-columns:76px minmax(0,1fr)}.ccApp.railCollapsed .ccRail{padding-inline:10px}
-.ccApp.railCollapsed .ccBrand{justify-content:center;padding-inline:0}.ccApp.railCollapsed .ccBrand span,
-.ccApp.railCollapsed .ccRailLabel,.ccApp.railCollapsed .ccAthlete>span:last-child,.ccApp.railCollapsed .ccRailFoot{display:none}
-.ccApp.railCollapsed .ccAthlete{display:block;min-height:56px;padding:8px 10px}.ccApp.railCollapsed .ccAvatar{width:35px}
-.ccWorkspace{min-width:0;padding-top:20px}.ccContent{width:100%;max-width:1080px;margin:0 auto}
-.ccMast{height:52px;margin:0 4px 25px;display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:center}
-.ccMastAvatar{position:relative;width:40px;height:40px;border-radius:11px;font-size:12px}
-.ccMastAvatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
-.ccMastAvatar img.has-photo{display:block}.ccMast h1{margin:0;font-size:27px;line-height:1;font-weight:600;letter-spacing:-.04em}
-.ccMast p{margin:5px 0 0;color:#8798b8;font-size:11px}.ccMenu{padding:8px;color:#a8b5d1;font-size:16px;letter-spacing:.15em}
-.ccPanelGrid{display:grid;grid-template-columns:1fr;gap:26px}
-.ccCard{position:relative;isolation:isolate;border:1px solid #718ed026;border-radius:22px;
-  background:radial-gradient(ellipse 640px 250px at 78% 115%,#244f9235,transparent 75%),
-  linear-gradient(145deg,#15213a,#101a2e 70%);box-shadow:inset 0 1px 0 #c6d7ff08,0 14px 32px #02071025;overflow:hidden}
-.ccCard>header{display:flex;align-items:center;justify-content:space-between;gap:18px}.ccCard h2{margin:0;color:#d7e0f2;
-  font-size:14px;font-weight:500}.ccCard header p{margin:4px 0 0;color:#8fa2c3;font-size:12px}.ccQuiet{padding:9px 13px;
-  border:1px solid #8aa4d421;border-radius:10px;color:#c0cce0;text-decoration:none;font-size:12px}
-.ccWeekHeading{display:flex;align-items:center;gap:14px}.ccWeekNav{display:flex;gap:4px}.ccWeekNav button{width:27px;height:27px;
-  border:1px solid #8199ca18;border-radius:8px;background:#ffffff03;color:#91a3c1;font-size:12px}.ccWeekNav button:hover:not(:disabled){
-  border-color:#8fa9dd38;color:#d3dbed}.ccWeekNav button:disabled{opacity:.25;cursor:default}
-.ccWeek{padding:28px}.ccDays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:18px}
-.ccDay{min-height:146px;padding:11px 9px;border:1px solid #7795ce0e;border-radius:12px;
-  background:linear-gradient(180deg,#25335045,#16223c33)}
-.ccDayName{display:flex;justify-content:space-between;color:#99aed0;font-size:9px;letter-spacing:.08em}.ccDayName b{font-weight:500}
-.ccDay.today .ccDayName b{padding:1px 5px;border-radius:6px;background:linear-gradient(145deg,#aa92ef,#7076e5);
-  box-shadow:0 0 15px #8675e82b;color:#fff}
-.ccSession{width:100%;min-height:72px;margin-top:13px;padding:9px 8px;border:1px solid #7f99d52e;border-left:2px solid #9787ec;
-  border-radius:8px;background:linear-gradient(145deg,#2e3e644f,#2234513b);color:#e0e9fa;font-size:12px;line-height:1.4}
-.ccSession.quality{border-left-color:#7edbd0}.ccSession.long{border-left-color:#c6a177}
-.ccHeld{display:block;margin-top:14px;padding:7px 0;color:#cbbba0;font-size:10px;
-  line-height:1.35;letter-spacing:.035em}
-.ccDistance{min-height:310px;padding:35px 34px 29px;display:flex;flex-direction:column;justify-content:center;gap:32px}
-.ccDistanceTop{display:flex;align-items:center;justify-content:space-between;gap:24px}.ccDistanceTotal{display:flex;align-items:baseline;gap:12px}
-.ccDistanceTotal strong{font-size:clamp(58px,6vw,82px);font-weight:450;line-height:1;letter-spacing:-.065em;color:#d9f8f1}
-.ccDistanceTotal span{color:#9aaac4;font-size:14px}.ccPace{color:#b7b2dc;font-size:20px;letter-spacing:-.025em}
-.ccTrack{position:relative;height:72px;margin:0 28px}.ccLine,.ccFill{position:absolute;left:0;top:14px;height:3px;border-radius:3px}
-.ccLine{width:100%;background:#8093c72d}.ccFill{width:var(--position);background:linear-gradient(90deg,#829add,#a1e5d8);
-  box-shadow:0 0 18px #83b7de22}.ccOrigin{position:absolute;left:-4px;top:10px;width:10px;height:10px;border:1px solid #8192b2;
-  border-radius:50%;background:#132038}.ccMark{position:absolute;left:var(--position);top:0;transform:translateX(-50%);min-width:54px;
-  padding:0;border:0;background:transparent;display:flex;flex-direction:column;align-items:center}.ccMark b{display:grid;place-items:center;
-  min-width:31px;height:31px;padding:0 5px;border:1px solid #9e93d44d;border-radius:50%;background:linear-gradient(150deg,#243357,#18243f);
-  box-shadow:0 0 0 6px #132038;color:#bdc6df;font-size:12px;font-weight:500}.ccMark.next b{border-color:#b3a3ee8a;color:#e0d4fc}
-.ccMark small{max-width:100px;margin-top:12px;color:#99acce;font-size:9px;line-height:1.25;white-space:nowrap}.ccEvidence{align-self:flex-start;
-  min-height:34px;padding:6px 11px;border:1px solid #9baae514;border-radius:8px;background:#9fa5d407;color:#91a8c9;font-size:12px}
-.ccRelationshipWeek{min-height:220px;display:flex;flex-direction:column}.ccRelationshipWeek>p{max-width:60ch;margin:auto 0 0;
-  padding-top:28px;color:#becae0;font-size:14px;line-height:1.65}
-.ccConsistency{min-height:286px;padding:38px;display:grid;grid-template-columns:180px minmax(0,1fr);gap:34px;align-items:center}
-.ccConsistencyDose{display:flex;align-items:baseline;gap:9px}.ccConsistencyDose strong{font-size:76px;font-weight:450;line-height:1;
-  letter-spacing:-.065em;color:#d9f8f1}.ccConsistencyDose span{color:#9aaac4;font-size:13px;line-height:1.45}
-.ccConsistencyCount p,.ccPhysique>div p,.ccFunctional>p{margin:0 0 14px;color:#91a5c5;font-size:12px}
-.ccConsistencyCount strong{font-size:42px;font-weight:500;color:#d9def0}.ccConsistencyCount span{margin-left:10px;color:#899bb9;font-size:12px}
-.ccInstrumentNote{grid-column:1/-1;max-width:64ch;margin:0;color:#8194b4;font-size:12px;line-height:1.55}
-.ccInstrumentFoot{grid-column:1/-1;min-height:34px;display:flex;align-items:center}.ccInstrumentFoot>span{color:#7184a4;font-size:11px}
-.ccPhysique{min-height:286px;padding:38px;display:grid;grid-template-columns:minmax(180px,.72fr) minmax(240px,1fr);align-items:center;gap:48px}
-.ccMeasureCurrent strong{font-size:clamp(46px,5vw,76px);font-weight:450;line-height:1;color:#b4f0e9}.ccMeasureCurrent>span{margin-left:8px;color:#91a5c5}
-.ccMeasureCurrent>small{display:block;margin-top:18px;color:#8295b5;font-size:11px;line-height:1.5}.ccMeasureSide{display:flex;flex-direction:column;
-  align-items:flex-start;gap:16px}.ccMeasureSide>p{margin:0;color:#91a5c5;font-size:13px;line-height:1.6}.ccAddReading{padding:8px 12px;
-  border:1px solid #86a0d327;border-radius:9px;background:#ffffff03;color:#b4c2da;font-size:11px}.ccMeasureTrend{display:flex;align-items:flex-end;
-  gap:20px}.ccMeasureTrend>span{display:grid;grid-template-columns:8px auto;column-gap:7px;align-items:center}.ccMeasureTrend i{width:7px;height:7px;
-  border-radius:50%;background:#a5e8dc;box-shadow:0 0 12px #94d9cf38}.ccMeasureTrend b{color:#d8e1ef;font-size:13px;font-weight:500}
-.ccMeasureTrend small{grid-column:2;color:#7184a3;font-size:9px}.ccMeasureDetails{color:#7f92b1;font-size:10px}.ccMeasureDetails summary{cursor:pointer}
-.ccMeasureDetails ol{display:grid;gap:8px;margin:12px 0 0;padding:0;list-style:none}.ccMeasureDetails li{display:grid;grid-template-columns:52px 46px 1fr;
-  gap:8px}.ccMeasureDetails li b{color:#cbd7e9;font-weight:500}.ccMeasureDetails li span{color:#7083a2}.ccFunctional{min-height:260px;padding:38px;display:flex;flex-direction:column;justify-content:center}
-.ccFunctional h2{font-size:32px;font-weight:500;letter-spacing:-.035em;color:#e4e9f6}.ccFunctional span{margin-top:22px;color:#91a5c5;font-size:13px}
-.ccBaseline{min-height:286px;padding:38px;display:flex;flex-direction:column;justify-content:center}.ccBaseline>p{margin:0 0 16px;
-  color:#91a5c5;font-size:12px}.ccBaseline h2{max-width:520px;margin:0;font-size:34px;font-weight:500;letter-spacing:-.04em;color:#e4e9f6}
-.ccBaselineLine{display:flex;align-items:center;gap:15px;margin-top:42px;color:#8295b5;font-size:12px}.ccBaselineLine i{display:block;width:76px;
-  height:3px;border-radius:3px;background:linear-gradient(90deg,#a4e8dd,#95a7df);box-shadow:0 0 16px #85d8ca20}
-.ccNotes{min-height:270px;padding:28px;display:flex;flex-direction:column}.ccNotes header span{color:#7588aa;font-size:10px;letter-spacing:.06em}
-.ccNoteHistory{display:grid;gap:13px;margin:20px 0 8px}.ccNoteHistory article{display:grid;
-  grid-template-columns:70px minmax(0,1fr);gap:14px;padding-bottom:4px}
-.ccNoteHistory time{color:#7185a7;font-size:10px;text-transform:uppercase}.ccNoteHistory p{margin:0;color:#cbd5e9;font-size:14px;line-height:1.6;white-space:pre-wrap}
-#ccNoteForm{display:flex;flex-direction:column;margin-top:18px}#ccNoteBody{width:100%;height:auto;min-height:58px;max-height:280px;padding:8px 0 16px;
-  resize:none;overflow-y:auto;border:0;background:transparent;color:#d9e1f2;font:15px/1.75 var(--sans);caret-color:#baabff}
-#ccNoteBody:focus{outline:0}#ccNoteBody::placeholder{color:#667997}#ccNoteForm>div{display:flex;align-items:center;justify-content:space-between;gap:18px}
-#ccNoteStatus{min-height:1em;margin-right:auto;color:#7183a2;font-size:10px}.ccNoteShortcut{color:#596b88;font-size:9px;letter-spacing:.04em}
-#ccNoteForm button{padding:8px 13px;border:1px solid #948bd34a;border-radius:9px;
-  background:#8f82d814;color:#d9d5f5;font-size:11px}.ccNotes:focus-within{border-color:#a194e546}
-.ccMedia{min-height:150px;padding:28px}.ccMedia p{margin:25px 0 0;color:#91a5c5;font-size:13px}
-.ccLoading .ccMast p{color:#6f82a3}.ccLoadWeek{min-height:220px;padding:28px}.ccLoadWeek>i,.ccLoadInstrument>i,
-.ccLoadNotes>i{display:block;width:92px;height:10px;border-radius:8px;background:#91a8d31b}.ccLoadDays{display:grid;
-  grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:30px}.ccLoadDays span{display:block;height:122px;border-radius:11px;
-  background:linear-gradient(145deg,#2a395a30,#1c2a4430)}.ccLoadInstrument{min-height:286px;padding:38px;display:flex;
-  flex-direction:column;justify-content:center}.ccLoadInstrument b{display:block;width:110px;height:58px;margin-top:30px;border-radius:12px;
-  background:#a1dcd21a}.ccLoadInstrument span{display:block;width:min(480px,72%);height:3px;margin-top:42px;background:#8198c624}
-.ccLoadNotes{min-height:300px;padding:28px}.ccLoadNotes span{display:block;width:76%;height:11px;margin-top:28px;border-radius:7px;
-  background:#8fa5ce14}.ccLoadNotes span+span{width:58%;margin-top:13px}.ccLoading .ccPanelGrid>.ccCard{overflow:hidden}
-.ccLoading .ccPanelGrid>.ccCard::after{content:"";position:absolute;inset:0;transform:translateX(-100%);
-  background:linear-gradient(100deg,transparent,#b6d5ff08,transparent);animation:ccRead 1.4s ease-in-out infinite}
-@keyframes ccRead{to{transform:translateX(100%)}}
-@media(prefers-reduced-motion:reduce){.ccLoading .ccPanelGrid>.ccCard::after{animation:none}}
-@media(max-width:980px){.ccApp{grid-template-columns:190px minmax(0,1fr);gap:18px;padding-right:18px}.ccWorkspace{padding-top:10px}
-  .ccBrand{padding-bottom:35px}.ccAthlete{grid-template-columns:32px minmax(0,1fr);gap:8px;padding-inline:7px}.ccAvatar{width:32px}}
-@media(max-width:760px){.ccApp{grid-template-columns:64px minmax(0,1fr);gap:12px;padding:8px 10px 30px 8px}.ccRail{top:8px;
-  height:calc(100vh - 16px);padding:12px 5px}.ccAthlete{padding:7px}.ccAvatar{width:34px}.ccWeek,.ccDistance,.ccNotes,.ccMedia{padding:21px}
-  .ccBrand,.ccRailLabel,.ccAthlete>span:last-child,.ccRailFoot{display:none}.ccAthlete{display:block;min-height:56px}
-  .ccDays{overflow-x:auto;grid-template-columns:repeat(7,105px)}
-  .ccDistance{min-height:285px}.ccDistanceTop{align-items:flex-start}.ccDistanceTotal{flex-wrap:wrap;gap:7px}.ccPace{font-size:16px}
-  .ccConsistency{grid-template-columns:1fr;padding:24px}.ccInstrumentNote{grid-column:auto}.ccPhysique{grid-template-columns:1fr;align-items:flex-start;padding:24px}
-  .ccLoadDays{overflow:hidden;grid-template-columns:repeat(7,105px)}
-  .ccTrack{margin-inline:5px}.ccMark small{font-size:8px}.ccNoteHistory article{grid-template-columns:1fr}.ccNoteHistory time{margin-bottom:-7px}}
 
 /* Canonical rest. A day meant to be empty, not a day with nothing in it. */
 .pg tr.restrow td{background:none;border:0;padding:7px 11px;font-size:10px;letter-spacing:.16em;
@@ -1213,8 +962,7 @@ body:has(.ccApp)>.plToggle[hidden]{display:none!important}
 @media (max-width:1200px){
   .wWork{grid-template-columns:minmax(0,1fr)}
   .wRail{flex-direction:row;flex-wrap:wrap}
-  .wRail section{flex:1 1 260px}
-}
+  .wRail section{flex:1 1 260px}}
 @media (max-width:860px){
   .wHero{grid-template-columns:1fr;gap:24px;padding:66px 16px 20px}
   .wStep{order:-1}
@@ -1223,8 +971,7 @@ body:has(.ccApp)>.plToggle[hidden]{display:none!important}
   .wday{grid-template-columns:1fr;gap:9px;padding:16px 18px}
   .wdayName{display:flex;align-items:baseline;gap:10px}
   .wdayName em{margin-top:0}
-  .wNow{margin-top:0}
-}
+  .wNow{margin-top:0}}
 
 /* The viewAs control. Quiet, and always visible, because a coach looking at an athlete's
    plan should never have to wonder which eyes they are using. */
@@ -1481,8 +1228,7 @@ body:has(.ccApp)>.plToggle[hidden]{display:none!important}
   .weekv .wday:has(.s.rung) .wdayBody .s.rung{position:static}
   .weekv .wday:has(.s.rung) .wdayBody .s mark{
     position:absolute;right:0;top:26px;margin:0;text-align:right;
-  }
-}
+  }}
 
 /* ── THE ATHLETE LENS ─────────────────────────────────────────────────────
    Hooked to the class labs.js actually sets. V1 used
@@ -1507,8 +1253,7 @@ body:has(#viewAs button[data-view-as="athlete"].on) .weekv .wHero{padding-top:84
   .weekv .wStep{grid-row:1;grid-column:2;justify-self:end;align-self:start;margin:0}
   .weekv .wWho h1{font-size:40px}
   .weekv .wSum div{padding-left:26px;padding-right:26px}
-  .weekv .wSum .wOwn{padding-left:26px}
-}
+  .weekv .wSum .wOwn{padding-left:26px}}
 @media (max-width:980px){
   .weekv .wHero{grid-template-columns:minmax(0,1fr);gap:26px 0;padding:84px 0 30px}
   .weekv .wWho{align-items:flex-start}
@@ -1519,15 +1264,13 @@ body:has(#viewAs button[data-view-as="athlete"].on) .weekv .wHero{padding-top:84
   .weekv .wAsk h2{font-size:29px;max-width:24ch}
   .weekv .wSum div{flex:1 1 auto;padding:18px 22px}
   .weekv .wSum div:first-child{padding-left:0}
-  .weekv .wSum .wOwn{flex:0 0 auto;padding-left:24px}
-}
+  .weekv .wSum .wOwn{flex:0 0 auto;padding-left:24px}}
 
 /* The base stylesheet turns the day header into a flex row below 860px; above
    the phone breakpoint the name still hangs on the spine, so put it back. */
 @media (min-width:761px) and (max-width:860px){
   .weekv .wdayName{display:block;text-align:right}
-  .weekv .wdayName em{margin-top:6px}
-}
+  .weekv .wdayName em{margin-top:6px}}
 
 /* ── PHONE PORTRAIT ───────────────────────────────────────────────────────
    Where this is actually used. The question first, then the progression, then
@@ -1602,8 +1345,7 @@ body:has(#viewAs button[data-view-as="athlete"].on) .weekv .wHero{padding-top:84
   .weekv .wdayBody .s b{font-size:14.5px}
   .weekv .wday:has(.s.r-key) .wdayBody .s b{font-size:17px}
   .weekv .wdayBody .s i{font-size:11.5px}
-  .weekv .wdayBody .s q{font-size:11px}
-}
+  .weekv .wdayBody .s q{font-size:11px}}
 
 /* ── PHONE LANDSCAPE ──────────────────────────────────────────────────────
    390px of height, and the chrome was taking 61 of it. V1 solved that by
@@ -1666,8 +1408,7 @@ body:has(#viewAs button[data-view-as="athlete"].on) .weekv .wHero{padding-top:84
   .weekv .wdayBody .s q{font-size:9px;margin-top:5px;line-height:1.4}
   .weekv .wdayBody .s u{font-size:9px;margin-top:5px}
   .weekv .wdayBody .s mark{font-size:7.5px;margin-top:6px}
-  .weekv .wNow{font-size:7px;margin-top:5px}
-}
+  .weekv .wNow{font-size:7px;margin-top:5px}}
 
 /* ── THE SESSION DRAWER ───────────────────────────────────────────────────
    Level three of PLAN → WEEK → SESSION, and it opens from this surface, so it
@@ -1689,8 +1430,7 @@ body:has(#viewAs button[data-view-as="athlete"].on) .weekv .wHero{padding-top:84
    plus two lens words are wider than the gap left for them. The lens goes to
    the foot early, a row above the Photo Lab, rather than waiting for 760. */
 @media (min-width:761px) and (max-width:1180px){
-  .viewAs{top:auto;left:auto;right:18px;bottom:62px}
-}
+  .viewAs{top:auto;left:auto;right:18px;bottom:62px}}
 .drawer button{border-radius:1px}
 
 
@@ -1771,8 +1511,7 @@ body:has(#viewAs button[data-view-as="athlete"].on) .weekv .wHero{padding-top:84
   }
   .weekv .wRun .wdayName{padding:0;font-size:9.5px}
   .weekv .wRun .wdayBody{flex:0 0 auto;text-align:right}
-  .weekv .wRun .wdayBody .s b{font-size:14px}
-}
+  .weekv .wRun .wdayBody .s b{font-size:14px}}
 
 /* Landscape has the least height of anywhere, and the block is where it can be
    bought back: the ticks stay in one row. */
@@ -1782,5 +1521,4 @@ body:has(#viewAs button[data-view-as="athlete"].on) .weekv .wHero{padding-top:84
   .weekv .wRun .wday{display:block;padding:0 10px 10px 0;text-align:left}
   .weekv .wRun .wdayBody{text-align:left}
   .weekv .wRun .wdayName{padding-bottom:4px}
-  .weekv .wRun .wdayBody .s b{font-size:13px}
-}
+  .weekv .wRun .wdayBody .s b{font-size:13px}}

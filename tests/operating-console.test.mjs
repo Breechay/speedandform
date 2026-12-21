@@ -56,7 +56,7 @@ test('browser writes use optimistic revision matching and canonical shared reade
 test('operating console follows the cream house visual contract',()=>{
  const html=fs.readFileSync(new URL('../coach/ops/index.html',import.meta.url),'utf8');
  const css=fs.readFileSync(new URL('../coach/ops/console.css',import.meta.url),'utf8');
- assert.match(html,/sf-emblem-ink\.svg/);
+ assert.match(html,/coachBar__name/,'the same header as every other coach page');
  assert.doesNotMatch(html,/fonts\.googleapis\.com/);
  assert.match(css,/--paper:#e8e3d9/);
  assert.match(css,/--ink:#161916/);

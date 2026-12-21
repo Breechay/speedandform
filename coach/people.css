@@ -1,0 +1,570 @@
+/*
+ * FORM Coach Console: the roster, Team and the athlete page.
+ * One file for these three. Colours come from the tokens in workspace-light.css.
+ * Laws it answers to: flat tiles, few dividers, one thin hero number at most,
+ * faces in colour with a FORM-blue ring, rows separated by space.
+ */
+
+/* Faces ------------------------------------------------------------------ */
+.face {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  overflow: hidden;
+  flex: 0 0 auto;
+  width: var(--face, 38px);
+  height: var(--face, 38px);
+  border-radius: 50%;
+  background: var(--coach-surface);
+  color: var(--coach-secondary);
+  font-size: calc(var(--face, 38px) * .36);
+  font-weight: 500;
+  /* 2px of page, then the ring. */
+  box-shadow: 0 0 0 2px var(--coach-paper), 0 0 0 3.5px var(--coach-accent);
+}
+.face--plain { box-shadow: 0 0 0 2px var(--coach-paper), 0 0 0 3.5px var(--coach-line-strong); }
+.face img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: var(--px, 50%) var(--py, 35%);
+  /* The framing chosen in the photo editor, closeness included. */
+  transform: scale(var(--pz, 1));
+  transform-origin: var(--px, 50%) var(--py, 35%);
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+.face img.has-photo { opacity: 1; }
+
+/* Shell ------------------------------------------------------------------ */
+.view.ccApp { display: grid; }
+body.coach-page--athletes:has(.ccApp),
+body.coach-page--programming { overflow: auto; }
+body:has(.ccApp) > .mark,
+body:has(.ccApp) > .stamp,
+body:has(.ccApp) > .viewAs,
+body:has(.ccApp) > .navSet,
+body:has(.ccApp) > .plToggle,
+body:has(.ccApp) > .grain { display: none !important; }
+.plPanel:not(.on), .sheet:not(.on), .drawer:not(.on) { visibility: hidden; box-shadow: none !important; }
+.srOnly {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+.textButton {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--coach-accent);
+  font: 500 13.5px/1.3 var(--coach-font);
+  text-decoration: none;
+  cursor: pointer;
+}
+.textButton:hover { color: var(--coach-accent-deep); text-decoration: underline; text-underline-offset: 4px; }
+
+.ccApp,
+.withRail {
+  display: grid;
+  grid-template-columns: 268px minmax(0, 1fr);
+  min-height: 100vh;
+  background: var(--coach-paper);
+  color: var(--coach-ink);
+  font-family: var(--coach-font);
+}
+.ccApp.railCollapsed { grid-template-columns: 80px minmax(0, 1fr); }
+.ccWorkspace { min-width: 0; padding: 0 40px 88px; }
+.ccContent { max-width: 1180px; margin: 0 auto; }
+.ccContent > .coachSiteNav { min-height: 72px; margin: 0 0 20px -13px; }
+
+/* Roster ----------------------------------------------------------------- */
+.ccRail {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  padding: 0 10px 12px 16px;
+  background: var(--coach-paper);
+  border-right: 1px solid var(--coach-line);
+}
+.ccBrand { display: flex; align-items: center; justify-content: space-between; flex: 0 0 72px; padding: 0 6px; }
+.ccBrand a { color: var(--coach-ink); font-size: 16px; font-weight: 640; letter-spacing: -.015em; text-decoration: none; }
+.ccBrand button { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; color: var(--coach-secondary); }
+.ccBrand button:hover { background: var(--coach-surface); color: var(--coach-ink); }
+.ccRosterSearch { flex: 0 0 auto; padding: 0 6px 12px; }
+.ccRosterSearch input {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--coach-surface);
+  color: var(--coach-ink);
+  font: 400 14px/1.3 var(--coach-font);
+}
+.ccRosterSearch input::placeholder { color: var(--coach-secondary); opacity: 1; }
+.ccRoster { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 16px; scrollbar-width: thin; scrollbar-color: var(--coach-line-strong) transparent; }
+.ccRoster.noneFound::after { content: "No one by that name."; display: block; padding: 12px 8px; color: var(--coach-secondary); font-size: 14px; }
+.ccGroup + .ccGroup { margin-top: 10px; }
+.ccGroup > summary {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 0 8px;
+  background: var(--coach-paper);
+  color: var(--coach-secondary);
+  font-size: 13px;
+  font-weight: 560;
+  list-style: none;
+  cursor: pointer;
+}
+.ccGroup > summary::-webkit-details-marker { display: none; }
+.ccGroup > summary span { font-weight: 420; }
+.ccGroup > summary::after {
+  content: "";
+  width: 6px; height: 6px;
+  margin-left: auto;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(-45deg);
+  transition: transform .16s ease;
+}
+.ccGroup[open] > summary::after { transform: rotate(45deg); }
+.ccGroup > summary:hover { color: var(--coach-ink); }
+.ccAthlete {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--coach-ink);
+  text-align: left;
+  cursor: pointer;
+}
+.ccAthlete[hidden] { display: none; }
+.ccAthlete:hover, .ccAthlete.active { background: var(--coach-surface); }
+.ccAthlete:hover .face, .ccAthlete.active .face { box-shadow: 0 0 0 2px var(--coach-surface), 0 0 0 3.5px var(--coach-accent); }
+.ccAthlete:hover .face--plain, .ccAthlete.active .face--plain { background: var(--coach-paper); box-shadow: 0 0 0 2px var(--coach-surface), 0 0 0 3.5px var(--coach-line-strong); }
+.ccAthlete__words { min-width: 0; }
+.ccAthlete b { display: block; overflow: hidden; font-size: 14.5px; font-weight: 540; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
+.ccAthlete small { display: block; overflow: hidden; margin-top: 1px; color: var(--coach-secondary); font-size: 12.5px; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
+.ccAthlete small em { color: var(--coach-accent); font-style: normal; font-weight: 560; }
+.ccAthlete.ccDragging { opacity: .4; }
+.ccAthlete.ccDropBefore { box-shadow: inset 0 2px 0 var(--coach-accent); }
+.ccAthlete.ccDropAfter { box-shadow: inset 0 -2px 0 var(--coach-accent); }
+
+.ccRailUtilities { flex: 0 0 auto; display: grid; gap: 2px; padding-top: 10px; }
+.ccRailUtilities > * { width: 100%; }
+.ccRailAction, .ccAccount summary {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--coach-secondary);
+  font: 450 13.5px/1.3 var(--coach-font);
+  list-style: none;
+  cursor: pointer;
+}
+.ccAccount summary::-webkit-details-marker { display: none; }
+.ccRailAction:hover, .ccAccount summary:hover { background: var(--coach-surface); color: var(--coach-ink); }
+
+.ccRail svg, .ccWeekNav svg, .ccOpsDialogTools svg, .ccAccountModalHead svg {
+  width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+}
+
+.railCollapsed .ccBrand { justify-content: center; padding: 0; }
+.railCollapsed .ccBrand a, .railCollapsed .ccRosterSearch, .railCollapsed .ccAthlete__words, .railCollapsed .ccGroup > summary,
+.railCollapsed .ccRailUtilities span { display: none; }
+.railCollapsed .ccAthlete { grid-template-columns: 38px; justify-content: center; }
+.railCollapsed .ccRailAction, .railCollapsed .ccAccount summary { justify-content: center; }
+
+/* Team ------------------------------------------------------------------- */
+.tmHead { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; }
+.tmHead h1, .ccMast h1 { margin: 0; font-size: 38px; font-weight: 440; line-height: 1.1; letter-spacing: -.032em; }
+.tmBlock { margin-top: 40px; }
+.tmBlock h2, .ccCard h2 { margin: 0; color: var(--coach-ink); font-size: 16px; font-weight: 600; line-height: 1.3; letter-spacing: -.01em; }
+.tmQuiet { margin: 12px 0 0; color: var(--coach-secondary); font-size: 15px; line-height: 1.5; }
+.tmLook { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; margin-top: 16px; }
+.tmPerson {
+  --face: 44px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  min-height: 76px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--coach-surface);
+  text-align: left;
+  cursor: pointer;
+}
+.tmPerson .face { box-shadow: 0 0 0 2px var(--coach-surface), 0 0 0 3.5px var(--coach-accent); }
+.tmPerson .face--plain { background: var(--coach-paper); }
+.tmPerson:hover b, .tmCore__row:hover b { color: var(--coach-accent-deep); }
+.tmPerson b { display: block; font-size: 15px; font-weight: 580; }
+.tmPerson small { display: block; margin-top: 2px; color: var(--coach-secondary); font-size: 13.5px; line-height: 1.4; }
+
+.tmCore { margin: 14px -12px 0; }
+.tmCore__head, .tmCore__row {
+  display: grid;
+  grid-template-columns: minmax(170px, 1.25fr) minmax(120px, 1fr) minmax(90px, .7fr) minmax(150px, 1.35fr) minmax(110px, .8fr);
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  padding: 0 12px;
+}
+.tmCore__head { min-height: 28px; color: var(--coach-secondary); font-size: 12.5px; }
+.tmCore__row { min-height: 60px; border-radius: 12px; font-size: 14.5px; line-height: 1.35; text-align: left; cursor: pointer; }
+.tmCore__row:hover { background: var(--coach-surface); }
+.tmCore__row:hover .face { box-shadow: 0 0 0 2px var(--coach-surface), 0 0 0 3.5px var(--coach-accent); }
+.tmCore__row > span { min-width: 0; }
+.tmCore__row small { display: block; color: var(--coach-secondary); font-size: 12.5px; }
+.tmCore__who { display: flex; align-items: center; gap: 14px; }
+.tmCore__who b { overflow: hidden; font-weight: 540; text-overflow: ellipsis; white-space: nowrap; }
+
+.tmChanges { display: grid; gap: 22px; margin: 18px 0 14px; padding: 0; list-style: none; }
+.tmChanges li { display: grid; grid-template-columns: 78px minmax(0, 1fr) auto; align-items: start; gap: 18px; }
+.tmFaces { --face: 30px; display: flex; padding: 3px 0 0 3px; }
+.tmFaces .face + .face { margin-left: -8px; }
+.tmChanges p { max-width: 68ch; margin: 0; font-size: 15px; line-height: 1.5; }
+.tmChanges p i { color: var(--coach-secondary); font-style: normal; }
+.tmChanges small { display: block; margin-top: 3px; color: var(--coach-secondary); font-size: 13px; }
+.tmChanges time { padding-top: 2px; color: var(--coach-secondary); font-size: 13px; white-space: nowrap; }
+
+/* The athlete ------------------------------------------------------------ */
+.ccMast { --face: 72px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 22px; padding: 4px 0 0 4px; }
+.ccMastFace { display: block; border-radius: 50%; line-height: 0; }
+.ccMastFace:hover .face { box-shadow: 0 0 0 2px var(--coach-paper), 0 0 0 4.5px var(--coach-accent-deep); }
+.ccMast .face { line-height: 1; }
+.ccMast p { margin: 6px 0 0; color: var(--coach-secondary); font-size: 15px; line-height: 1.4; }
+.ccRecordTools { display: flex; align-items: center; gap: 18px; color: var(--coach-secondary); font-size: 13px; }
+
+.ccPanelGrid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(260px, 1fr); gap: 44px 56px; margin-top: 36px; }
+.ccWeek { grid-column: 1 / -1; }
+.ccMain, .ccSide { display: grid; align-content: start; gap: 40px; min-width: 0; }
+.ccCard > header { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+.ccCard > header > span { color: var(--coach-secondary); font-size: 13px; }
+
+.ccWeekHeading { display: flex; align-items: center; gap: 14px; }
+.ccWeekHeading > div { display: flex; align-items: baseline; gap: 10px; }
+.ccWeekHeading p { margin: 0; color: var(--coach-secondary); font-size: 14px; }
+.ccWeekNav { display: flex; gap: 2px; }
+.ccWeekNav button { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; color: var(--coach-accent); }
+.ccWeekNav button:hover:not(:disabled) { background: var(--coach-surface); }
+.ccWeekNav button:disabled { opacity: .3; cursor: default; }
+.ccQuiet { color: var(--coach-accent); font-size: 13.5px; font-weight: 500; text-decoration: none; }
+.ccQuiet:hover { color: var(--coach-accent-deep); text-decoration: underline; text-underline-offset: 4px; }
+.ccRelationshipWeek p { max-width: 60ch; color: var(--coach-secondary); font-size: 15px; line-height: 1.55; }
+
+/* Seven flat tiles. A day with work is filled; an open day is only its date. */
+.ccDays { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
+.ccDay { display: flex; flex-direction: column; min-height: 132px; padding: 13px 13px 12px; border-radius: 14px; background: var(--coach-surface); }
+.ccDay.open { background: none; box-shadow: inset 0 0 0 1px var(--coach-line); }
+.ccDayName { display: flex; justify-content: space-between; margin-bottom: 12px; color: var(--coach-secondary); font-size: 13px; line-height: 1.2; }
+.ccDayName b { font-weight: 450; }
+.ccDay.today .ccDayName { color: var(--coach-accent); }
+.ccDay.today .ccDayName span, .ccDay.today .ccDayName b { font-weight: 640; }
+.ccSession { display: block; width: 100%; padding: 0; background: none; color: var(--coach-ink); text-align: left; overflow-wrap: anywhere; }
+.ccSession + .ccSession, .ccSession + .ccOpsEvent { margin-top: 11px; }
+button.ccSession { cursor: pointer; }
+button.ccSession:hover .ccSession__title { color: var(--coach-accent-deep); }
+.ccSession__title { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; font-size: 14.5px; font-weight: 480; line-height: 1.32; }
+.ccSession.quality .ccSession__title { color: var(--coach-accent-deep); font-weight: 620; }
+.ccSession.long .ccSession__title { font-weight: 620; }
+.ccSession.lift .ccSession__title { color: var(--coach-secondary); font-weight: 450; }
+.ccSession__meta { display: block; margin-top: 2px; color: var(--coach-secondary); font-size: 12.5px; }
+.ccHeld { margin-top: 10px; color: var(--coach-warn); font-size: 12.5px; }
+.ccOpsEvent { color: var(--coach-secondary); font-size: 12.5px; line-height: 1.4; text-decoration: none; }
+.ccOpsEvent time, .ccOpsEvent strong, .ccOpsEvent small { display: block; font-size: 12.5px; font-weight: 450; }
+
+.fold4 { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
+.fold4.open { display: block; }
+
+/* Who this is, in a short list. */
+.ccFacts dl { display: grid; gap: 14px; margin: 0; }
+.ccFacts dt { color: var(--coach-secondary); font-size: 13px; line-height: 1.35; }
+.ccFacts dd { margin: 1px 0 0; font-size: 15.5px; line-height: 1.4; }
+.ccFunctional p { margin: 10px 0 0; color: var(--coach-ink); font-size: 15px; line-height: 1.55; }
+.ccFunctional .fold4 { margin-top: 10px; }
+.ccFunctional .fold4 p { margin: 0; }
+.ccFunctional small { display: block; margin-top: 4px; color: var(--coach-secondary); font-size: 13px; }
+
+/* Distance they own, drawn to scale. */
+.ccDistanceTop { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; }
+.ccDistanceTotal { display: flex; align-items: baseline; gap: 11px; }
+.ccDistanceTotal strong, .ccMeasureCurrent strong { color: var(--coach-ink); font-size: 60px; font-weight: 300; line-height: 1; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
+.ccDistanceTotal span, .ccPace, .ccMeasureCurrent > span { color: var(--coach-secondary); font-size: 15px; }
+.ccTrack { position: relative; height: 62px; margin: 26px 18px 0 4px; }
+.ccLine, .ccFill { position: absolute; top: 5px; left: 0; height: 6px; border-radius: 3px; }
+.ccLine { width: 100%; background: var(--coach-line); }
+.ccFill { width: var(--position); background: var(--coach-accent); }
+.ccOrigin { display: none; }
+.ccMark { position: absolute; top: 0; left: var(--position); display: flex; flex-direction: column; align-items: center; transform: translateX(-50%); }
+.ccMark::before { content: ""; width: 2px; height: 16px; border-radius: 1px; background: var(--coach-line-strong); }
+.ccMark.next::before { background: var(--coach-accent); }
+.ccMark b { margin-top: 6px; color: var(--coach-ink); font-size: 13.5px; font-weight: 500; }
+.ccMark small { color: var(--coach-secondary); font-size: 12.5px; white-space: nowrap; }
+.ccEvidence { color: var(--coach-accent); font-size: 13.5px; font-weight: 500; }
+
+.ccPhysique { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 18px 32px; }
+.ccMeasureCurrent h2 { margin-bottom: 12px; }
+.ccMeasureCurrent p { margin: 0; color: var(--coach-secondary); font-size: 15px; }
+.ccMeasureCurrent > small { display: block; margin-top: 8px; color: var(--coach-secondary); font-size: 13px; }
+.ccMeasureSide { display: grid; justify-items: start; gap: 14px; }
+.ccMeasureTrend { display: flex; gap: 22px; font-size: 14px; }
+.ccMeasureTrend small { display: block; color: var(--coach-secondary); font-size: 12.5px; }
+.ccMeasureTrend b { font-weight: 500; }
+.ccAddReading { min-height: 32px; color: var(--coach-accent); font-size: 13.5px; font-weight: 500; }
+.ccMeasureDetails { color: var(--coach-secondary); font-size: 13px; }
+.ccMeasureDetails summary { cursor: pointer; }
+.ccMeasureDetails ol { display: grid; gap: 7px; margin: 10px 0 0; padding: 0; list-style: none; }
+.ccMeasureDetails li { display: grid; grid-template-columns: 56px 48px 1fr; gap: 8px; }
+.ccMeasureDetails li b { color: var(--coach-ink); font-weight: 500; }
+
+#ccNoteForm { margin-top: 14px; }
+#ccNoteBody {
+  display: block;
+  width: 100%;
+  min-height: 112px;
+  max-height: 420px;
+  padding: 15px 17px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--coach-surface);
+  color: var(--coach-ink);
+  caret-color: var(--coach-accent);
+  font: 400 16px/1.55 var(--coach-font);
+  resize: none;
+}
+#ccNoteBody::placeholder { color: var(--coach-secondary); opacity: 1; }
+#ccNoteBody:focus { outline: 2px solid var(--coach-accent); outline-offset: 0; }
+#ccNoteForm > div { display: flex; align-items: center; justify-content: flex-end; gap: 16px; margin-top: 10px; }
+#ccNoteStatus { margin-right: auto; color: var(--coach-secondary); font-size: 13px; }
+#ccNoteForm button { min-height: 40px; padding: 0 18px; border-radius: 999px; background: var(--coach-accent); color: #fff; font-size: 14px; font-weight: 540; }
+#ccNoteForm button:hover { background: var(--coach-accent-deep); }
+#ccNoteForm button:disabled { opacity: .55; }
+.ccNoteHistory { display: grid; gap: 26px; margin: 26px 0 8px; }
+.ccNoteHistory article { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 18px; }
+.ccNoteHistory time { padding-top: 2px; color: var(--coach-secondary); font-size: 13.5px; }
+.coach-page--athletes .ccNoteEntry .coachNoteProse p { font-size: 15.5px; line-height: 1.6; }
+.ccNoteEntry .fold4:not(.open) + .textButton { margin-top: 4px; }
+
+.ccTodoHead { display: flex; align-items: center; justify-content: space-between; }
+.ccTodoHead button, .ccTodoAdd button { min-height: 32px; color: var(--coach-accent); font-size: 13.5px; font-weight: 500; }
+.ccTodoRow { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: start; gap: 11px; padding: 9px 0; font-size: 15px; line-height: 1.45; cursor: pointer; }
+.ccTodoRow p { margin: 0; }
+.ccTodoRow input { width: 17px; height: 17px; margin: 2px 0 0; accent-color: var(--coach-accent); }
+.ccTodoRow time, .ccTodoEmpty { color: var(--coach-secondary); font-size: 13.5px; }
+.ccTodoEmpty { padding-top: 6px; font-size: 15px; }
+.ccTodoAdd { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-top: 10px; }
+.ccTodoAdd[hidden] { display: none; }
+.ccTodoAdd input { min-width: 0; min-height: 42px; padding: 8px 12px; border: 0; border-radius: 10px; background: var(--coach-surface); color: var(--coach-ink); font: 400 15px/1.3 var(--coach-font); }
+.ccTodoAdd input[name="body"] { grid-column: 1 / -1; }
+
+/* Loading keeps the shape it is about to fill. */
+.ccLoadWeek > i, .ccLoadNotes > i, .ccLoadNotes span { display: block; border-radius: 8px; background: var(--coach-surface); }
+.ccLoadWeek > i, .ccLoadNotes > i { width: 110px; height: 16px; }
+.ccLoadDays { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin-top: 20px; }
+.ccLoadDays span { height: 132px; border-radius: 14px; background: var(--coach-surface); }
+.ccLoadNotes span { height: 14px; margin-top: 18px; }
+.ccLoadNotes span + span { width: 62%; }
+
+/* Account and coaching calendar ----------------------------------------- */
+.ccAccount details[open]::before { content: ""; position: fixed; inset: 0; z-index: 940; background: var(--coach-dim); }
+.ccAccountMenu { display: none; }
+.ccAccount details[open] .ccAccountMenu {
+  position: fixed;
+  top: 46%;
+  left: 50%;
+  z-index: 941;
+  display: grid;
+  gap: 2px;
+  width: min(420px, calc(100vw - 32px));
+  max-height: calc(100dvh - 48px);
+  padding: 0 14px 18px;
+  overflow-y: auto;
+  border-radius: 22px;
+  background: var(--coach-paper);
+  box-shadow: var(--coach-lift);
+  transform: translate(-50%, -50%);
+}
+.ccAccountModalHead { display: flex; align-items: center; justify-content: space-between; min-height: 68px; padding: 6px 4px 0 10px; }
+.ccAccountModalHead small { display: none; }
+.ccAccountModalHead strong { font-size: 20px; font-weight: 500; letter-spacing: -.02em; }
+.ccAccountModalHead button { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: var(--coach-secondary); }
+.ccAccountSectionLabel { padding: 12px 10px 4px; color: var(--coach-secondary); font-size: 13px; }
+.ccAccountMenu > button { min-height: 44px; padding: 0 10px; border-radius: 10px; font-size: 15px; }
+.ccAccountMenu > button:hover:not(:disabled), .ccAccountModalHead button:hover { background: var(--coach-surface); }
+.ccAccountMenu > button:disabled { opacity: .45; cursor: default; }
+.ccAccountMenu > [hidden] { display: none; }
+.ccAccountState { margin: 4px 10px; color: var(--coach-secondary); font-size: 13px; line-height: 1.5; }
+
+.ccOpsDialog { width: min(1120px, calc(100vw - 40px)); max-height: calc(100dvh - 40px); padding: 0; border: 0; border-radius: 22px; background: var(--coach-paper); color: var(--coach-ink); box-shadow: var(--coach-lift); }
+.ccOpsDialog::backdrop { background: var(--coach-dim); }
+.ccOpsDialogInner { padding: 24px 26px 26px; }
+.ccOpsDialogHead { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 18px; }
+.ccOpsDialogHead h2 { margin: 0; font-size: 22px; font-weight: 480; letter-spacing: -.02em; }
+.ccOpsDialogHead p { margin: 3px 0 0; color: var(--coach-secondary); font-size: 14px; }
+.ccOpsDialogTools { display: flex; gap: 4px; }
+.ccOpsDialogTools button { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; color: var(--coach-accent); }
+.ccOpsDialogTools button:hover { background: var(--coach-surface); }
+.ccOpsCalendarAllWeek { margin-bottom: 12px; color: var(--coach-secondary); font-size: 14px; }
+.ccOpsCalendarAllWeek span { display: block; }
+.ccOpsCalendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.ccOpsCalendarDay { min-height: 180px; padding: 12px; border-radius: 14px; background: var(--coach-surface); }
+.ccOpsCalendarDate { display: flex; justify-content: space-between; margin-bottom: 12px; color: var(--coach-secondary); font-size: 13px; text-transform: capitalize; }
+.ccOpsCalendarDate b { font-weight: 450; }
+.ccOpsCalendarEvent { margin-bottom: 12px; font-size: 13px; line-height: 1.4; }
+.ccOpsCalendarEvent a { color: inherit; text-decoration: none; }
+.ccOpsCalendarEvent b { display: block; font-size: 14.5px; font-weight: 560; }
+.ccOpsCalendarEvent span, .ccOpsCalendarEvent small, .ccOpsCalendarEvent time { display: block; color: var(--coach-secondary); font-size: 13px; }
+.ccOpsCalendarEmpty, .ccOpsCalendarLegend { display: none; }
+
+/* Programming: the desk ---------------------------------------------------
+ * Its rules still live in private/graphite.css, which athletes share. These are the
+ * parts that broke the laws: caps labels, heavy numerals, lines between columns. */
+.coach-page--programming .consoleHero { padding: 26px 0 30px 4px; border: 0; }
+.coach-page--programming .consoleHero__identityHead { --face: 60px; display: flex; align-items: center; gap: 18px; }
+.coach-page--programming .consoleHero__name { font-size: 34px; font-weight: 440; letter-spacing: -.03em; }
+.coach-page--programming .consoleHero__goal { margin-top: 14px; font-size: 15px; }
+.coach-page--programming :is(.consoleRungLine__label, .consoleRungLine b, .consoleRungLine em, .consoleInstrument__label, .consoleInstrument__note,
+  .consoleInstrument__next, .consoleInstrument__next em, .consoleConfidenceHistory__latest, .consoleHero__condition, .consoleWeek__no,
+  .consoleWeek__when, .consoleWeek__now, .consoleWeek__race, .consoleWorkbench__head, .consoleWorkRow__day, .consoleDelivery span,
+  .consoleAthletePreview summary span, .consoleBlockPicker__label, .ins-when, .ins-part dt) {
+  font-family: var(--coach-font);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.coach-page--programming :is(.consoleRungLine__label, .consoleInstrument__label, .consoleInstrument__note, .consoleInstrument__next,
+  .consoleDelivery span, .consoleAthletePreview summary span, .consoleBlockPicker__label, .consoleWeek__when) {
+  color: var(--coach-secondary);
+  font-size: 13px;
+  font-weight: 450;
+}
+.coach-page--programming .consoleBlockPicker { margin: 12px 0 0; padding: 0; border: 0; }
+.coach-page--programming .consoleBlockPicker__select { border: 0; border-radius: 9px; background: var(--coach-surface); font-size: 14px; padding: 9px 11px; }
+.coach-page--programming .consoleRungLine { align-items: baseline; gap: 8px; margin-top: 14px; }
+.coach-page--programming .consoleRungLine b { font-size: 14.5px; font-weight: 540; }
+.coach-page--programming .consoleRungLine em { font-size: 13.5px; font-weight: 500; }
+.coach-page--programming .consoleInstrument b { color: var(--coach-ink); font-size: 40px; font-weight: 300; line-height: 1; letter-spacing: -.035em; }
+.coach-page--programming .consoleInstrument b i { font-weight: 400; letter-spacing: 0; }
+.coach-page--programming .consoleInstrument__unset { font-size: 24px !important; }
+.coach-page--programming .consoleCoverageRail { height: 6px; border-radius: 3px; background: var(--coach-line); }
+.coach-page--programming .consoleCoverageRail i { border-radius: 3px; background: var(--coach-accent); }
+.coach-page--programming .consoleDelivery { display: flex; flex-wrap: wrap; gap: 14px 44px; margin: 0 0 34px; padding: 0; border: 0; }
+.coach-page--programming .consoleDelivery > div { min-width: 0; padding: 0; border: 0; }
+.coach-page--programming .consoleDelivery b { display: block; margin-top: 1px; color: var(--coach-ink); font-size: 15px; font-weight: 480; }
+.coach-page--programming .consoleRunwayViewport { padding: 0 0 8px; border: 0; }
+.coach-page--programming .consoleRunway { gap: 8px; }
+.coach-page--programming .consoleWeek { min-height: 112px; padding: 13px 14px; border: 0; border-radius: 14px; background: var(--coach-surface); box-shadow: none; }
+.coach-page--programming .consoleWeek:hover { background: var(--coach-line); }
+.coach-page--programming .consoleWeek--shown { background: var(--coach-paper); box-shadow: inset 0 0 0 1.5px var(--coach-accent); }
+.coach-page--programming .consoleWeek__no { font-size: 14px; font-weight: 580; }
+.coach-page--programming .consoleWeek__when { min-height: 0; }
+.coach-page--programming .consoleWeek__now, .coach-page--programming .consoleWeek__race { min-height: 0; color: var(--coach-accent); font-size: 13px; font-weight: 560; }
+.coach-page--programming .consoleWeek :is(em, small, i):not(.consoleWeek__now):not(.consoleWeek__race) { color: var(--coach-secondary); font-family: var(--coach-font); font-size: 13px; font-weight: 420; letter-spacing: 0; text-transform: none; }
+.coach-page--programming .consoleWeek__key { font-size: 14.5px; font-weight: 480; }
+.coach-page--programming .consoleWorkbench { gap: 56px; padding: 30px 0 0; }
+.coach-page--programming .consoleWorkbench__head { margin-bottom: 10px; color: var(--coach-ink); font-size: 16px; font-weight: 600; }
+.coach-page--programming .consoleWorkbench__head span { font-weight: 420; }
+.coach-page--programming .consoleWorkbench__inspector { padding-left: 0; border: 0; }
+.coach-page--programming .consoleWorkRow { margin: 0 -12px; width: calc(100% + 24px); padding: 13px 12px; border: 0; border-radius: 12px; }
+.coach-page--programming .consoleWorkRow:hover, .coach-page--programming .consoleWorkRow--on { background: var(--coach-surface); box-shadow: none; }
+.coach-page--programming .consoleWorkRow__dose { font-size: 17px; font-weight: 520; }
+.coach-page--programming .consoleWorkRow__what { font-size: 15px; font-weight: 420; }
+.coach-page--programming .ins-what { font-size: 26px; font-weight: 460; }
+.coach-page--programming .ins-dose b { font-size: 19px; font-weight: 480; }
+.coach-page--programming .ins-actions button { border: 0; border-radius: 999px; background: var(--coach-surface); padding-inline: 17px; }
+.coach-page--programming .consoleAthletePreview { margin-top: 48px; border: 0; }
+.coach-page--programming .consoleAthletePreview summary { border: 0; }
+.coach-page--programming .consoleAthletePreview summary b { font-weight: 500; }
+.coach-page--programming .consoleAthletePreview summary em { display: none; }
+
+/* The card he photographs for an athlete. Out of the way until it is wanted. */
+.planCard > summary { margin-top: 14px; color: var(--coach-accent); font-size: 13.5px; font-weight: 500; cursor: pointer; }
+.planCard .blockShape { margin-top: 14px; border: 0; }
+.planCard .blockShape-goal { font-family: var(--coach-font); font-size: 14px; font-weight: 420; letter-spacing: 0; text-transform: none; }
+
+.coach-page--programming .consoleAddAthlete { min-height: 40px; padding: 0 10px; border: 0; border-radius: 10px; background: none; color: var(--coach-accent); font: 500 13.5px/1.3 var(--coach-font); text-align: left; }
+.coach-page--programming .consoleAddAthlete:hover { background: var(--coach-surface); }
+
+/* Programming wears the same roster -------------------------------------- */
+.coach-page--programming .withRail { min-height: calc(100vh - 72px); }
+.coach-page--programming .withRail > .ccRail { top: 72px; height: calc(100dvh - 72px); padding-top: 16px; }
+.coach-page--programming .withRail > .coachConsole { min-width: 0; padding-inline: 40px; }
+
+/* Phone ------------------------------------------------------------------ */
+@media (max-width: 1100px) {
+  .ccPanelGrid { gap: 40px 36px; }
+  .tmCore__head, .tmCore__row { grid-template-columns: minmax(150px, 1.2fr) minmax(110px, 1fr) minmax(80px, .7fr) minmax(120px, 1.1fr); }
+  .tmCore__head span:last-child, .tmCore__row > span:last-child { display: none; }
+}
+.ccRosterFold { display: none; }
+@media (max-width: 860px) {
+  .withRail > .ccRail { padding-bottom: 12px !important; }
+  .withRail > .ccRail:not(.unfolded) :is(.ccRoster, .ccRailUtilities) { display: none; }
+  .ccRosterFold { display: block; min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--coach-accent); font: 500 14px/1.3 var(--coach-font); text-align: left; }
+  .unfolded .ccRosterFold { display: none; }
+  .ccWeek > header { flex-wrap: wrap; row-gap: 4px; }
+  .ccWeekHeading { flex: 1 1 100%; }
+  .ccWeekHeading > div { flex: 1 1 auto; }
+  .ccWeekHeading :is(h2, p) { white-space: nowrap; }
+  .view.ccApp, .ccApp.railCollapsed, .withRail { display: block; }
+  .ccWorkspace { padding: 0 20px 72px; }
+  .ccContent > .coachSiteNav { min-height: 60px; margin-bottom: 10px; }
+  /* The list is the page on Team and gets out of the way once someone is open. */
+  .ccApp:not(.ccApp--team) .ccRail { display: none; }
+  .view.ccApp--team { display: flex; flex-direction: column; }
+  .ccApp--team .ccWorkspace { order: -1; padding-bottom: 28px; }
+  .ccRail, .coach-page--programming .withRail > .ccRail { position: static; height: auto; padding: 0 14px 40px; border: 0; }
+  .ccBrand, .railCollapsed .ccBrand { display: none; }
+  .ccRosterSearch, .railCollapsed .ccRosterSearch { display: block; }
+  .railCollapsed .ccAthlete__words { display: block; }
+  .railCollapsed .ccGroup > summary { display: flex; }
+  .railCollapsed .ccAthlete { grid-template-columns: 38px minmax(0, 1fr); justify-content: stretch; }
+  .ccRosterSearch input, .ccTodoAdd input { font-size: 16px; min-height: 44px; }
+  .ccRoster { overflow: visible; }
+  .ccMast { --face: 60px; grid-template-columns: auto minmax(0, 1fr); gap: 18px; }
+  .ccRecordTools { grid-column: 1 / -1; }
+  .tmHead h1, .ccMast h1 { font-size: 32px; }
+  .ccPanelGrid { grid-template-columns: minmax(0, 1fr); margin-top: 28px; }
+  /* A week reads down a phone, one day per line, never sideways. */
+  .ccDays, .ccLoadDays { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .ccDay { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: start; min-height: 0; padding: 13px 14px; }
+  .ccDay > * { grid-column: 2; }
+  .ccDay > .ccDayName { grid-column: 1; grid-row: 1 / span 6; justify-content: flex-start; gap: 6px; margin: 2px 0 0; }
+  .ccDay.open { padding-block: 9px; }
+  .ccLoadDays span { height: 46px; }
+  .tmCore__head { display: none; }
+  .tmCore__row { grid-template-columns: minmax(0, 1fr) auto; min-height: 64px; gap: 12px; }
+  .tmCore__row > span:nth-child(3), .tmCore__row > span:nth-child(4) { display: none; }
+  .tmCore__row > span:nth-child(2) { color: var(--coach-secondary); font-size: 13.5px; }
+  .tmChanges li { grid-template-columns: minmax(0, 1fr) auto; }
+  .tmFaces { display: none; }
+  .ccNoteHistory article { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .ccOpsCalendar { grid-template-columns: minmax(0, 1fr); }
+  .ccOpsCalendarDay { min-height: 0; }
+  .ccPhysique { grid-template-columns: minmax(0, 1fr); }
+  .coach-page--programming .withRail > .coachConsole { padding-inline: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .face img, .ccGroup > summary::after { transition: none; }
+}

@@ -1,3 +1,4 @@
+import { publicPortraitUrl } from '/private/portraits.mjs';
 import { supabase } from './supabase-client.js';
 import { deliveryOverviewFor } from './delivery-status.js';
 import { selfAuditSessionCopy, prescriptionPresentationIssues } from './session-editorial-standard.mjs';
@@ -116,6 +117,71 @@ export function publicationQueueForAthlete(athleteId, { members = [], groups = [
   return items;
 }
 
+// Who each athlete is on a coach surface: their face, their group, and whether
+// they are a test account. The photo is the one the app shows, read from the same
+// coach_preview_roster() the phone uses, so the two can never disagree. Groups are
+// Brice's own rosters. Every read here is supplementary: if one is unavailable the
+// Console still opens, with initials or one ungrouped list.
+export const ROSTER_GROUP_KEYS = ['core-group', 'active-group', 'strength', 'foundations'];
+const CROP_FIELDS = ['portrait_x', 'portrait_y', 'portrait_zoom', 'portrait_exposure', 'portrait_contrast', 'portrait_grade'];
+
+async function loadRosterIdentity(athleteIds) {
+  const [own, app, ...groups] = await Promise.all([
+    supabase.from('athletes').select(`id,is_test,dormant_since,portrait_path,${CROP_FIELDS.join(',')}`).in('id', athleteIds),
+    supabase.rpc('coach_preview_roster'),
+    ...ROSTER_GROUP_KEYS.map((key) => supabase.rpc('coach_roster_group', { p_key: key }))
+  ]);
+  const appPath = new Map((app.error ? [] : app.data || []).map((row) => [row.athlete_id, row.portrait_path]));
+  const groupOf = new Map();
+  groups.forEach((response, index) => {
+    if (response.error) return;
+    (response.data || []).forEach((row) => {
+      if (!groupOf.has(row.athlete_id)) groupOf.set(row.athlete_id, ROSTER_GROUP_KEYS[index]);
+    });
+  });
+  const identity = new Map();
+  (own.error ? [] : own.data || []).forEach((row) => {
+    // A photo Brice framed in the Console carries a random file name under the
+    // athlete's folder. That choice stands; otherwise the app's photo is the photo.
+    const framedHere = /^[0-9a-f-]{36}\/[0-9a-f-]{36}\.[a-z0-9]+$/i.test(row.portrait_path || '');
+    const path = framedHere ? row.portrait_path : appPath.get(row.id) || row.portrait_path || null;
+    const crop = path === row.portrait_path
+      ? Object.fromEntries(CROP_FIELDS.map((field) => [field, row[field]]))
+      : Object.fromEntries(CROP_FIELDS.map((field) => [field, null]));
+    identity.set(row.id, {
+      ...crop, portrait_path: path,
+      is_test: row.is_test === true,
+      dormant_since: row.dormant_since || null
+    });
+  });
+  return { identity, groupOf, grouped: groups.some((response) => !response.error) };
+}
+
+// The coach's front page: who needs a look, how Core is doing, and what was
+// changed in the plans this week. Each part stands alone, and a part that could
+// not be read says so (null) instead of rendering as an empty, reassuring list.
+export async function loadTeamRead() {
+  const [core, quiet] = await Promise.all([supabase.rpc('coach_core_read'), supabase.rpc('coach_gone_quiet_v1')]);
+  return { core: core.error ? null : core.data, quiet: quiet.error ? null : quiet.data };
+}
+
+// Strength days live beside the running plan, not inside it. A week that shows only
+// planned_sessions tells the coach an athlete is resting on the day they lift.
+export async function loadStrengthWeek(athleteId, from, to) {
+  const { data, error } = await supabase.rpc('coach_preview_strength_days', {
+    p_athlete_id: athleteId, p_from: from, p_to: to
+  });
+  return error ? null : data?.days || [];
+}
+
+export async function loadPlanChanges(days = 7) {
+  const since = new Date(Date.now() - days * 86400000).toISOString();
+  const { data, error } = await supabase.from('planned_session_versions')
+    .select('id,athlete_id,planned_session_id,version_number,title,change_reason,created_at')
+    .gte('created_at', since).order('created_at', { ascending: false }).limit(1000);
+  return error ? null : data || [];
+}
+
 export async function loadCoachRoster(coachMemberships) {
   const athleteIds = coachMemberships.map((item) => item.athlete_id);
   if (!athleteIds.length) return [];
@@ -123,7 +189,7 @@ export async function loadCoachRoster(coachMemberships) {
     attentionResponse, markResponse, checkpointResponse, confidenceResponse,
     ownedResponse, preferenceResponse, athleteMembershipResponse, inviteResponse,
     assignmentResponse, blockResponse, formReceiptResponse, forgeReceiptResponse,
-    strengthMembersResponse, strengthGroupsResponse, draftBlocksResponse
+    strengthMembersResponse, strengthGroupsResponse, draftBlocksResponse, who
   ] = await Promise.all([
     supabase.from('coach_attention').select('*').in('athlete_id', athleteIds)
       .order('priority').order('occurred_at', { ascending: false, nullsFirst: false }),
@@ -154,7 +220,8 @@ export async function loadCoachRoster(coachMemberships) {
       .in('athlete_id', athleteIds),
     supabase.from('coach_strength_groups').select('group_key,title,status,program_digest'),
     supabase.from('training_blocks').select('athlete_id,name,status,starts_on')
-      .in('athlete_id', athleteIds).eq('status', 'draft')
+      .in('athlete_id', athleteIds).eq('status', 'draft'),
+    loadRosterIdentity(athleteIds)
   ]);
   [
     attentionResponse, markResponse, checkpointResponse, confidenceResponse, ownedResponse,
@@ -167,8 +234,13 @@ export async function loadCoachRoster(coachMemberships) {
   const rows = coachMemberships.map((membership) => {
     const items = attention.filter((item) => item.athlete_id === membership.athlete_id);
     const athlete = membership.athletes;
+    const face = who.identity.get(membership.athlete_id) || {};
     return {
       ...athlete,
+      ...face,
+      is_test: face.is_test === true || /-fixture$/.test(athlete?.slug || ''),
+      roster_group: who.groupOf.get(membership.athlete_id) || null,
+      roster_grouped: who.grouped,
       membership,
       attention: items,
       publicationQueue: publicationQueueForAthlete(membership.athlete_id, {
@@ -206,16 +278,17 @@ export async function loadCoachRoster(coachMemberships) {
     && ['42P01', 'PGRST205'].includes(preferenceResponse.error.code);
   if (preferenceResponse.error && !preferenceMissing) throw preferenceResponse.error;
   const preference = preferenceResponse.data || null;
-  if (!preference) return rows;
+  if (!preference) return signPortraits(rows);
   const hidden = new Set(preference.hidden_athlete_ids || []);
   const visible = rows.filter((row) => !hidden.has(row.id));
   const position = new Map((preference.roster_order || []).map((id, index) => [id, index]));
-  return visible.sort((a, b) => (position.get(a.id) ?? 999) - (position.get(b.id) ?? 999)
+  visible.sort((a, b) => (position.get(a.id) ?? 999) - (position.get(b.id) ?? 999)
     || a.first_name.localeCompare(b.first_name));
   // Roster order is stable. Attention sorts the queue, never the navigation:
   // tabs that rearrange themselves whenever an exception opens or closes teach
   // the coach that position means nothing, and the position is how you find
   // someone. The attention is shown on the tab instead of moving it.
+  return signPortraits(visible);
 }
 
 export async function loadConsolePreferences() {
@@ -297,8 +370,8 @@ export function rungFor(session, mark) {
   return { rung: match, first: nothingEarnedYet };
 }
 
-export async function loadCoachBench(coachMemberships) {
-  const roster = await loadCoachRoster(coachMemberships);
+export async function loadCoachBench(coachMemberships, known = null) {
+  const roster = known || await loadCoachRoster(coachMemberships);
   if (!roster.length) return [];
   const athleteIds = roster.map((entry) => entry.id);
   const today = new Date().toISOString().slice(0, 10);
@@ -412,8 +485,7 @@ export async function loadCoachBench(coachMemberships) {
       .sort((a, b) => a.position - b.position)
   }));
 
-  const signed = await signPortraits(roster);
-  return signed.map((entry) => {
+  return roster.map((entry) => {
     const block = (blocksResponse.data || []).find((item) => item.athlete_id === entry.id) || null;
     const currentWeek = currentWeekFor(entry.id);
     const mine = sessions.filter((session) => session.week_id === currentWeek?.id)
@@ -574,6 +646,11 @@ export async function loadAthleteRecord(athleteId, { coach = false, blockId = nu
     );
   }
 
+  // One number for the distance someone owns. The stored figure drifts the moment
+  // anything is filed, and it had: Programming and the athlete page disagreed.
+  const ownedRead = coach
+    ? supabase.from('athlete_continuous_owned').select('owned_mi').eq('athlete_id', athleteId).maybeSingle()
+    : null;
   const responses = await Promise.all(queries);
   // The Forge receipt read is supplementary evidence: if it is unavailable the record
   // must still load, so its error is not fatal (it renders as no receipts).
@@ -612,6 +689,10 @@ export async function loadAthleteRecord(athleteId, { coach = false, blockId = nu
     gates: result(gatesResponse.data, gatesResponse.error).filter((item) => item.mark_id === mark.id),
     evidence_surface_requirement: mark.evidence_surface_requirement || 'any'
   }));
+
+  const primaryMark = marks.find((mark) => mark.is_primary) || marks[0] || null;
+  const owned = ownedRead ? await ownedRead : null;
+  if (primaryMark && owned && !owned.error && owned.data?.owned_mi != null) primaryMark.current_value = Number(owned.data.owned_mi);
 
   const task = taskResponse?.data || null;
   const { data: availableBlocks, error: blockListError } = await supabase.from('training_blocks')
@@ -677,7 +758,7 @@ export async function loadAthleteRecord(athleteId, { coach = false, blockId = nu
     marks,
     paceBands: result(paceBandsResponse.data, paceBandsResponse.error),
     observations: result(observationsResponse.data, observationsResponse.error),
-    primaryMark: marks.find((mark) => mark.is_primary) || marks[0] || null,
+    primaryMark,
     movementReads: result(movementResponse.data, movementResponse.error),
     support: supportResponse.data,
     supportItems: result(supportItemsResponse.data, supportItemsResponse.error),
@@ -925,9 +1006,7 @@ export async function signPortraits(athletes) {
     return held && held.expires - now > PORTRAIT_RESIGN_WITHIN * 1000 ? held.url : null;
   };
   const paths = [...new Set(athletes.map((athlete) => athlete.portrait_path).filter(Boolean))];
-  // Site-owned roster photos are public assets, not private Storage keys.
-  const siteAsset = (path) => /^\/assets\/athletes\/[a-z0-9][a-z0-9._-]*$/.test(path);
-  const wanted = paths.filter((path) => !siteAsset(path) && !fresh(path));
+  const wanted = paths.filter((path) => !publicPortraitUrl(path) && !fresh(path));
   if (wanted.length) {
     const { data, error } = await supabase.storage.from('athlete-portraits')
       .createSignedUrls(wanted, PORTRAIT_SIGNED_FOR);
@@ -937,7 +1016,7 @@ export async function signPortraits(athletes) {
       });
     }
   }
-  const byPath = new Map(paths.map((path) => [path, siteAsset(path) ? path : fresh(path)]).filter(([, url]) => url));
+  const byPath = new Map(paths.map((path) => [path, publicPortraitUrl(path) || fresh(path)]).filter(([, url]) => url));
   // A pointer that exists and could not be signed is not the same state as no
   // photograph. The monogram is drawn for both, but only one of them is a fault.
   return athletes.map((athlete) => ({

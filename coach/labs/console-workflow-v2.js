@@ -6,12 +6,8 @@ const state = {
   athletes: new Map(),
   weekRows: new Map(),
   todos: new Map(),
-  tallies: new Map(),
-  currentSlug: null,
-  athleteWeekOffset: 0,
   calendarWeekOffset: 0,
   tablesReady: true,
-  tallyReady: true,
   scheduled: false
 };
 
@@ -91,19 +87,6 @@ async function loadTodos(athleteId) {
   return rows;
 }
 
-async function loadTally(athleteId, start) {
-  const key = `${athleteId}:${start}`;
-  if (state.tallies.has(key)) return state.tallies.get(key);
-  const { data, error } = await supabase.from('coach_week_tallies').select('*')
-    .eq('athlete_id', athleteId).eq('week_starts_on', start).eq('metric', 'running_days').maybeSingle();
-  if (error) {
-    if (relationMissing(error)) { state.tallyReady = false; return null; }
-    throw error;
-  }
-  state.tallies.set(key, data || null);
-  return data || null;
-}
-
 function itemMarkup(item) {
   const content = `<time>${escapeHtml(timeWord(item.time_local) || 'All week')}</time><strong>${escapeHtml(item.title)}</strong>
     ${item.location ? `<small>${escapeHtml(item.location)}</small>` : ''}<small>${escapeHtml(sourceName(item.source))}</small>`;
@@ -112,37 +95,21 @@ function itemMarkup(item) {
     : `<div class="ccOpsEvent" data-source="${escapeHtml(item.source)}" data-kind="${escapeHtml(item.kind)}">${content}</div>`;
 }
 
-async function paintAthleteWeek(slug) {
+// Appointments sit inside the plan's own week. They never replace it: this used to
+// redraw four athletes' weeks from the calendar alone, and when the calendar went
+// quiet in September their published training disappeared with it.
+async function paintAppointments(slug) {
   if (!OPERATING.includes(slug)) return;
   const section = document.querySelector('.ccWeek');
   const athlete = state.athletes.get(slug);
-  if (!section || !athlete) return;
-  const start = isoLocal(weekMonday(state.athleteWeekOffset));
-  const token = `${slug}:${start}`;
-  if (section.dataset.opsWeek === token) return;
-  const rows = (await loadWeek(start)).filter((row) => row.athlete_id === athlete.id);
-  if (!state.tablesReady || activeSlug() !== slug) return;
-  const standing = rows.filter((row) => !row.scheduled_on);
-  const today = isoLocal(new Date());
-  const days = Array.from({ length: 7 }, (_, i) => {
-    const date = addDays(start, i);
-    const items = rows.filter((row) => row.scheduled_on === date);
-    return `<div class="ccDay ccOpsDay${date === today ? ' today' : ''}"><div class="ccDayName"><span>${dayWord(date)}</span><b>${Number(date.slice(8))}</b></div>
-      ${items.length ? items.map(itemMarkup).join('') : '<div class="ccOpsCalendarEmpty">—</div>'}</div>`;
-  }).join('');
-  section.dataset.opsWeek = token;
-  section.classList.add('ccOpsWeek');
-  section.innerHTML = `<header><div class="ccWeekHeading"><div><h2>${state.athleteWeekOffset === 0 ? 'This week' : 'Week'}</h2><p>${escapeHtml(rangeLabel(start))}</p></div>
-      <nav class="ccWeekNav"><button type="button" data-ops-week="-1" aria-label="Previous week">←</button><button type="button" data-ops-week="1" aria-label="Next week">→</button></nav></div>
-      <button class="ccQuiet" type="button" data-open-coaching-calendar>Coaching calendar</button></header>
-    ${standing.length ? `<div class="ccOpsAllWeek"><b>All week</b><span>${standing.map((row) => `${escapeHtml(row.title)}${row.duration_minutes ? ` · ${row.duration_minutes} min` : ''}`).join(' · ')}</span><small>${standing.map((row) => sourceName(row.source)).join(' · ')}</small></div>` : ''}
-    <div class="ccDays">${days}</div><div class="ccOpsWeekSource">Calendar appointments are logistics. FORM work stays FORM-authored.</div>`;
-  section.querySelectorAll('[data-ops-week]').forEach((button) => button.addEventListener('click', () => {
-    state.athleteWeekOffset += Number(button.dataset.opsWeek);
-    section.removeAttribute('data-ops-week');
-    paintAthleteWeek(slug).catch(console.error);
-  }));
-  section.querySelector('[data-open-coaching-calendar]')?.addEventListener('click', openCalendar);
+  const first = section?.querySelector('.ccDay[data-date]')?.dataset.date;
+  if (!section || !athlete || !first || section.dataset.appointments === first) return;
+  section.dataset.appointments = first;
+  const rows = (await loadWeek(first)).filter((row) => row.athlete_id === athlete.id);
+  if (!state.tablesReady || activeSlug() !== slug || !section.isConnected) return;
+  rows.filter((row) => row.scheduled_on).forEach((row) => {
+    section.querySelector(`.ccDay[data-date="${row.scheduled_on}"]`)?.insertAdjacentHTML('beforeend', itemMarkup(row));
+  });
 }
 
 async function paintTodos(slug) {
@@ -152,14 +119,14 @@ async function paintTodos(slug) {
   let panel = document.querySelector('.ccTodoPanel');
   if (!panel) {
     panel = document.createElement('section');
-    panel.className = 'ccTodoPanel';
-    notes.parentNode.insertBefore(panel, notes);
+    panel.className = 'ccCard ccTodoPanel';
+    (document.querySelector('.ccSide') || notes.parentNode).append(panel);
   }
   if (panel.dataset.athlete === athlete.id) return;
   const rows = await loadTodos(athlete.id);
   if (!state.tablesReady || activeSlug() !== slug) return;
   panel.dataset.athlete = athlete.id;
-  panel.innerHTML = `<div class="ccTodoHead"><h2>Tasks</h2><button type="button" data-todo-add>＋ Add</button></div>
+  panel.innerHTML = `<div class="ccTodoHead"><h2>Tasks</h2><button type="button" data-todo-add>Add</button></div>
     <div class="ccTodoRows">${rows.length ? rows.map((row) => `<label class="ccTodoRow"><input type="checkbox" data-todo-done="${escapeHtml(row.id)}"><p>${escapeHtml(row.body)}</p>${row.due_on ? `<time>${escapeHtml(new Date(`${row.due_on}T12:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }))}</time>` : '<span></span>'}</label>`).join('') : '<div class="ccTodoEmpty">Nothing waiting.</div>'}</div>
     <form class="ccTodoAdd" hidden><input name="body" maxlength="240" placeholder="What do you need to remember?" required><input name="due" type="date" aria-label="Due date"><button type="submit">Keep</button></form>`;
 
@@ -185,39 +152,6 @@ async function paintTodos(slug) {
     panel.removeAttribute('data-athlete');
     paintTodos(slug).catch(console.error);
   });
-}
-
-async function paintConsistency(slug) {
-  if (!['natalie', 'valerie'].includes(slug)) return;
-  const athlete = state.athletes.get(slug);
-  const card = document.querySelector(slug === 'natalie' ? '.ccConsistency' : '.ccBaseline');
-  if (!athlete || !card) return;
-  const start = isoLocal(weekMonday());
-  const token = `${athlete.id}:${start}`;
-  if (card.dataset.opsTally === token) return;
-  const tally = await loadTally(athlete.id, start);
-  if (!state.tallyReady || activeSlug() !== slug) return;
-  card.dataset.opsTally = token;
-  if (slug === 'natalie') {
-    const number = card.querySelector('.ccConsistencyDose strong'); if (number) number.textContent = '10';
-    const unit = card.querySelector('.ccConsistencyDose span'); if (unit) unit.innerHTML = 'min<br>per run';
-  }
-  card.querySelector('.ccConsistencyOps')?.remove();
-  const value = tally?.value ?? null;
-  const fact = slug === 'natalie'
-    ? 'Coach-supplied baseline: about 4 mi outdoors with stops · 6 mi treadmill is separate evidence.'
-    : '400 m easy practice · continuous running baseline still to establish.';
-  card.insertAdjacentHTML('beforeend', `<div class="ccConsistencyOps"><div class="ccConsistencyOpsHead"><strong>${slug === 'natalie' ? '10 min practice' : '400 m practice'}</strong><span>${escapeHtml(rangeLabel(start))} · ${value == null ? 'total not entered' : `${value} running day${value === 1 ? '' : 's'}`}</span></div>
-    <div class="ccConsistencyChoices">${Array.from({ length: 8 }, (_, n) => `<button type="button" data-days="${n}" class="${value != null && n <= value ? 'on' : ''}" aria-pressed="${value === n}">${n}</button>`).join('')}</div><div class="ccConsistencyFact">${escapeHtml(fact)}</div></div>`);
-  card.querySelectorAll('[data-days]').forEach((button) => button.addEventListener('click', async () => {
-    const value = Number(button.dataset.days);
-    card.querySelectorAll('[data-days]').forEach((node) => { node.disabled = true; });
-    const { error } = await supabase.from('coach_week_tallies').upsert({ athlete_id: athlete.id, week_starts_on: start, metric: 'running_days', value, updated_at: new Date().toISOString() }, { onConflict: 'athlete_id,week_starts_on,metric' });
-    if (error) return;
-    state.tallies.delete(token);
-    card.removeAttribute('data-ops-tally');
-    paintConsistency(slug).catch(console.error);
-  }));
 }
 
 function ensureCalendarDialog() {
@@ -286,23 +220,43 @@ function collapseIcon() {
 }
 
 async function persistRoster(roster) {
+  const slugs = [...roster.querySelectorAll('.ccAthlete[data-slug]')].map((node) => node.dataset.slug);
+  window.dispatchEvent(new CustomEvent('form:roster-order', { detail: slugs }));
   await hydrateAthletes();
-  const ids = [...roster.querySelectorAll('.ccAthlete[data-slug]')].map((node) => state.athletes.get(node.dataset.slug)?.id).filter(Boolean);
+  const ids = slugs.map((slug) => state.athletes.get(slug)?.id).filter(Boolean);
   if (ids.length) await saveConsolePreferences({ roster_order: ids });
 }
+// One set of listeners on the list, not five on every person. A drag reorders
+// within a group; which group someone is in is a coaching decision, not a drop.
 function bindDrag() {
   const roster = document.querySelector('.ccRoster');
   if (!roster || roster.dataset.dragBound) return;
   roster.dataset.dragBound = '1';
   let moving = null;
-  roster.querySelectorAll('.ccAthlete[data-slug]').forEach((item) => {
-    item.draggable = true;
-    item.addEventListener('dragstart', (event) => { moving = item; item.classList.add('ccDragging'); event.dataTransfer.effectAllowed = 'move'; });
-    item.addEventListener('dragend', () => { roster.querySelectorAll('.ccAthlete').forEach((node) => node.classList.remove('ccDragging', 'ccDropBefore', 'ccDropAfter')); moving = null; });
-    item.addEventListener('dragover', (event) => { if (!moving || moving === item) return; event.preventDefault(); const before = event.clientY < item.getBoundingClientRect().top + item.offsetHeight / 2; item.classList.toggle('ccDropBefore', before); item.classList.toggle('ccDropAfter', !before); });
-    item.addEventListener('dragleave', () => item.classList.remove('ccDropBefore', 'ccDropAfter'));
-    item.addEventListener('drop', (event) => { if (!moving || moving === item) return; event.preventDefault(); const before = event.clientY < item.getBoundingClientRect().top + item.offsetHeight / 2; roster.insertBefore(moving, before ? item : item.nextSibling); persistRoster(roster).catch(console.error); });
+  const rowOf = (event) => event.target.closest?.('.ccAthlete[data-slug]');
+  const before = (event, row) => event.clientY < row.getBoundingClientRect().top + row.offsetHeight / 2;
+  const clear = () => roster.querySelectorAll('.ccDropBefore, .ccDropAfter').forEach((node) => node.classList.remove('ccDropBefore', 'ccDropAfter'));
+  roster.addEventListener('dragstart', (event) => {
+    moving = rowOf(event);
+    if (!moving) return;
+    moving.classList.add('ccDragging');
+    event.dataTransfer.effectAllowed = 'move';
   });
+  roster.addEventListener('dragover', (event) => {
+    const row = rowOf(event);
+    if (!moving || !row || row === moving || row.parentElement !== moving.parentElement) return;
+    event.preventDefault();
+    clear();
+    row.classList.add(before(event, row) ? 'ccDropBefore' : 'ccDropAfter');
+  });
+  roster.addEventListener('drop', (event) => {
+    const row = rowOf(event);
+    if (!moving || !row || row === moving || row.parentElement !== moving.parentElement) return;
+    event.preventDefault();
+    row.parentElement.insertBefore(moving, before(event, row) ? row : row.nextSibling);
+    persistRoster(roster).catch(console.error);
+  });
+  roster.addEventListener('dragend', () => { clear(); moving?.classList.remove('ccDragging'); moving = null; });
 }
 
 async function paint() {
@@ -310,8 +264,7 @@ async function paint() {
   calendarDoor(); collapseIcon(); bindDrag();
   const slug = activeSlug();
   if (!slug) return;
-  if (slug !== state.currentSlug) { state.currentSlug = slug; state.athleteWeekOffset = 0; }
-  await Promise.all([paintAthleteWeek(slug), paintTodos(slug), paintConsistency(slug)]);
+  await Promise.all([paintAppointments(slug), paintTodos(slug)]);
 }
 function schedulePaint() {
   if (state.scheduled) return;

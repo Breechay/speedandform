@@ -10,8 +10,10 @@ const miamiClient = read('coach/miami/miami.js');
 
 test('roster remains legible when the coach has many athletes', () => {
   assert.match(coach, /id="athleteQuickFind" type="search"/);
-  assert.match(coach, /rosterQuery\.trim\(\)/);
-  assert.match(read('private/graphite.css'), /flex: 0 0 auto; min-width: 132px/);
+  assert.match(coach, /filterRoster\(document\.getElementById\('squadStrip'\), rosterQuery\)/);
+  assert.match(coach, /sharedRosterHtml\(order/, 'Programming uses the one shared roster, never a sideways strip');
+  assert.match(read('coach/labs/labs.js'), /rosterHtml\(bench/);
+  assert.doesNotMatch(coach, /consoleAthleteTab/);
 });
 
 test('week navigator is a compact index, not a full workout prescription', () => {
@@ -98,27 +100,29 @@ test('light session reader never reintroduces dark-on-dark blocks or tiny techni
 
 test('athlete roster renders signed portraits with a visible initials fallback', () => {
   const labs = read('coach/labs/labs.js');
-  const css = read('coach/labs/labs.css');
-  assert.match(labs, /class="ccAvatar"[^>]*><span class="ccAvatar__initial">/);
-  assert.match(labs, /<img data-portrait="\$\{escapeHtml\(entry\.slug\)\}" alt="" loading="lazy">/);
-  assert.match(labs, /img\.onload = \(\) => \{ if \(img\.naturalWidth > 0\) img\.classList\.add\('has-photo'\)/);
-  assert.match(labs, /img\.onerror = \(\) => img\.classList\.remove\('has-photo'\)/);
-  assert.match(css, /\.ccAvatar img\.has-photo\{display:block\}/);
+  const roster = read('coach/roster.mjs');
+  const css = read('coach/people.css');
+  assert.match(labs, /paintFaces\(document, portraits\)/);
+  assert.match(roster, /class="face__initial"/);
+  assert.match(roster, /if \(img\.naturalWidth > 0\) img\.classList\.add\('has-photo'\)/);
+  assert.match(roster, /img\.classList\.remove\('has-photo'\)/);
+  assert.match(css, /\.face img\.has-photo \{ opacity: 1; \}/);
+  // A lazy image inside display:none is never requested. That is how fifty
+  // athletes lost their faces, so a face may wait but may never be unlaid.
+  assert.doesNotMatch(css.match(/\.face img \{([^}]*)\}/)[1], /display:\s*none/);
 });
 
 test('coach loading, editor and calendar surfaces cannot inherit the navy palette', () => {
   const shell = read('coach/workspace-light.css');
-  const workflow = read('coach/labs/console-workflow.css');
   const labsCss = read('coach/labs/labs.css');
-  assert.match(shell, /html:has\(body\.coach-page\) \{ background: #f6f5f1;/);
+  assert.match(shell, /html:has\(body\.coach-page\) \{ background: #f7f5f1;/);
   assert.match(shell, /body\.coach-page--athletes:has\(\.loading\)/);
   assert.match(shell, /\.coach-page--athletes \.sheet,/);
-  assert.match(shell, /\.coach-page--athletes \.ccOpsDialog \{/);
-  assert.match(workflow, /html,\s*body \{\s*background: #f6f5f1;/);
+  assert.match(read('coach/people.css'), /\.ccOpsDialog \{/);
   assert.doesNotMatch(labsCss.match(/body:has\(\.loading\)\{([^}]*)\}/)?.[1] || '', /#080d1a|#0b1326|#091020/);
   for (const page of ['coach/index.html', 'coach/ops/index.html', 'coach/runs/index.html',
     'coach/miami/index.html', 'coach/labs/index.html']) {
-    assert.match(read(page), /\/coach\/workspace-light\.css\?v=8/);
+    assert.match(read(page), /\/coach\/workspace-light\.css\?v=9/);
   }
 });
 
@@ -135,7 +139,8 @@ test('same-name athletes stay identifiable in both coach rosters and headings', 
   assert.equal(coachRosterLabel(people[1], people), 'Sam Morris');
   assert.equal(coachRosterLabel(people[3], people), 'Tyler Odwin');
   assert.equal(coachRosterLabel(people[4], people), 'Hope');
-  assert.match(coach, /consoleAthleteTab__name">\$\{escapeHtml\(coachRosterLabel\(athlete, roster\)\)\}/);
+  assert.match(read('coach/roster.mjs'), /escapeHtml\(coachRosterLabel\(entry, entries\)\)/);
+  assert.match(coach, /consoleHero__name">\$\{escapeHtml\(coachRosterLabel\(athlete, roster\)\)\}/);
   assert.match(read('coach/labs/labs.js'), /escapeHtml\(coachRosterLabel\(entry, bench\)\)/);
 });
 
@@ -149,9 +154,9 @@ test('coach surfaces give prose room and remove decorative card stacking', () =>
   const ops = read('coach/ops/console.css');
   const run = read('coach/runs/attendance.js');
   const runCss = read('coach/runs/runs.css');
-  assert.match(group, /WHAT WE ARE DOING<textarea name="intent"[^>]*rows="2"/);
-  assert.match(group, /SETUP \/ CUES<textarea name="details"[^>]*rows="3"/);
-  assert.match(shared, /\.coach-page--athletes \.ccCard \{\s*background: transparent;/);
+  assert.match(group, /What we are doing<textarea name="intent"[^>]*rows="2"/);
+  assert.match(group, /Setup and cues<textarea name="details"[^>]*rows="3"/);
+  assert.doesNotMatch(read('coach/people.css').match(/\.ccCard[^{]*\{[^}]*\}/g).join(''), /border:|box-shadow|background:/);
   assert.match(shared, /\.coach-page--programming \.consoleHero__name \{[^}]*text-transform: none;/s);
   assert.match(shared, /@media \(max-width: 760px\) \{[\s\S]*?\.coach-page--programming \.consoleHero \{\s*grid-template-columns: minmax\(0, 1fr\)/);
   assert.match(ops, /\.day-heading h1\{font-size:clamp\(27px,3\.2vw,38px\)/);

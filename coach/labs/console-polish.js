@@ -18,8 +18,6 @@ function polishCalendarControls() {
   document.querySelectorAll('[data-calendar-step="-1"]').forEach((button) => iconizeButton(button, 'left'));
   document.querySelectorAll('[data-calendar-step="1"]').forEach((button) => iconizeButton(button, 'right'));
   document.querySelectorAll('[data-calendar-close]').forEach((button) => iconizeButton(button, 'close'));
-  document.querySelectorAll('[data-ops-week="-1"]').forEach((button) => iconizeButton(button, 'left'));
-  document.querySelectorAll('[data-ops-week="1"]').forEach((button) => iconizeButton(button, 'right'));
 }
 
 function polishRailUtilities() {
@@ -115,18 +113,11 @@ function polishAccountModal() {
   return true;
 }
 
-function polishDossier() {
-  const tasks = document.querySelector('.ccTodoPanel');
-  if (tasks) tasks.classList.add('ccCard');
-  return Boolean(tasks);
-}
-
 function run() {
   polishCalendarControls();
   const railReady = polishRailUtilities();
   const accountReady = polishAccountModal();
-  const dossierReady = polishDossier();
-  if ((!railReady || !accountReady || !dossierReady) && retries < 24 && !retryTimer) {
+  if ((!railReady || !accountReady) && retries < 24 && !retryTimer) {
     retries += 1;
     retryTimer = window.setTimeout(() => {
       retryTimer = null;
@@ -146,7 +137,7 @@ document.addEventListener('click', (event) => {
     const summary = details.querySelector('summary');
     if (menu && summary && !menu.contains(event.target) && !summary.contains(event.target)) details.open = false;
   }
-  if (event.target.closest('[data-open-coaching-calendar], [data-ops-week], [data-calendar-step], .ccAthlete, .ccAccount summary')) {
+  if (event.target.closest('.ccRailAction, [data-calendar-step], .ccAthlete, .ccAccount summary')) {
     window.setTimeout(run, 0);
   }
 }, true);

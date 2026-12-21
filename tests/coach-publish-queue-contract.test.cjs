@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const read = name => fs.readFileSync(path.resolve(__dirname, '..', name), 'utf8');
 const data = read('private/data.js');
-const source = data.split('export function publicationQueueForAthlete')[1].split('export async function loadCoachRoster')[0];
+const source = data.split('export function publicationQueueForAthlete')[1].split('\nexport ')[0];
 const publicationQueueForAthlete = new Function('return function publicationQueueForAthlete' + source)();
 
 const groups = ['strength-sculpt02-full-v2-candidate','strength-sculpt02-glute-only','strength-sculpt02-full','strength-durable-frame-individual'].map(group_key => ({ group_key, status: 'draft' }));
@@ -44,7 +44,7 @@ test('console shows aggregate queue and per-athlete count without auto-publishin
   const script=read('coach/coach.js'), html=read('coach/index.html');
   assert.match(script,/publicationQueueToggle/);
   assert.match(script,/publicationQueueDialog\.showModal\(\)/);
-  assert.match(script,/Draft \$\{publishCount\}/);
+  assert.match(script,/\$\{publishCount\} to publish/);
   assert.match(html,/id="publicationQueueRows"/);
   assert.doesNotMatch(script,/supabase\.from\('coach_strength_groups'\)\.update/);
 });

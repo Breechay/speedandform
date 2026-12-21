@@ -22,9 +22,11 @@
 
 import { getAccessContext, authErrorMessage } from '/private/auth.js';
 import { supabase as sb } from '/private/supabase-client.js';
+import { publicPortraitUrl } from '/private/portraits.mjs';
 import { mountAttendance } from '/coach/runs/attendance.js?v=2';
 
 const ZONE = 'America/New_York';
+const personFace = (p) => { const url = publicPortraitUrl(p.avatar_path); return url ? `<img src="${esc(url)}" alt="" width="28" height="28">` : ''; };
 const DRAFTS = 'collective-gallery-drafts';
 const PUBLIC = 'collective-media';
 const FILMS = 'collective-films';
@@ -189,7 +191,7 @@ function sessionSheet(se) {
     </div>
     <p class="label newLabel">Whose session</p>
     <div class="peopleList">${people.map((p) => `<label class="check"><input type="checkbox" name="p" value="${p.id}"${mine.has(p.id) ? ' checked' : ''}>
-      ${p.avatar_path ? `<img src="${esc(p.avatar_path)}" alt="" width="28" height="28">` : ''}<span>${esc(personName(p))}${p.visible ? '' : ' <span class="quiet">· profile hidden, so this stays private</span>'}</span></label>`).join('')}</div>
+      ${personFace(p)}<span>${esc(personName(p))}${p.visible ? '' : ' <span class="quiet">· profile hidden, so this stays private</span>'}</span></label>`).join('')}</div>
     <label class="check"><input type="checkbox" name="published"${se?.published ? ' checked' : ''}> Published: on their profile, the site and the app</label>`,
   async (f) => {
     const title = f.get('title').trim();
@@ -670,7 +672,7 @@ function tagSheet(assetID) {
   const asked = new Set(mine.filter((t) => t.status === 'requested').map((t) => t.person_id));
   openSheet('Who’s in this photo?', `
     <div class="peopleList">${people.map((p) => `<label class="check"><input type="checkbox" name="p" value="${p.id}"${tagged.has(p.id) ? ' checked' : ''}>
-      ${p.avatar_path ? `<img src="${esc(p.avatar_path)}" alt="" width="28" height="28">` : ''}<span>${esc(personName(p))}${asked.has(p.id) ? ' <span class="quiet">· asked to be tagged</span>' : ''}${p.visible ? '' : ' <span class="quiet">· profile hidden</span>'}</span></label>`).join('') || '<p class="quiet">No one yet.</p>'}</div>
+      ${personFace(p)}<span>${esc(personName(p))}${asked.has(p.id) ? ' <span class="quiet">· asked to be tagged</span>' : ''}${p.visible ? '' : ' <span class="quiet">· profile hidden</span>'}</span></label>`).join('') || '<p class="quiet">No one yet.</p>'}</div>
     <p class="label newLabel">Someone new</p>
     <div class="fields">
       <label>First name<input type="text" name="first" maxlength="40" autocomplete="off"></label>
