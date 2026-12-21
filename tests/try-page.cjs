@@ -1,0 +1,82 @@
+'use strict';
+// Uses the public-entry fixture. All resources come from the checkout. Every write is blocked.
+const path = require('node:path');
+const fs = require('node:fs');
+const assert = require('node:assert/strict');
+module.exports = async function checkTry({ context, origin, out, engineName }) {
+  const page = await context.newPage();
+  const dir = path.join(out, 'try', engineName);
+  fs.mkdirSync(dir, { recursive: true });
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('response', r => { if (r.status() >= 400) errors.push(new URL(r.url()).pathname); });
+  page.setDefaultTimeout(5500);
+  const click = s => page.locator(s).click();
+  const shot = async (file, opts = {}) => page.screenshot({path:path.join(dir,file+'.jpg'),type:'jpeg',quality:84,...opts});
+  try {
+    await page.goto(origin+'/form/try/');
+    await page.waitForSelector('#screen .journey');
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of [1440,1024,390,320]) {
+      await page.setViewportSize({width,height:width>500?920:844});
+      await shot('home-'+width,{fullPage:true});
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth<=innerWidth),'Try width '+width);
+    }
+    await page.setViewportSize({width:393,height:852});
+    for (const who of ['emily','brice','adrian']) {
+      await click('[data-person='+who+']');
+      const tabs=await page.locator('#tabs button').count();
+      assert.equal(tabs,who==='adrian'?6:5);
+      for (const mode of ['paper','night']) {
+        await click('button[data-look='+mode+']');
+        for(let i=0;i<tabs;i++){
+          const tab=page.locator('#tabs button').nth(i);
+          await tab.click();
+          const id=await tab.getAttribute('data-tab');
+          assert.equal(await page.locator('#screen').getAttribute('data-scene'),id);
+          await page.locator('#screen img').evaluateAll(imgs=>Promise.all(imgs.map(img=>img.decode())));
+          await page.locator('.mock').screenshot({path:path.join(dir,[who,mode,id].join('-')+'.jpg'),type:'jpeg',quality:88});
+          assert.ok(await page.locator('#screen').evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Overflow '+who+' / '+mode+' / '+id);
+        }
+      }
+    }
+    await click('[data-tab=sets]');
+    await click('[data-mark="1"]');
+    assert.equal(await page.locator('progress').getAttribute('value'),'1');
+    await click('[data-mark="1"]');
+    assert.equal(await page.locator('progress').getAttribute('value'),'0');
+    await click('[data-person=emily]');
+    await click('[data-expand=road]');
+    assert.ok(await page.locator('#markers').isVisible());
+    await click('[data-tab=week]');
+    await click('[data-change]');
+    assert.match(await page.locator('#screen').innerText(),/Sun 27/);
+    await click('[data-change]');
+    assert.match(await page.locator('#screen').innerText(),/Sat 26/);
+    for(const area of ['decision','food','lesson','strength']){
+      await click('[data-sample='+area+']');
+      const frame=page.frameLocator('#sandbox iframe');
+      await frame.locator('.fd-demo').waitFor({state:'attached'});
+      await shot('practice-'+area);
+      await click('#close');
+    }
+    await click('.key');
+    await click('#next40');
+    assert.match(await page.locator('#msg40').innerText(),/Choose/);
+    const pick=async (key,value)=>click('input[name="'+key+'"][value="'+value+'"] + span');
+    await pick('goal','Run and lift');await pick('focus','Speed');await click('#next40');
+    await pick('runs','0');await pick('lifts','1');await pick('gym','Bodyweight');await click('#next40');
+    await pick('days','Mon');await pick('minutes','30 min');await pick('longday','Mon');await pick('keep','Nothing fixed');await click('#next40');
+    assert.equal(await page.locator('#step40').innerText(),'4 of 4');
+    await click('summary');
+    assert.match(await page.locator('#review40').innerText(),/Bodyweight/);
+    for(let i=0;i<3;i++)await click('#back40');
+    await click('#only40');
+    assert.equal(await page.locator('#step40').innerText(),'Feedback');
+    assert.deepEqual(errors,[]);
+    console.log('PASS: Try, 32 phone views, four widths, local changes and undo, practice demo, intake through review and feedback. No submission.');
+  } finally {
+    fs.writeFileSync(path.join(dir,'errors.json'),JSON.stringify(errors,null,2));
+    await page.close();
+  }
+};
