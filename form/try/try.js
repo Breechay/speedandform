@@ -61,10 +61,22 @@ const road=()=>`<div class="road-top">${head('The road','Newport Half','Saturday
 </div>
 <div id="markers" hidden>${list([['Jan 6','The mile'],['Feb 3','3 × 5 min steady'],['Mar 6','8 miles'],['Apr 3','11 miles']])}
 ${go('week','This week','Dec 21–27') }${titleRow('April 17 · 13.1 miles') }</div>`;
+const bars=g=>`<span class="g" aria-hidden="true">${g.map(([w,h])=>`<i style="width:${w}cqw;height:${h}cqw"></i>`).join('')}</span>`;
+const sess=x=>{const inner=`<span class="t"><small>${x.k}</small><b>${x.t}</b>${x.d?`<em>${x.d}</em>`:''}</span>${x.fig?art(x.fig,'fig'):x.g?bars(x.g):''}`;return x.go?`<button class="s" data-go="${x.go[0]}" data-i="${x.go[1]??''}">${inner}</button>`:`<div class="s">${inner}</div>`};
+function weekPage(label,first,today,plan){
+ const rows=[];
+ for(let i=0;i<7;i++){const items=plan[i]||[];if(!items.length&&rows.length&&rows[rows.length-1].open){rows[rows.length-1].to=i;continue}rows.push({i,to:i,items,open:!items.length})}
+ return `<div class="mast"><span>${label}</span>${avatar()}</div>
+ <div class="wk-strip">${dayNames.map((d,i)=>`<span class="${i===today?'now':''}">${d[0]}<b>${first+i}</b></span>`).join('')}</div>
+ <div class="wk">${rows.map(r=>r.open?`<div class="d open"><span class="n">${first+r.i}${r.to>r.i?'–'+(first+r.to):''}<small>${r.to>r.i?dayNames[r.i]+' to '+dayNames[r.to]:dayNames[r.i]}</small></span><span class="op">Open</span></div>`:`<div class="d${r.i===today?' today':''}"><span class="n">${first+r.i}<small>${r.i===today?'Today':dayNames[r.i]}</small></span><div class="c">${r.items.map(sess).join('')}</div></div>`).join('')}</div>`;
+}
 function week(){
- if(person==='emily')return head('Dec 21–27','Emily’s week','Week 3 of 19')+weekBar(21,[2,3,changed?6:5])+`<p class="open">Mon + Tue · Open</p>`+go('run','2 mi easy + 4 strides','Wed 23','drill_skip.webp')+go('lift','Upper push & pull','Wed 23','female_pull.webp',0)+go('lift','Glutes','Thu 24','fig_hinge.webp',1)+`<p class="open">${changed?'Fri + Sat':'Fri'} · Open</p>`+go('run','4 mi easy',changed?'Sun 27':'Sat 26','emily.png',1)+go('mobility','Mobility · 20 min','After the run','female_calf.webp')+`<button class="textbtn" data-change>${changed?'Moved to Sunday · Undo':'Move Saturday to Sunday →'}</button><p class="note">Only in this preview.</p>`;
- if(person==='brice')return head('Dec 14–20','Brice’s week','Running and strength')+weekBar(14,[0,1,2,3,4,5,6])+list([['Mon','Chest & shoulders'],['Tue','3 × 6 min + mobility'],['Wed','Elliptical + back & arms']])+go('mile','The mile','Thu 17','brice_runner.webp')+list([['Thu','Hinge & power + mobility'],['Fri','Shoulders & arms'],['Sat','4 mi planned']])+go('after','5.02 mi','Sun 20 · Own run')+go('sunday','Sunday review');
- return head('Dec 21–27','Adrian’s week','4 lifts · '+lifts.reduce((n,l,i)=>n+sets(i),0)+' sets')+weekBar(21,[0,3,4,6])+gym.map((title,i)=>go('strength',title,gymDays[i]+' · '+lifts[i].length+' exercises',graphic(i),i)+(i===0?'<p class="open">Tue + Wed · Open</p>':i===2?'<p class="open">Sat · Open</p>':'')).join('')+go('body','Muscles at work');
+ const lift=(i)=>({k:'Strength',t:gym[i],d:lifts[i].length+' lifts, '+sets(i)+' sets',fig:graphic(i),go:['strength',i]});
+ if(person==='emily'){const long=[{k:'Long run',t:'4 miles easy',d:'Walk a minute whenever you need it',g:[[3.6,3],[3.6,3],[3.6,3],[3.6,3]],go:['run',1]},{k:'After the run',t:'Mobility, 20 min',fig:'female_calf.webp',go:['mobility']}];
+  return weekPage('Week 3 of 19',21,0,{2:[{k:'Easy run',t:'2 miles, then 4 strides',d:'Quick, light steps',g:[[9,3],[1.3,8],[1.3,8],[1.3,8],[1.3,8]],go:['run',0]},{k:'Strength',t:'Upper push & pull',d:'7 lifts',fig:'female_pull.webp',go:['lift',0]}],3:[{k:'Strength',t:'Glutes',d:'9 lifts',fig:'fig_hinge.webp',go:['lift',1]}],[changed?6:5]:long})+
+  `<button class="textbtn" data-change>${changed?'Long run moved to Sun 27 · Undo':'Wrong day? Move Sat 26 to Sunday →'}</button><p class="note">Only in this preview.</p>`}
+ if(person==='brice')return weekPage('Dec 14–20',14,-1,{0:[{k:'Strength',t:'Chest & shoulders'}],1:[{k:'Threshold',t:'3 × 6 min',d:'Then mobility',g:[[3,3],[2.4,8],[2.4,8],[2.4,8],[3,3]]}],2:[{k:'Cross-train',t:'Elliptical'},{k:'Strength',t:'Back & arms'}],3:[{k:'Time trial',t:'The mile',d:'Four laps in the rain',g:[[2.2,8],[2.2,8],[2.2,8],[2.2,8]],go:['mile']},{k:'Strength',t:'Hinge & power'}],4:[{k:'Strength',t:'Shoulders & arms'}],5:[{k:'Easy run',t:'4 miles',d:'Planned'}],6:[{k:'Your own run',t:'5.02 miles',d:'49:07',g:[[2.6,3],[2.6,3],[2.6,3],[2.6,3],[2.6,3]],go:['after']}]})+go('sunday','Sunday review');
+ return weekPage('Dec 21–27',21,0,{0:[lift(0)],3:[lift(1)],4:[lift(2)],6:[lift(3)]})+go('body','Muscles at work');
 }
 let longRun=false;
 function run(){return longRun?hero(changed?'Sunday, Dec 27':'Saturday, Dec 26','4 miles easy','waterfront-palms-four-600.webp')+`<div class="surface"><h4>Long run</h4><p>Walk a minute whenever you need it, then run again.</p><div class="reps">${[1,2,3,4].map(n=>'<b>'+n+' mi</b>').join('')}</div>${go('mobility','20 min of mobility','After your run','female_calf.webp')}${go('run','Wednesday’s run')}</div>`:
@@ -124,7 +136,17 @@ function body(){
  const half=start=>`<div>${art(bodyPic((night?13:11)+(start?1:0)))}${parts.slice(start,start+5).map((p,j)=>(part<0||part===start+j)?art(bodyPic(15+start+j),'overlay'):'').join('')}</div>`;
  return head('Dec 21–27','Muscles at work','4 lifts · 73 sets')+`<div class="anatomy">${half(0)}${half(5)}</div><p>${part===-1?'Choose a muscle group.':bodyRows[part].split('|').join('<br>')}</p>
  <div class="choices">${parts.map((x,i)=>choice('part',x,part===i)).join('')}</div>`;}
-const draw={road,week,run,lift:()=>strength(true),mobility,after,mile,sunday,next:between,today:()=>strength(false,true),strength,sets:filing,meals:food,body};
+function today(){
+ const night=root.dataset.look==='night';
+ return `<div class="mast"><span>${night?'Monday evening':'Monday afternoon'}</span>${avatar()}</div>
+ <div class="moment"><h3>Today,<br>chest & back.</h3><span class="${night?'moon':'sun'}" aria-hidden="true"></span></div>
+ <p class="why">Four sets on the incline press. Finish each one with two left in you.</p>
+ <button class="nowcard" data-go="strength" data-i="0"><span class="t"><small>Now, any time today</small><b>Chest & back</b><em>${lifts[0].length} lifts, ${sets(0)} sets</em><span class="key">Start<i aria-hidden="true">→</i></span></span>${art(graphic(0),'fig')}</button>
+ <button class="laterrow" data-go="meals">${art('x027.jpeg','thumb')}<span><small>Tonight</small>Dinner, beef and rice</span><i aria-hidden="true">›</i></button>
+ <div class="pair still"><b>Still to come</b><button class="textbtn" data-go="body">Muscles at work</button></div>
+ <div class="tiles">${[1,2,3].map(i=>`<button data-go="strength" data-i="${i}">${art(graphic(i))}<b>${gymDays[i].slice(0,3)}</b><span>${gym[i]}</span><small>${lifts[i].length} lifts</small></button>`).join('')}</div>`;
+}
+const draw={road,week,run,lift:()=>strength(true),mobility,after,mile,sunday,next:between,today,strength,sets:filing,meals:food,body};
 function render(keep=false){
  const k=current(), top=screen.scrollTop, focus=document.activeElement, focusAt=Array.from(screen.querySelectorAll('button')).indexOf(focus);
  const slides=profile().screens;

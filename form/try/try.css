@@ -266,3 +266,51 @@ h1{letter-spacing:-.049em}
 #screen .switch button[aria-pressed=true]{background:var(--paper);color:var(--accent);box-shadow:0 1px 4px #080a0b15}
 /* Keep the list readable as it passes below the floating tab bar. */
 .glass:after{position:absolute;inset:auto 0 0;content:"";height:32cqw;background:linear-gradient(transparent,var(--paper) 38%);pointer-events:none;z-index:3}
+
+/* Dec 21: the Week in the app's own language (FORM_WEEK_EDITORIAL.md): hanging thin numerals, today as one band, the session drawn at the right, open days folded. */
+#screen .wk-strip{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;margin:4cqw -2.4cqw 3.4cqw;color:var(--muted);font-size:3.1cqw}
+#screen .wk-strip b{display:block;width:max-content;margin:.6cqw auto 0;padding:0 .8cqw 1cqw;font-size:5.4cqw;font-weight:400;border-bottom:.5cqw solid transparent}
+#screen .wk-strip .now{color:var(--ink);font-weight:600}#screen .wk-strip .now b{font-weight:650;border-color:var(--ink)}
+[data-look=night] #screen .wk-strip .now b{border-color:var(--accent)}
+#screen .wk{margin:0 -6.2cqw 3cqw}
+#screen .wk .d{display:grid;grid-template-columns:17.5cqw minmax(0,1fr);align-items:start;padding:4.4cqw 5.2cqw 4.4cqw 5.4cqw}
+#screen .wk .d.today{background:var(--tile)}
+#screen .wk .n{font-size:10.2cqw;font-weight:200;letter-spacing:-.03em;line-height:.95;color:var(--muted)}
+#screen .wk .n small{display:block;margin:1.5cqw 0 0;font-size:3.1cqw;letter-spacing:0;font-weight:400;color:inherit}
+#screen .wk .today .n{color:var(--accent)}#screen .wk .today .n small{font-weight:600}
+#screen .wk .d.open{padding-block:2.6cqw;align-items:center}#screen .wk .open .n{font-size:5.6cqw;font-weight:300;letter-spacing:-.02em}#screen .wk .open .n small{margin-top:.8cqw}
+#screen .wk .op{color:var(--muted);font-size:max(12px,3.8cqw)}
+#screen .wk .s{display:flex;align-items:center;justify-content:space-between;gap:3cqw;width:100%;min-height:44px;text-align:left}
+#screen .wk .s+.s{margin-top:3.4cqw}
+#screen .wk .t small{margin:0 0 .9cqw;font-size:max(12px,3.6cqw);font-weight:480;color:var(--accent)}
+#screen .wk .t b{display:block;font-size:5.35cqw;font-weight:560;letter-spacing:-.025em;line-height:1.14}
+#screen .wk .t em{display:block;margin-top:1cqw;font-style:normal;font-size:max(12px,3.6cqw);color:var(--muted)}
+#screen .wk .fig{flex:none;width:21cqw;height:16cqw;object-fit:contain}
+#screen .wk .g{display:flex;flex:none;align-items:flex-end;gap:.6cqw;height:8cqw;margin-right:1cqw}#screen .wk .g i{display:block;border-radius:.3cqw;background:var(--blue)}
+[data-look=night] #screen .wk .g i{box-shadow:0 0 8px #7fc0ff70}
+
+/* Dec 21: Today opens on the moment (FORM_SAY_IT.md, the locked One Language Today): when it is, the day as a sentence, one reason, the card that opens it, tonight, then what is still to come, drawn. */
+#screen .moment{position:relative;margin:3.4cqw 0 0}
+#screen .moment h3{font-size:11.6cqw;font-weight:430;letter-spacing:-.05em;line-height:1.03;margin:0;max-width:none}
+#screen .sun,#screen .moon{position:absolute;right:0;top:2.5cqw;width:16.5cqw;height:16.5cqw;border-radius:50%}
+#screen .sun{background:radial-gradient(circle,#dfcfb2 0 33%,#ece2cf 34%)}
+#screen .moon{background:#b9cde0;box-shadow:0 0 14cqw #8fb9dc40;overflow:hidden}#screen .moon:after{content:"";position:absolute;left:28%;top:-12%;width:100%;height:100%;border-radius:50%;background:var(--paper)}
+#screen .why{font-size:max(15px,4.75cqw);line-height:1.36;margin:3.2cqw 0 4.2cqw;max-width:17em}
+#screen .nowcard{display:grid;grid-template-columns:minmax(0,1fr) 33cqw;align-items:center;width:100%;padding:4.4cqw 3cqw 4.4cqw 5.6cqw;border-radius:8cqw;background:var(--tile);text-align:left}
+#screen .nowcard small{margin:0 0 1.2cqw;color:var(--muted);font-size:max(12px,3.9cqw)}
+#screen .nowcard b{display:block;font-size:7cqw;font-weight:560;letter-spacing:-.035em;line-height:1.08}
+#screen .nowcard em{display:block;margin:1.4cqw 0 3.4cqw;font-style:normal;color:var(--muted);font-size:max(13px,4.2cqw)}
+#screen .nowcard .fig{width:100%;height:28cqw;object-fit:contain}
+#screen .nowcard .key{display:inline-flex;align-items:center;gap:3.4cqw;min-height:0;margin:0;padding:1.3cqw 1.3cqw 1.3cqw 4.6cqw;border-radius:9cqw;background:var(--paper);font-size:max(14px,4.5cqw);font-weight:580}
+#screen .nowcard .key i{display:grid;place-items:center;width:9.6cqw;height:9.6cqw;border-radius:50%;background:var(--accent);color:var(--paper);font-style:normal;font-size:5cqw}
+#screen .laterrow{display:flex;align-items:center;gap:3.6cqw;width:100%;margin-top:2.6cqw;padding:2.6cqw 4.6cqw 2.6cqw 2.8cqw;border-radius:6.4cqw;background:var(--tile);text-align:left;font-weight:550;font-size:max(14px,4.5cqw);min-height:44px}
+#screen .laterrow .thumb{width:15cqw;height:11.6cqw;border-radius:4cqw;object-fit:cover}
+#screen .laterrow span{flex:1}#screen .laterrow small{margin:0 0 .4cqw;color:var(--muted);font-weight:430}
+#screen .laterrow i{font-style:normal;color:var(--accent);font-size:5.6cqw}
+#screen .pair.still{margin:3.4cqw 0 .6cqw}#screen .pair.still b{font-weight:480;color:var(--muted);font-size:max(13px,4.3cqw)}#screen .pair.still .textbtn{min-height:44px;font-size:max(13px,4.3cqw)}
+#screen .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:2.2cqw}
+#screen .tiles button{display:block;padding:2.6cqw 2cqw 3.2cqw;border-radius:6cqw;background:var(--tile);text-align:center;line-height:1.2}
+#screen .tiles img{width:100%;height:13cqw;object-fit:contain;margin-bottom:1.6cqw}
+#screen .tiles b{display:block;color:var(--accent);font-weight:650;font-size:max(13px,4.2cqw)}
+#screen .tiles span{display:block;font-size:max(12px,3.9cqw);font-weight:520;margin-top:.4cqw;text-wrap:balance}
+#screen .tiles small{margin:.8cqw 0 0;color:var(--muted);font-size:max(11px,3.4cqw)}
