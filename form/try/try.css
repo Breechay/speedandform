@@ -314,3 +314,11 @@ h1{letter-spacing:-.049em}
 #screen .tiles b{display:block;color:var(--accent);font-weight:650;font-size:max(13px,4.2cqw)}
 #screen .tiles span{display:block;font-size:max(12px,3.9cqw);font-weight:520;margin-top:.4cqw;text-wrap:balance}
 #screen .tiles small{margin:.8cqw 0 0;color:var(--muted);font-size:max(11px,3.4cqw)}
+
+/* Still to come, quieter (Brice, Dec 21: the four tiles were "too busy"): one row, a figure and a day each, and it opens the Week. */
+#screen .ahead3{display:flex;align-items:flex-end;gap:2cqw;width:100%;margin-top:6cqw;padding:0 1cqw;text-align:left;min-height:44px}
+#screen .ahead3>span:first-child{flex:1;align-self:center;color:var(--muted);font-size:max(13px,4.3cqw)}
+#screen .ahead3 .one{display:grid;justify-items:center;gap:.8cqw;width:16cqw}
+#screen .ahead3 img{width:15cqw;height:13cqw;object-fit:contain}
+#screen .ahead3 b{font-weight:560;font-size:max(12px,3.7cqw);color:var(--accent)}
+#screen .ahead3 i{align-self:center;font-style:normal;color:var(--accent);font-size:5.6cqw;padding-left:1cqw}

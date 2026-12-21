@@ -143,8 +143,7 @@ function today(){
  <p class="why">Four sets on the incline press. Finish each one with two left in you.</p>
  <button class="nowcard" data-go="strength" data-i="0"><span class="t"><small>Now, any time today</small><b>Chest & back</b><em>${lifts[0].length} lifts, ${sets(0)} sets</em><span class="key">Start<i aria-hidden="true">→</i></span></span>${art(graphic(0),'fig')}</button>
  <button class="laterrow" data-go="meals">${art('x027.jpeg','thumb')}<span><small>Tonight</small>Dinner, beef and rice</span><i aria-hidden="true">›</i></button>
- <div class="pair still"><b>Still to come</b><button class="textbtn" data-go="body">Muscles at work</button></div>
- <div class="tiles">${[1,2,3].map(i=>`<button data-go="strength" data-i="${i}">${art(graphic(i))}<b>${gymDays[i].slice(0,3)}</b><span>${gym[i]}</span><small>${lifts[i].length} lifts</small></button>`).join('')}</div>`;
+ <button class="ahead3" data-go="week"><span>Still to come</span>${[1,2,3].map(i=>`<span class="one">${art(graphic(i))}<b>${gymDays[i].slice(0,3)}</b></span>`).join('')}<i aria-hidden="true">›</i></button>`;
 }
 const draw={road,week,run,lift:()=>strength(true),mobility,after,mile,sunday,next:between,today,strength,sets:filing,meals:food,body};
 function render(keep=false){
