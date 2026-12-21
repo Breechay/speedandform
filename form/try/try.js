@@ -136,14 +136,15 @@ function body(){
  const half=start=>`<div>${art(bodyPic((night?13:11)+(start?1:0)))}${parts.slice(start,start+5).map((p,j)=>(part<0||part===start+j)?art(bodyPic(15+start+j),'overlay'):'').join('')}</div>`;
  return head('Dec 21–27','Muscles at work','4 lifts · 73 sets')+`<div class="anatomy">${half(0)}${half(5)}</div><p>${part===-1?'Choose a muscle group.':bodyRows[part].split('|').join('<br>')}</p>
  <div class="choices">${parts.map((x,i)=>choice('part',x,part===i)).join('')}</div>`;}
+const dayTimes=['','12:30','3:30','6:30'];
 function today(){
  const night=root.dataset.look==='night';
- return `<div class="mast"><span>${night?'Monday evening':'Monday afternoon'}</span>${avatar()}</div>
+ return `<div class="mast"><span>${night?'Monday evening':'Monday morning'}</span>${avatar()}</div>
  <div class="moment"><h3>Today,<br>chest & back.</h3><span class="${night?'moon':'sun'}" aria-hidden="true"></span></div>
- <p class="why">Four sets on the incline press. Finish each one with two left in you.</p>
- <button class="nowcard" data-go="strength" data-i="0"><span class="t"><small>Now, any time today</small><b>Chest & back</b><em>${lifts[0].length} lifts, ${sets(0)} sets</em><span class="key">Start<i aria-hidden="true">→</i></span></span>${art(graphic(0),'fig')}</button>
- <button class="laterrow" data-go="meals">${art('x027.jpeg','thumb')}<span><small>Tonight</small>Dinner, beef and rice</span><i aria-hidden="true">›</i></button>
- <button class="ahead3" data-go="week"><span>Still to come</span>${[1,2,3].map(i=>`<span class="one">${art(graphic(i))}<b>${gymDays[i].slice(0,3)}</b></span>`).join('')}<i aria-hidden="true">›</i></button>`;
+ <p class="why">Four meals carry it. Lift with one behind you and one ahead.</p>
+ <div class="dayline">${meals.map(([l,,img],i)=>`<button data-go="meals" data-i="${i}">${img?art(img):'<span class="plate" aria-hidden="true"></span>'}<b>${l}</b><small>${dayTimes[i]||'First thing'}</small></button>`).join('')}</div>
+ <button class="nowcard" data-go="strength" data-i="0"><span class="t"><small>Any time today</small><b>Chest & back</b><em>${lifts[0].length} lifts, ${sets(0)} sets</em><span class="key">Start<i aria-hidden="true">→</i></span></span>${art(graphic(0),'fig')}</button>
+ <button class="nextup" data-go="strength" data-i="1"><span class="t"><small>Still to come</small><b>Thursday</b><span>${gym[1]}</span><em>Then Friday and Sunday</em></span>${art(graphic(1))}</button>`;
 }
 const draw={road,week,run,lift:()=>strength(true),mobility,after,mile,sunday,next:between,today,strength,sets:filing,meals:food,body};
 function render(keep=false){
@@ -172,6 +173,7 @@ function move(k,i){
  if(k==='lift')emLift=Number(i||0);
  if(k==='run')longRun=Number(i)===1;
  if(k==='sunday')page=0;
+ if(k==='meals'&&i!==undefined&&i!=='')meal=Number(i);
  if(k==='today'||(k==='strength'&&i!==undefined)){workout=Number(i||0);movement=0}
  index=profile().screens.indexOf(k);render();
 }

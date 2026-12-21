@@ -322,3 +322,26 @@ h1{letter-spacing:-.049em}
 #screen .ahead3 img{width:15cqw;height:13cqw;object-fit:contain}
 #screen .ahead3 b{font-weight:560;font-size:max(12px,3.7cqw);color:var(--accent)}
 #screen .ahead3 i{align-self:center;font-style:normal;color:var(--accent);font-size:5.6cqw;padding-left:1cqw}
+
+/* The morning brief (Brice, Dec 21: "more like a morning brief", fuel before and after, the key session, dinner): the day's meals as one row of plates under the sentence. No connector line. */
+#screen .dayline{display:grid;grid-template-columns:repeat(4,1fr);gap:1.6cqw;margin:0 -1cqw 4.4cqw}
+#screen .dayline button{display:grid;justify-items:center;gap:.5cqw;min-height:44px;text-align:center;line-height:1.15}
+#screen .dayline img,#screen .dayline .plate{width:15.5cqw;height:15.5cqw;border-radius:50%;object-fit:cover;margin-bottom:1.2cqw}
+#screen .dayline .plate{display:block;background:var(--tile)}
+#screen .dayline b{font-weight:560;font-size:max(12px,3.75cqw)}
+#screen .dayline small{margin:0;color:var(--muted);font-size:max(11px,3.3cqw)}
+#screen .why{margin-bottom:4.6cqw}
+
+/* Still to come as a picture (Brice, Dec 21: "this looked more artistic"): the next lift's figure large, bleeding off the corner and under the tab bar, its day and name beside it (law 44). It fills whatever space is left. */
+#screen[data-scene=today]{display:flex;flex-direction:column}
+#screen .nextup{position:relative;display:flex;align-items:flex-start;flex:1 0 46cqw;margin:2cqw -6.2cqw -29cqw;padding:5cqw 6.2cqw 0;text-align:left;overflow:hidden}
+#screen .nextup .t{position:relative;z-index:1;display:block;max-width:46%}
+#screen .nextup small{margin:0 0 1.6cqw;color:var(--muted);font-size:max(13px,4.2cqw)}
+#screen .nextup b{display:block;font-size:8.4cqw;font-weight:430;letter-spacing:-.045em;line-height:1.05}
+#screen .nextup .t span{display:block;margin-top:1.2cqw;font-size:max(14px,4.7cqw);font-weight:560;letter-spacing:-.02em}
+#screen .nextup em{display:block;margin-top:2.4cqw;font-style:normal;color:var(--accent);font-size:max(12px,3.9cqw);font-weight:520}
+#screen .nextup img{position:absolute;right:-13cqw;top:1cqw;width:78cqw;height:auto;max-width:none}
+#screen .dayline .plate{background:radial-gradient(circle,var(--tile) 0 52%,var(--paper) 53% 57%,var(--tile) 58%)}
+#screen .dayline img,#screen .dayline .plate{width:14.5cqw;height:14.5cqw}
+#screen .dayline{margin-bottom:3.6cqw}
+#screen .nowcard .fig{height:25cqw}
