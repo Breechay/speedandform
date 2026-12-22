@@ -54,22 +54,18 @@ const titleRow=(p)=>`<div class="pair"><h4>${p}</h4></div>`;
 const weekBar=(n,days)=>`<div class="strip">${dayNames.map((d,i)=>`<div class="${days.includes(i)?'has':''}"><small>${d}</small>${i+n}</div>`).join('')}</div>`;
 // Law 64: what it does, why this much, one true thing. Example amounts.
 const foods={
- Avocado:{hole:[17,37,17,17],x:19,y:37,line:'Good fat and fiber. It keeps you full.',know:['Salsa alone',1,'With avocado',4,'','Your body takes in four times more of the good red in tomatoes.'],also:'Salsa'},
- Lettuce:{hole:[45,14,18,13],x:46,y:13,line:'Cool and crisp. It makes a big bowl feel fresh.'},
- Beans:{hole:[76,27,15,17],x:80,y:28,line:'Energy, protein and plenty of fiber.'},
- Salsa:{hole:[52,40,13,15],x:51,y:40,line:'It counts as a vegetable. Have plenty.'},
- Rice:{hole:[78,57,15,18],x:79,y:58,amount:'2 cups',line:'Fills your legs for tomorrow.',why:['Most nights',1,'Tonight',2,'cup','Tomorrow is 11 miles. This is what you run on.']},
- Turkey:{hole:[33,66,25,21],x:33,y:66,line:'Lean protein. You build and repair with it.'}
+ Avocado:{x:19,y:37,line:'Good fat and fiber. It keeps you full.',know:['Salsa alone',1,'With avocado',4,'','Your body takes in four times more of the good red in tomatoes.'],also:'Salsa'},
+ Lettuce:{x:46,y:13,line:'Cool and crisp. It makes a big bowl feel fresh.'},
+ Beans:{x:80,y:28,line:'Energy, protein and plenty of fiber.'},
+ Salsa:{x:51,y:40,line:'It counts as a vegetable. Have plenty.'},
+ Rice:{x:79,y:58,amount:'2 cups',line:'Fills your legs for tomorrow.',why:['Most nights',1,'Tonight',2,'cup','Tomorrow is 11 miles. This is what you run on.']},
+ Turkey:{x:33,y:66,line:'Lean protein. You build and repair with it.'}
 };
-// An amount is drawn with the food itself, never with a shape that stands for it.
-const bowlful=`<svg class="bw" viewBox="0 0 64 54" aria-hidden="true"><defs><clipPath id="heap"><path d="M6 27C9 1 55 1 58 27Z"/></clipPath><linearGradient id="clay" x1="0" y1="0" x2="1" y2=".5"><stop stop-color="#5f8199"/><stop offset="1" stop-color="#2b4659"/></linearGradient></defs><image href="./art/grain_rice.webp" x="2" y="2" width="60" height="60" clip-path="url(#heap)" preserveAspectRatio="xMidYMid slice"/><path d="M2 26H62C62 42 50 51 32 51S2 42 2 26Z" fill="url(#clay)"/></svg>`;
-const spoon='<img class="sp" alt="" src="./art/grain_salsa.webp">';
-let food1='',layer='',taps=0;
-const dim=(...h)=>{const m=[...h.map(([x,y,a,b])=>`radial-gradient(${a}% ${b}% at ${x}% ${y}%,transparent 82%,#000 118%)`),"url('./art/taco_bowl.webp') 0 0/100% 100%"].join(',');return `-webkit-mask:${m};mask:${m}`};
-const plate=()=>{const o=foods[food1]||{line:'Every food is there for a reason.'},L=o[layer],icon=n=>(L[4]?bowlful:spoon).repeat(n);
+let food1='Rice',layer='',taps=0;
+const plate=()=>{const o=foods[food1],L=o[layer],icon=n=>`<i class="${L[4]}"></i>`.repeat(n);
  const doors=[['why','Why this much'],['know','Good to know']].filter(([d])=>o[d]&&d!==layer);if(layer)doors.push(['','Back']);
- return `<div class="platepage"><h4>Tap a food.</h4><div class="bowl ${food1?'picked':''}"><img alt="A turkey taco bowl" src="./art/taco_bowl.webp">${food1?`<div class="dim" style="${layer==='know'&&o.also?dim(o.hole,foods[o.also].hole):dim(o.hole)}"></div>`:''}${Object.entries(foods).map(([k,f])=>`<button class="pill" data-food="${k}" aria-pressed="${k===food1||layer==='know'&&k===o.also}" style="left:${f.x}%;top:${f.y}%"><span>${k}</span></button>`).join('')}</div>
- <div class="tell" aria-live="polite"><div class="nm"><b>${food1||'Dinner before 11 miles'}</b><span>${o.amount||''}</span></div>${L?`<div class="side2"><div><small>${L[0]}</small><span>${icon(L[1])}</span></div><div><small>${L[2]}</small><span>${icon(L[3])}</span></div></div><p>${L[5]}</p>`:`<p>${o.line}</p>`}${doors.length?`<div class="doors">${doors.map(([d,t])=>`<button data-layer="${d}">${t}</button>`).join('')}</div>`:''}</div>${on('week','See his week')}</div>`};
+ return `<div class="platepage"><h4>Tap a food.</h4><div class="bowl"><img alt="A turkey taco bowl" src="./art/taco_bowl.webp">${Object.entries(foods).map(([k,f])=>`<button class="pill" data-food="${k}" aria-pressed="${k===food1||layer==='know'&&k===o.also}" style="left:${f.x}%;top:${f.y}%"><span>${k}</span></button>`).join('')}</div>
+ <div class="tell" aria-live="polite"><div class="nm"><b>${food1}</b><span>${o.amount||''}</span></div>${L?`<div class="side2"><div><small>${L[0]}</small><span>${icon(L[1])}</span></div><div><small>${L[2]}</small><span>${icon(L[3])}</span></div></div><p>${L[5]}</p>`:`<p>${o.line}</p>`}${doors.length?`<div class="doors">${doors.map(([d,t])=>`<button data-layer="${d}">${t}</button>`).join('')}</div>`:''}</div>${on('week','See his week')}</div>`};
 const on=(tab,text)=>`<button class="onward" data-go="${tab}"><i aria-hidden="true">→</i>${text}</button>`;
 const building=new Set(['newport','plate']);
 const FROM_START=[[0,'Easton’s Beach','The start',''],[2,'King’s Park','First water',''],[4,'Fort Adams','Sailboats','Dec 20'],[6.1,'Brenton Point','Wind off the sea','Feb 6'],[8.1,'Ocean Drive','The prettiest mile','Mar 6'],[11,'The Breakers','The house up top','Apr 3'],[13.1,'Easton’s Beach','Downhill to the medal','Apr 17']];
@@ -227,7 +223,7 @@ const repaint=()=>{const f=document.activeElement?.dataset?.food;render(true);sc
 document.addEventListener('click',e=>{if(e.target.closest('.stage button,.people button,.trials button')&&++taps===4)$('#keyword').textContent='Make a week yours'});
 function choose(k){
  if(k!==person)tstate='';
- extra=food1=layer='';person=k;index=workout=movement=emLift=page=0;longRun=false;
+ extra=layer='';food1='Rice';person=k;index=workout=movement=emLift=page=0;longRun=false;
  $$('.people button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.person===person));
  $('.story h2').textContent=profile().story;$('.story p').textContent=profile().line;
  render();
