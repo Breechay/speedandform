@@ -3,16 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow">
+<meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-src 'self'; connect-src https://pbgsjjegycacodiltbhn.supabase.co; form-action 'none'; base-uri 'none'">
-<title>Try a week in FORM · Speed &amp; Form</title>
-<meta name="description" content="Run and lift in the same week with Brice. Try three training weeks, from a first half marathon to four days in the gym.">
+<title>Try a Week in FORM | Running and Strength App Demo</title>
+<meta name="description" content="Play with a real training week. Tap a run, a lift or a dinner and see why it’s there. Then tell Brice, the coach, about yours.">
+<link rel="canonical" href="https://speedandform.com/form/try/">
+<link rel="icon" type="image/svg+xml" href="/assets/brand/kit/favicon/form-rounded.svg">
 <meta name="theme-color" content="#f7f5f1">
-<meta property="og:title" content="Try a week in FORM">
-<meta property="og:image" content="https://speedandform.com/form/try/art/team.webp">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Try a week in FORM.">
+<meta property="og:description" content="Tap a run, a lift or a dinner. It tells you why it’s there.">
+<meta property="og:url" content="https://speedandform.com/form/try/">
+<meta property="og:site_name" content="Speed &amp; Form">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://speedandform.com/form/try/art/share-20261222.jpg">
+<meta property="og:image:secure_url" content="https://speedandform.com/form/try/art/share-20261222.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Try a week in FORM. A phone shows a taco bowl with each food named.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Try a week in FORM.">
+<meta name="twitter:description" content="Tap a run, a lift or a dinner. It tells you why it’s there.">
+<meta name="twitter:image" content="https://speedandform.com/form/try/art/share-20261222.jpg">
+<meta name="twitter:image:alt" content="Try a week in FORM. A phone shows a taco bowl with each food named.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://speedandform.com/form/try/#page","url":"https://speedandform.com/form/try/","name":"Try a week in FORM","description":"Play with a real training week. Tap a run, a lift or a dinner and see why it’s there. Then tell Brice, the coach, about yours.","isPartOf":{"@id":"https://speedandform.com/form/#page"},"about":{"@id":"https://speedandform.com/form/#app"}}</script>
 <link rel="preload" as="font" type="font/woff2" href="/assets/site/fonts/inter-tight-latin-variable.woff2" crossorigin>
-<link rel="preload" as="image" href="./art/emily.png">
+<link rel="preload" as="image" href="./art/newport.webp">
 <link rel="stylesheet" href="./try.css">
 <script defer src="./try.js"></script>
 </head>
@@ -42,7 +60,7 @@
    <h2>Her first half marathon.</h2>
    <p>Emily, Jessie and Isabella are training for Newport together.</p>
   </div>
-  <a class="key" href="#intake">Ask to join the beta<span aria-hidden="true">→</span></a>
+  <a class="key" href="#intake"><b id="keyword">Ask to join the beta</b><span aria-hidden="true">→</span></a>
  </div>
  <div class="stage" aria-label="Interactive week">
   <svg class="lanes" viewBox="0 0 932 940" fill="none" aria-hidden="true">
@@ -166,6 +184,7 @@ if(['#start','#feedback'].includes(location.hash))$('intake').scrollIntoView({bl
 <noscript><a href="/contact">Contact Brice about the beta</a></noscript>
 </div>
 </main>
+<p class="shell credits">Amounts on the plate are examples. Tomatoes and avocado: <a href="https://doi.org/10.1093/jn/135.3.431">Unlu 2005</a>, 11 healthy adults. Newport photo: Kenneth C. Zirkel, <a href="https://commons.wikimedia.org/wiki/File:Cliff_Walk_Daffodils_in_Newport,_Rhode_Island.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
 <footer class="shell"><span>Speed &amp; Form · Miami</span><nav><a href="/form/">About FORM</a><a href="/contact">Contact</a><a href="/privacy#website">Privacy</a></nav></footer>
 <dialog id="practice" aria-label="Interactive practice week">
  <div class="bar"><span role="status" id="loading">Practice week</span><button id="close">Done</button></div>

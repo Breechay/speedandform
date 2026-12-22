@@ -11,11 +11,12 @@ module.exports = async function checkTry({ context, origin, out, engineName }) {
   page.on('pageerror', e => errors.push(e.message));
   page.on('response', r => { if (r.status() >= 400) errors.push(new URL(r.url()).pathname); });
   page.setDefaultTimeout(5500);
-  const click = s => page.locator(s).click();
+  // Full pages hide the tab bar, so tabs are pressed directly.
+  const click = s => s.includes('data-tab') ? page.locator(s).dispatchEvent('click') : page.locator(s).click();
   const shot = async (file, opts = {}) => page.screenshot({path:path.join(dir,file+'.jpg'),type:'jpeg',quality:84,...opts});
   try {
     await page.goto(origin+'/form/try/');
-    await page.waitForSelector('#screen .journey');
+    await page.waitForSelector('#screen .trip');
     await page.evaluate(() => document.fonts.ready);
     for (const width of [1440,1024,390,320]) {
       await page.setViewportSize({width,height:width>500?920:844});
@@ -26,12 +27,12 @@ module.exports = async function checkTry({ context, origin, out, engineName }) {
     for (const who of ['emily','brice','adrian']) {
       await click('button[data-person='+who+']');
       const tabs=await page.locator('#tabs button').count();
-      assert.equal(tabs,who==='brice'?5:6);
+      assert.equal(tabs,6);
       for (const mode of ['paper','night']) {
         await click('button[data-look='+mode+']');
         for(let i=0;i<tabs;i++){
           const tab=page.locator('#tabs button').nth(i);
-          await tab.click();
+          await tab.dispatchEvent('click');
           const id=await tab.getAttribute('data-tab');
           assert.equal(await page.locator('#screen').getAttribute('data-scene'),id);
           await page.locator('#screen img').evaluateAll(imgs=>Promise.all(imgs.map(img=>img.decode())));
@@ -59,6 +60,8 @@ module.exports = async function checkTry({ context, origin, out, engineName }) {
     await click('[data-day=Fri]');await click('[data-sun]');await click('[data-goal="A race"]');
     assert.equal(await page.locator('[data-goal="A race"]').getAttribute('aria-pressed'),'true');
     await click('button[data-person=emily]');
+    assert.equal(await page.locator('#screen .course li').count(),8);
+    await click('[data-tab=road]');
     assert.ok(await page.evaluate(()=>document.querySelector('.ahead').getBoundingClientRect().bottom<document.querySelector('#tabs').getBoundingClientRect().top),'Road ahead visible');
     await click('[data-expand=road]');
     assert.ok(await page.locator('#markers').isVisible());
@@ -75,6 +78,14 @@ module.exports = async function checkTry({ context, origin, out, engineName }) {
       await shot('practice-'+area);
       await click('#close');
     }
+    await click('button[data-person=brice]');
+    assert.ok(await page.locator('#tabs').isHidden());
+    await click('[data-food=Rice]');await click('[data-layer=why]');
+    assert.match(await page.locator('.tell').innerText(),/11 miles/);
+    await click('[data-food=Avocado]');await click('[data-layer=know]');
+    assert.equal(await page.locator('.pill[aria-pressed=true]').count(),2);
+    await click('.onward');assert.equal(await page.locator('#screen').getAttribute('data-scene'),'week');assert.ok(await page.locator('#tabs').isVisible());
+    assert.equal(await page.locator('#keyword').innerText(),'Make a week yours');
     await click('.key');
     await click('#next40');
     assert.match(await page.locator('#msg40').innerText(),/Choose/);
@@ -108,7 +119,7 @@ module.exports = async function checkTry({ context, origin, out, engineName }) {
     assert.deepEqual(first,retry);
     assert.equal(first.body.answers.goal,'Run and lift');
     await page.goto(origin+'/form/try/');
-    await page.waitForSelector('#screen .journey');
+    await page.waitForSelector('#screen .trip');
     for(const mode of ['paper','night']){
       await click('button[data-look='+mode+']');
       await shot('page-'+mode,{fullPage:true});
