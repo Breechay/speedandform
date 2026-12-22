@@ -3,11 +3,13 @@
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
 const root=document.documentElement, screen=$('#screen'),nav=$('#tabs'),dialog=$('#practice');
 const profiles={
- emily:{name:'Emily',story:'Her first half marathon.',line:'Emily, Jessie and Isabella are training for Newport together.',screens:['road','today','week','run','lift','mobility']},
- brice:{name:'Brice',story:'The coach trains, too.',line:'A mile on the track on Thursday. On Sunday, a run of his own.',screens:['after','week','mile','sunday','next']},
+ emily:{name:'Emily',story:'Her first half marathon.',line:'Emily, Jessie and Isabella are training for Newport together.',screens:['newport','road','today','week','run','lift']},
+ brice:{name:'Brice',story:'The coach trains, too.',line:'Dinner before a long run. Tap a food and ask why it’s there.',screens:['plate','week','after','mile','sunday','next']},
  adrian:{name:'Adrian',story:'A stronger runner.',line:'Four lifts in a week, plus a sample day of meals.',screens:['today','week','strength','sets','meals','body']}
 };
 const icons={
+ plate:['Plate','Dinner before 11 miles','M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm0 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z'],
+ newport:['Newport','Her first half','M4 21V4m0 1h13l-3 4 3 4H4'],
  road:['Road','Newport Half','M2 17h4c6 0 6-10 12-10h4'],
  week:['Week','The week','M3 6h18v15H3z M3 10h18 M8 3v5m8-5v5M8 14h2m4 0h2m-8 3h2'],
  run:['Run','Easy runs and strides','M12 3v3m-2-3h4m4 5 2-2M12 14l3-4M20 14a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z'],
@@ -40,7 +42,7 @@ let person='emily', index=0, workout=0, movement=0, page=0, part=-1, meal=0, goa
 const marks=new Set(), selectedDays=new Set(),eaten=new Set();
 const art=(file,cls='',alt='')=>`<img class="${cls}" alt="${alt}" src="./art/${file}">`;
 const graphic=i=>['x007.webp','x005.png','x008.webp','x006.png'][i];
-const profile=()=>profiles[person], name=()=>profile().name, current=()=>profile().screens[index];
+const profile=()=>profiles[person], name=()=>profile().name, current=()=>extra||profile().screens[index];
 const avatar=()=>`<img class="tiny" alt="${name()}" src="${person==='brice'?'/assets/home/20261001/brice-owner-1021.webp':'./art/av-'+person+'.jpg'}">`;
 const head=(label,title,sub='')=>`<div class="mast"><span>${label}</span>${avatar()}</div><h3>${title}</h3>${sub?`<p class="sub">${sub}</p>`:''}`;
 const hero=(date,title,img,figure=false)=>`<div class="cover ${figure?'figure':''}"><img class="coverpic" alt="" src="${figure?'./art/':img.startsWith('x')?'./art/':photo}${img}"><div class="mast"><span>${date}</span>${avatar()}</div><h3>${title}</h3></div>`;
@@ -50,6 +52,30 @@ const list=items=>`<div class="list">${items.map(([k,v])=>`<div><span>${k}</span
 const sets=n=>lifts[n].reduce((s,r)=>s+r[1],0);
 const titleRow=(p)=>`<div class="pair"><h4>${p}</h4></div>`;
 const weekBar=(n,days)=>`<div class="strip">${dayNames.map((d,i)=>`<div class="${days.includes(i)?'has':''}"><small>${d}</small>${i+n}</div>`).join('')}</div>`;
+// Law 64: what it does, why this much, one true thing. Example amounts.
+const foods={
+ Avocado:{hole:[17,37,17,17],x:19,y:37,line:'Good fat and fiber. It keeps you full.',know:['Salsa alone',1,'With avocado',4,'','Your body takes in four times more of the good red in tomatoes.'],also:'Salsa'},
+ Lettuce:{hole:[45,14,18,13],x:46,y:13,line:'Cool and crisp. It makes a big bowl feel fresh.'},
+ Beans:{hole:[76,27,15,17],x:80,y:28,line:'Energy, protein and plenty of fiber.'},
+ Salsa:{hole:[52,40,13,15],x:51,y:40,line:'It counts as a vegetable. Have plenty.'},
+ Rice:{hole:[78,57,15,18],x:79,y:58,amount:'2 cups',line:'Fills your legs for tomorrow.',why:['Most nights',1,'Tonight',2,'cup','Tomorrow is 11 miles. This is what you run on.']},
+ Turkey:{hole:[33,66,25,21],x:33,y:66,line:'Lean protein. You build and repair with it.'}
+};
+// An amount is drawn with the food itself, never with a shape that stands for it.
+const bowlful=`<svg class="bw" viewBox="0 0 64 54" aria-hidden="true"><defs><clipPath id="heap"><path d="M6 27C9 1 55 1 58 27Z"/></clipPath><linearGradient id="clay" x1="0" y1="0" x2="1" y2=".5"><stop stop-color="#5f8199"/><stop offset="1" stop-color="#2b4659"/></linearGradient></defs><image href="./art/grain_rice.webp" x="2" y="2" width="60" height="60" clip-path="url(#heap)" preserveAspectRatio="xMidYMid slice"/><path d="M2 26H62C62 42 50 51 32 51S2 42 2 26Z" fill="url(#clay)"/></svg>`;
+const spoon='<img class="sp" alt="" src="./art/grain_salsa.webp">';
+let food1='',layer='',taps=0;
+const dim=(...h)=>{const m=[...h.map(([x,y,a,b])=>`radial-gradient(${a}% ${b}% at ${x}% ${y}%,transparent 82%,#000 118%)`),"url('./art/taco_bowl.webp') 0 0/100% 100%"].join(',');return `-webkit-mask:${m};mask:${m}`};
+const plate=()=>{const o=foods[food1]||{line:'Every food is there for a reason.'},L=o[layer],icon=n=>(L[4]?bowlful:spoon).repeat(n);
+ const doors=[['why','Why this much'],['know','Good to know']].filter(([d])=>o[d]&&d!==layer);if(layer)doors.push(['','Back']);
+ return `<div class="platepage"><h4>Tap a food.</h4><div class="bowl ${food1?'picked':''}"><img alt="A turkey taco bowl" src="./art/taco_bowl.webp">${food1?`<div class="dim" style="${layer==='know'&&o.also?dim(o.hole,foods[o.also].hole):dim(o.hole)}"></div>`:''}${Object.entries(foods).map(([k,f])=>`<button class="pill" data-food="${k}" aria-pressed="${k===food1||layer==='know'&&k===o.also}" style="left:${f.x}%;top:${f.y}%"><span>${k}</span></button>`).join('')}</div>
+ <div class="tell" aria-live="polite"><div class="nm"><b>${food1||'Dinner before 11 miles'}</b><span>${o.amount||''}</span></div>${L?`<div class="side2"><div><small>${L[0]}</small><span>${icon(L[1])}</span></div><div><small>${L[2]}</small><span>${icon(L[3])}</span></div></div><p>${L[5]}</p>`:`<p>${o.line}</p>`}${doors.length?`<div class="doors">${doors.map(([d,t])=>`<button data-layer="${d}">${t}</button>`).join('')}</div>`:''}</div>${on('week','See his week')}</div>`};
+const on=(tab,text)=>`<button class="onward" data-go="${tab}"><i aria-hidden="true">→</i>${text}</button>`;
+const building=new Set(['newport','plate']);
+const FROM_START=[[0,'Easton’s Beach','The start',''],[2,'King’s Park','First water',''],[4,'Fort Adams','Sailboats','Dec 20'],[6.1,'Brenton Point','Wind off the sea','Feb 6'],[8.1,'Ocean Drive','The prettiest mile','Mar 6'],[11,'The Breakers','The house up top','Apr 3'],[13.1,'Easton’s Beach','Downhill to the medal','Apr 17']];
+const faces=`<span class="faces"><img alt="Emily" src="./art/av-emily.jpg"><img alt="Jessie" src="./art/jessie.jpg"><i aria-label="Isabella">I</i></span>`;
+const newport=()=>{const days=Math.max(0,Math.ceil((new Date(2027,3,17)-new Date())/864e5));return `<div class="trip"><img class="place" alt="Daffodils in front of The Breakers in Newport" src="./art/newport.webp"><h3>Newport</h3><div class="crew">${faces}<span>Their first half, together.<br>Saturday, April 17</span></div>
+<div class="sheet">${days?`<div class="count"><b>${days}</b><span>days to<br>the start line</span></div>`:''}<h4>She can run past Fort Adams.</h4><ol class="course">${FROM_START.map(([m,n,t,d])=>`<li class="${m<=5?'ran':''}" style="--m:${m}"><b>${n}</b><small>${t}</small><em>${d}</em></li>`).join('')}<li class="me" style="--m:5" aria-label="Emily has run 5 miles"><img alt="" src="./art/av-emily.jpg"></li></ol>${on('today','See her day')}</div></div>`};
 const path='M174 -15 C173 59 104 84 104 155 S281 244 281 336 S103 431 103 536 S218 635 218 744';
 const road=()=>`<div class="road-top">${head('The road','Newport Half','Saturday, April 17, 2027')}<p>Run the whole half, strong to the line.</p></div>
 <div class="journey">
@@ -138,7 +164,7 @@ function body(){
  <div class="choices">${parts.map((x,i)=>choice('part',x,part===i)).join('')}</div>`;}
 const dayTimes=['','12:30','3:30','6:30'];
 // Today changes through the day. On this page, tap the sun or moon to move the clock (a preview only).
-let tstate=new URLSearchParams(location.search).get('t')||'';
+let tstate=new URLSearchParams(location.search).get('t')||'',extra='';
 const tKey=`<i aria-hidden="true">→</i>`;
 const tCard=(go,i,label,title,detail,key,pic,cls='')=>`<button class="nowcard ${cls}" data-go="${go}" data-i="${i}"><span class="t"><small>${label}</small><b>${title}</b><em>${detail}</em><span class="key">${key}</span></span>${pic}</button>`;
 const tRow=(go,i,pic,label,text)=>`<button class="laterrow" data-go="${go}" data-i="${i}">${pic}<span><small>${label}</small>${text}</span><i aria-hidden="true">›</i></button>`;
@@ -179,7 +205,7 @@ function today(){
  ${x.body}
  ${x.next}`;
 }
-const draw={road,week,run,lift:()=>strength(true),mobility,after,mile,sunday,next:between,today,strength,sets:filing,meals:food,body};
+const draw={newport,plate,road,week,run,lift:()=>strength(true),mobility,after,mile,sunday,next:between,today,strength,sets:filing,meals:food,body};
 function render(keep=false){
  const k=current(), top=screen.scrollTop, focus=document.activeElement, focusAt=Array.from(screen.querySelectorAll('button')).indexOf(focus);
  const slides=profile().screens;
@@ -189,27 +215,31 @@ function render(keep=false){
  }
  nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===k));
  screen.setAttribute('aria-label',name()+' · '+icons[k][1]);screen.dataset.scene=k;
+ nav.hidden=building.has(k); // full pages have no tab bar, as in the app
  screen.innerHTML=draw[k]();
  screen.scrollTop=keep?top:0;
  if(keep&&focusAt>=0)screen.querySelectorAll('button')[focusAt]?.focus({preventScroll:true});
  else if(focusAt>=0)screen.focus({preventScroll:true});
- $('#caption').innerHTML=icons[k][1]+'<small>'+(index+1)+' of '+slides.length+'</small>';
+ $('#caption').innerHTML=icons[k][1]+'<small>'+(building.has(k)?'<span class="soon">Being built now</span>':(index+1)+' of '+slides.length)+'</small>';
 }
+const repaint=()=>{const f=document.activeElement?.dataset?.food;render(true);screen.querySelector('.bowl').style.animation='none';if(f)screen.querySelector(`[data-food="${f}"]`)?.focus({preventScroll:true})};
+// Once they have played, the invitation is about their week, not ours.
+document.addEventListener('click',e=>{if(e.target.closest('.stage button,.people button,.trials button')&&++taps===4)$('#keyword').textContent='Make a week yours'});
 function choose(k){
  if(k!==person)tstate='';
- person=k;index=workout=movement=emLift=page=0;longRun=false;
+ extra=food1=layer='';person=k;index=workout=movement=emLift=page=0;longRun=false;
  $$('.people button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.person===person));
  $('.story h2').textContent=profile().story;$('.story p').textContent=profile().line;
  render();
 }
 function move(k,i){
- if(!profile().screens.includes(k))return;
+ if(!profile().screens.includes(k)&&!(k==='mobility'&&person==='emily'))return;
  if(k==='lift')emLift=Number(i||0);
  if(k==='run')longRun=Number(i)===1;
  if(k==='sunday')page=0;
  if(k==='meals'&&i!==undefined&&i!=='')meal=Number(i);
  if(k==='today'||(k==='strength'&&i!==undefined)){workout=Number(i||0);movement=0}
- index=profile().screens.indexOf(k);render();
+ extra=profile().screens.includes(k)?'':k;if(!extra)index=profile().screens.indexOf(k);render();
 }
 function turn(d){
  if(current()==='sunday'&&page+d>=0&&page+d<4){page+=d;render();return}
@@ -239,6 +269,8 @@ document.addEventListener('click',e=>{
  if(d.tab||d.go)return move(d.tab||d.go,d.i);
  if(d.sample)return sample(d.sample);
  if(!screen.contains(b))return;
+ if(d.food){food1=d.food;layer='';repaint();return}
+ if(d.layer!==undefined){layer=d.layer;repaint();return}
  if(d.expand){
  const box=$('#markers');box.hidden=!box.hidden;b.setAttribute('aria-expanded',String(!box.hidden));b.querySelector('span').textContent=box.hidden?'+':'−';
  screen.scrollTo({top:box.hidden?0:screen.scrollHeight,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});return}
@@ -266,8 +298,8 @@ $('.stage').addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='Arr
 function route(){
  const hash=location.hash.slice(1);
  if(['principles','body'].includes(hash)&&!dialog.open)sample(hash==='principles'?'lesson':'food');
- if(['road','brice','adrian','emily'].includes(hash))choose(hash==='road'?'emily':hash);
+ if(['road','newport','brice','adrian','emily'].includes(hash)){choose(['road','newport'].includes(hash)?'emily':hash);if(hash==='road')move('road')}
  if(hash==='feedback'&&$('#only40')&&!$('#only40').hidden)$('#only40').click();
 }
-choose('emily');route();addEventListener('hashchange',route);
+choose('emily');route();if(!location.hash)screen.scrollTop=0;addEventListener('hashchange',route);
 })();
