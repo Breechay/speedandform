@@ -341,8 +341,14 @@ function render(o = {}) {
   pos().innerHTML = asking ? `<button class="backbtn" data-back aria-label="Back">${I.back}</button><span class="count">${S.step + 1} of ${steps().length}</span>` : '';
   const foot = asking && name !== 'goal' ? `<div class="foot"><span class="hint">${resumed && !o.moved ? 'Picking up where you left off.' : ''}</span>${name === 'goal' ? '' : `<button class="pill" data-next ${ready(name) ? '' : 'disabled'}>${name === 'checks' ? 'Write my week' : 'Next'} ${I.go}</button>`}</div>` : '';
   const keepScroll = o.keep ? scrollY : 0;
+  // the page is drawn again after an answer: whoever moves by keyboard or VoiceOver stays on the answer they just gave
+  const at = o.keep && app.contains(document.activeElement) && document.activeElement.tagName === 'BUTTON' ? { ...document.activeElement.dataset } : null;
   app.innerHTML = `<section class="screen ${cover ? 'cover pic' : name === 'goal' ? 'wish pic' : ''}" ${o.keep ? 'style="animation:none"' : ''}>${html}${foot}</section>`;
-  if (o.keep) scrollTo(0, keepScroll); else { scrollTo(0, 0); const h = app.querySelector('h1'); if (h && !o.first) h.focus({ preventScroll: true }); }
+  if (o.keep) {
+    scrollTo(0, keepScroll);
+    const same = at && Object.keys(at).length && [...app.querySelectorAll('button')].find(b => Object.keys(at).every(k => b.dataset[k] === at[k]));
+    if (same) same.focus({ preventScroll: true });
+  } else { scrollTo(0, 0); const h = app.querySelector('h1'); if (h && !o.first) h.focus({ preventScroll: true }); }
 }
 const again = () => render({ keep: true });
 
