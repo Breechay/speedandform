@@ -12,15 +12,15 @@ export const BOUNDS = {
   GUARD: 1.10,           // no run more than 10% longer than the longest run of the last 30 days
   WEEK1_GUARD: 1.00,     // week one: nothing longer than they have already done
   WEEK_GROWTH: 1.10,     // a week is at most 10% bigger than the biggest of the three before it
-  ADD_DAY_TOTAL: 1.30,   // adding a run in week one keeps the week within 130% of their usual week
   CUTBACK_EVERY: 4,      // three weeks forward, the fourth goes back to where the cycle began
   RACE_TOO_CLOSE_DAYS: 21,
   REGULAR_WEEK: { mi: 10, km: 16 },
   HIGH_WEEK: { mi: 40, km: 64 },
-  SHORT_RUN: { mi: 2, km: 3 },      // the size of an added run
+  SHORT_RUN: { mi: 2, km: 3 },      // the size of an added third run
+  THIRD_RUN_WEEK: 5,     // two runs a week become three after four weeks of their own
   MIN_RUN: { mi: 1, km: 1.5, min: 10 },
   CONSISTENCY: [0.5, 0.6, 0.8, 1, 1], // share of their usual week, by weeks run of the last four
-  LONG_SHARE: [1, 1, 0.55, 0.45, 0.36, 0.31, 0.28, 0.26], // long run's share of the week, by runs a week
+  LONG_SHARE: [1, 1, 0.65, 0.45, 0.36, 0.31, 0.28, 0.26], // long run's share of the week, by runs a week
   RUNWALK: { short: 20, long: 30, step: 5, shortCap: 40, longCap: { none: 60, '5k': 45, '10k': 75, half: 120, marathon: 180 } }, // minutes, walking included
   STEADY: [20, 20, 25],             // minutes, for someone who can jog 20 minutes but has no recent running
   STRIDES: 4,
@@ -299,10 +299,8 @@ function weekOne(n, prof, gently, days) {
   let count = Math.min(n.runs, days.length);
   let added = false;
   const settled = n.consistent >= 3;
-  if (!gently && settled && growOf(n, prof) && n.runs < 3 && days.length > n.runs) {
-    count = n.runs + 1; added = true;
-    W = Math.min(n.weekly * B.ADD_DAY_TOTAL, n.weekly + B.SHORT_RUN[n.u]);
-  }
+  // someone running once a week gets the same distance over two days. Week one is never bigger than their usual week.
+  if (!gently && settled && growOf(n, prof) && n.runs === 1 && days.length > 1) { count = 2; added = true; }
   const strides = stridesFrom(n, prof, gently) <= 1;
   const cap = n.longest * B.WEEK1_GUARD;
   const w = build(n, prof, 1, n.u, W, count, cap, { strides, added }, days);
@@ -350,12 +348,18 @@ export function firstWeek(answers) {
   return out;
 }
 // Up to three reasons a person can use, most important first.
+// Does a third run join later? Two runs a week, steady, building, a free day, and time for it before a race steps back.
+function thirdRun(n, prof, gently) {
+  return prof.track === 'distance' && !gently && n.consistent >= 3 && growOf(n, prof) && n.runs === 2 && n.days.length > 2;
+}
+const inTime = n => !n.race || daysBetween(n.today, n.race.date) > 7 * (BOUNDS.THIRD_RUN_WEEK + BOUNDS.TAPER_WEEKS[n.race.distance] + 2);
 function why(n, prof, gently, week, from) {
   const out = [];
   if (prof.mode === 'runwalk') out.push({ code: 'runwalk_start' });
   else if (prof.track === 'minutes') out.push({ code: 'steady_start' });
   else out.push({ code: 'cap_longest', v: n.longest, u: n.u });
   if (week.added) out.push({ code: 'added_day' });
+  else if (week.runs === 2 && thirdRun(n, prof, gently) && inTime(n)) out.push({ code: 'third_run_later' });
   if (n.runs && n.consistent <= 2) out.push({ code: 'patchy_month', weeks: n.consistent });
   if (gently) out.push({ code: 'gently' });
   const stacked = week.days.find(d => d.items.some(i => i.runFirst));
@@ -452,10 +456,17 @@ export function nextWeek(first, weeks, fb) {
   const biggest = Math.max(...weeks.slice(-3).map(totalOf));
   const atCeiling = Math.max(...forward.map(longOf)) >= ceiling;
   const W = atCeiling ? biggest : biggest * B.WEEK_GROWTH; // once the long run reaches its ceiling, the week stops growing
-  const count = forward[forward.length - 1].runs;
   const lastForward = forward[forward.length - 1];
+  const count = lastForward.runs;
   const easyBefore = runsOf(lastForward).filter(i => i.role === 'easy').map(i => i.amount.v);
   const o = { strides, fine: true, easyFloor: easyBefore.length ? Math.min(...easyBefore) : 0, floorLong: Math.max(...forward.slice(-3).map(longOf)) };
+  // Once, after a full month of their own two runs: a short third one. The long run waits that week,
+  // so no single run grows. This is the only week allowed past WEEK_GROWTH.
+  if (pos === B.THIRD_RUN_WEEK && thirdRun(n, prof, first.gently) && count === 2) {
+    const add = B.SHORT_RUN[unit], hold = Math.min(cap, o.floorLong);
+    const w = build(n, prof, k, unit, Math.min(biggest, hold + o.easyFloor) + add, 3, hold, { ...o, easyFloor: 0 }, n.days);
+    if (w.runs === 3) return { ok: true, week: { ...w, added: true } };
+  }
   return { ok: true, week: build(n, prof, k, unit, W, count, cap, o, n.days) };
 }
 

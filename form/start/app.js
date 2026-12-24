@@ -7,6 +7,7 @@ import * as C from './copy.js';
 const CONFIG = {
   keepUrl: null,            // set when the server keeps weeks (FORM-iOS docs/next/first_week/SERVER.md)
   eventsUrl: null,          // set when the server counts steps
+  calendar: true,           // the week as a calendar file: the copy that outlives this browser
   appCanClaim: false,       // set when a shipped app build can bring a web week across
   appStore: 'https://apps.apple.com/us/app/speed-form/id6761313085',
   interestUrl: 'https://pbgsjjegycacodiltbhn.supabase.co/functions/v1/form-starting-point',
@@ -26,6 +27,8 @@ const I = {
   check: '<svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10.500l3.200 3.200L15 6.800"/></svg>',
   far: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.800 10h14M13 6l4.200 4-4.200 4"/></svg>',
   fast: '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="11.200" r="5.600"/><path d="M10 11.200V8M8.400 3.200h3.200"/></svg>',
+  go: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.500 10h13M12 5.500l4.500 4.500-4.500 4.500"/></svg>',
+  back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg>',
   look: '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5"/><path d="M12.800 12.800L16.800 16.800"/></svg>',
 };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -47,7 +50,7 @@ const S = {
   private: {},   // health answers and why they stopped: memory only, never stored, never sent
   plan: null,    // { answers, ops, weeks, done, kept, madeAt, source }
   stop: null,
-  ...(saved && saved.v === 1 ? { step: saved.step || 0, a: saved.a || undefined, plan: saved.plan || null } : {}),
+  ...(saved && saved.v === 1 ? { started: true, step: saved.step || 0, a: saved.a || undefined, plan: saved.plan || null } : {}),
 };
 if (!S.a) S.a = { unit: metric ? 'km' : 'mi', days: [], liftDays: [], legDays: [], fixed: [] };
 const resumed = !!(saved && !saved.plan && saved.step > 0);
@@ -69,9 +72,14 @@ const mid = (html, cls = '') => `<div class="mid ${cls}">${html}</div>`;
 const screens = {
   goal: () => `<h1 tabindex="-1">What brings you here?</h1><p class="sub">FORM writes your first week from a few answers. No account.</p>
     ${mid(`<div class="opts list">${GOALS.map(([v, l, i]) => opt('goal', v, l, S.a.goal === v, i)).join('')}</div>`)}`,
-  runs: () => `<h1 tabindex="-1">How many days a week have you run lately?</h1><p class="sub">Over the last four weeks. Zero is a fine answer.</p>
-    ${mid(`<div class="opts count">${[0, 1, 2, 3, 4, 5, 6, 7].map(n => opt('runsPerWeek', n, n, S.a.runsPerWeek === n)).join('')}</div>`)}`,
-  lately: () => `<h1 tabindex="-1">Your running, in three numbers</h1><p class="sub">Rough is fine. FORM starts under them, not over.</p>
+  runs: () => {
+    const n = S.a.runsPerWeek, has = Number.isInteger(n), word = ['', 'One run', 'Two runs', 'Three runs', 'Four runs', 'Five runs', 'Six runs', 'Seven runs'][n];
+    return `<h1 tabindex="-1">How many days a week do you run?</h1><p class="sub">Lately, over the last month. Zero is a fine answer.</p>
+    ${mid(`<div class="opts count">${[0, 1, 2, 3, 4, 5, 6, 7].map(k => opt('runsPerWeek', k, k, n === k)).join('')}</div>
+    ${has ? `<p class="sub" style="margin-top:18px">${n ? `${word} a week. FORM starts there.` : 'Then this is where it starts.'}</p>` : ''}
+    ${n ? `<div class="sketch" aria-hidden="true">${Array.from({ length: n }, (_, k) => `<i style="height:${k === n - 1 ? 148 : 84}px;animation-delay:${k * 60}ms"></i>`).join('')}</div>` : ''}`, 'grow')}`;
+  },
+  lately: () => `<h1 tabindex="-1">Your running, in three numbers</h1><p class="sub">Rough is fine. Week one is never bigger than these.</p>
     ${mid(`<h2 class="withunit">A usual week<span class="unit">${['mi', 'km'].map(u => `<button data-set="unit" data-v="${u}" aria-pressed="${S.a.unit === u}">${u}</button>`).join('')}</span></h2>${stepper('weekly', 'Distance in a usual week', S.a.weeklyDistance)}</div>
     <h2>Longest single run, last 30 days</h2>${stepper('longest', 'Longest run in the last 30 days', S.a.longest30)}</div>
     <h2>Of the last four weeks, you ran in</h2>${group('weeksConsistent', [[4, 'All four'], [3, 'Three'], [2, 'Two'], [1, 'One']], 'center')}
@@ -83,17 +91,17 @@ const screens = {
       ${S.private.awayReason === 'injury' ? `<h2>Has a doctor or physio cleared you to run</h2>${group('cleared', [['yes', 'Yes'], ['no', 'Not yet'], ['plan', "I'm on their plan"]], 'center')}` : ''}` : ''}
     <h2>Could you jog for 20 minutes without stopping?</h2>${group('canJog20', [['yes', 'Yes'], ['unsure', 'Not sure'], ['no', 'No']], 'center')}`, 'topped')}`,
   days: () => `<h1 tabindex="-1">Which days can you run?</h1><p class="sub">FORM picks from these and leaves the rest alone.</p>
-    ${mid(`${tiles(draftTiles(), { tap: 'day', cls: S.a.days.length ? '' : 'invite' })}
+    ${mid(`${dayRows('day')}
     ${S.a.days.length > 1 ? `<h2>Best day for your longest one</h2><div class="opts center">${[...S.a.days.map(d => [d, d]), ['', 'No preference']].map(([v, l]) => opt('longDay', v, l, (S.a.longDay || '') === v)).join('')}</div>` : ''}`)}`,
-  lifts: () => `<h1 tabindex="-1">Lifting or classes?</h1><p class="sub">Tap a day for lifting. Again for leg day. Again for a class. They stay where you put them.</p>
-    ${mid(tiles(draftTiles().map(t => ({ ...t, label: t.sub || t.label, sub: '' })), { tap: 'lift' }))}`,
+  lifts: () => `<h1 tabindex="-1">Lifting or classes?</h1><p class="sub">Tap a day once for lifting, twice for legs, three times for a class.</p>
+    ${mid(dayRows('lift'))}`,
   race: () => `<h1 tabindex="-1">A race on the calendar?</h1><p class="sub">FORM builds toward it and tells you where you will be by race day.</p>
     ${mid(`<div class="opts list">${[['', 'No race'], ['5k', '5K'], ['10k', '10K'], ['half', 'Half marathon'], ['marathon', 'Marathon']].map(([v, l]) => opt('raceDistance', v, l, (S.a.raceDistance || '') === v)).join('')}</div>
     ${S.a.raceDistance ? `<h2>Race day</h2><input type="date" id="racedate" min="${today()}" value="${S.a.raceDate || ''}" aria-label="Race date">` : ''}`)}`,
   checks: () => {
     const q = (key, label, yesFirst) => `<div class="q"><span>${label}</span><span class="yn">${(yesFirst ? [[true, 'Yes'], [false, 'No']] : [[false, 'No'], [true, 'Yes']]).map(([v, l]) => `<button data-check="${key}" data-v="${v}" aria-pressed="${S.private[key] === v}">${l}</button>`).join('')}</span></div>`;
     const wd = (new Date().getDay() + 6) % 7;
-    return `<h1 tabindex="-1">Four quick checks</h1><p class="sub">These stay on this phone. They are never saved or sent.</p>
+    return `<h1 tabindex="-1">Anything we should look after?</h1><p class="sub">These answers stay with you. FORM never saves or sends them.</p>
     ${mid(`<div class="checks">${q('adult', "I'm 18 or older", true)}${q('pain', 'Something hurts right now when I run or walk')}${q('medical', 'A doctor has told me to limit exercise, or I get chest pain, dizziness or fainting when I push')}${q('lastYear', 'An injury stopped my running for over a week in the last 12 months')}${runner() && wd < 3 ? q('ranThisWeek', "I've already run this week") : ''}</div>`, 'topped')}`;
   },
 };
@@ -109,19 +117,21 @@ function ready(name) {
   if (name === 'checks') return ['adult', 'pain', 'medical', 'lastYear'].every(k => typeof p[k] === 'boolean') && (!(runner() && (new Date().getDay() + 6) % 7 < 3) || typeof p.ranThisWeek === 'boolean');
   return true;
 }
-// the week as it stands while they answer: their days, their lifting
-function draftTiles() {
-  return DAYS.map(day => {
-    const run = S.a.days.includes(day), lift = S.a.liftDays.includes(day), legs = S.a.legDays.includes(day), cls = S.a.fixed.some(f => f.day === day);
-    if (run) return { day, kind: day === S.a.longDay ? 'key' : 'easy', icon: I.run, label: day === S.a.longDay ? 'Long' : 'Run', badge: lift ? I.lift : cls ? I.cls : '', sub: legs ? 'Legs' : lift ? 'Lift' : cls ? 'Class' : '' };
-    if (lift) return { day, kind: 'lift', icon: I.lift, label: legs ? 'Legs' : 'Lift' };
-    if (cls) return { day, kind: 'lift', icon: I.cls, label: 'Class' };
-    return { day, kind: 'off', icon: I.off, label: 'Off' };
-  });
+// seven days, one to a row
+function dayRows(mode) {
+  return `<div class="days" data-tap="${mode}">${DAYS.map(day => {
+    const run = S.a.days.includes(day), legs = S.a.legDays.includes(day), lift = S.a.liftDays.includes(day), cls = S.a.fixed.some(f => f.day === day);
+    const own = legs ? 'Legs' : lift ? 'Lift' : cls ? 'Class' : '';
+    const on = mode === 'day' ? run : !!own;
+    const what = mode === 'day' ? (run ? (day === S.a.longDay ? 'Longest run' : 'Run') : '') : own ? `${own}${cls && !lift ? I.cls : I.lift}` : run ? 'Can run' : '';
+    return `<button class="day ${on ? 'on' : 'quiet'}" data-day="${day}" aria-pressed="${on}">${C.dayName(day)}<span class="what">${what}</span></button>`;
+  }).join('')}</div>`;
 }
+// the week standing up: height is distance
+const runH = (v, top) => Math.round(46 + 98 * Math.min(1, v / (top || 1)));
 function tiles(list, o = {}) {
-  return `<div class="tiles ${o.cls || ''}" ${o.tap ? `data-tap="${o.tap}"` : ''}>${list.map((t, i) => `<button class="tile ${t.kind} ${t.cls || ''}" data-day="${t.day}" ${t.run ? 'data-run' : ''} style="animation-delay:${(t.kind === 'key' ? 260 : 0) + i * 30}ms" aria-label="${C.dayName(t.day)}: ${esc(t.aria || t.label)}">
-    <small>${t.day}</small><span class="sq">${t.icon}${t.badge ? `<span class="badge">${t.badge}</span>` : ''}${t.done ? `<span class="done">${I.check}</span>` : ''}</span><b>${esc(t.note || t.label)}</b></button>`).join('')}</div>`;
+  return `<div class="tiles ${o.cls || ''}" ${o.mh ? `style="--mh:${o.mh}px"` : ''}>${list.map((t, i) => `<button class="tile ${t.kind} ${t.cls || ''}" data-day="${t.day}" ${t.run ? 'data-run' : ''} aria-label="${C.dayName(t.day)}: ${esc(t.aria || t.label)}">
+    <span class="stage"><span class="sq" style="--h:${t.h}px;animation-delay:${i * 60}ms">${t.h ? `${t.done ? I.check : ''}${t.icon}` : ''}</span></span><small>${t.day}</small><b>${esc(t.note || t.label)}</b></button>`).join('')}</div>`;
 }
 
 // ---------------------------------------------------------------- the week
@@ -156,21 +166,21 @@ function weekDates(first, n) { // ISO date of each day of week n
 let helloGiven = 0;
 function weekTiles(week, o = {}) {
   helloGiven = 0;
-  const done = (S.plan.done[week.n] || {});
+  const done = (S.plan.done[week.n] || {}), top = E.longOf(week);
   return week.days.map(d => {
     const run = d.items.find(i => i.kind === 'run' || i.kind === 'runwalk' || i.kind === 'own');
     const lift = d.items.find(i => i.kind === 'lift'), cls = d.items.find(i => i.kind === 'class'), race = d.items.find(i => i.kind === 'race');
     let t;
-    if (race) t = { kind: 'race', icon: I.race, label: 'Race' };
-    else if (run) t = { kind: run.role === 'long' ? 'key' : 'easy', icon: I.run, label: run.kind === 'own' ? 'Yours' : run.role === 'long' ? 'Long' : 'Easy', badge: lift ? I.lift : cls ? I.cls : '', run: true, aria: C.title(run) };
-    else if (lift) t = { kind: 'lift', icon: I.lift, label: lift.legs ? 'Legs' : 'Lift' };
-    else if (cls) t = { kind: 'lift', icon: I.cls, label: 'Class' };
-    else t = { kind: 'off', icon: I.off, label: 'Off' };
+    if (race) t = { kind: 'race', icon: I.race, label: 'Race', h: 144 };
+    else if (run) t = { kind: run.role === 'long' ? 'key' : 'easy', icon: lift ? I.lift : cls ? I.cls : '', label: run.kind === 'own' ? 'Yours' : run.role === 'long' ? 'Long' : 'Easy', run: true, aria: C.title(run), h: runH(run.amount.v, top) };
+    else if (lift) t = { kind: 'lift', icon: I.lift, label: lift.legs ? 'Legs' : 'Lift', h: 40 };
+    else if (cls) t = { kind: 'lift', icon: I.cls, label: 'Class', h: 40 };
+    else t = { kind: 'off', icon: '', label: '', aria: 'Open', h: 0 };
     return { ...t, day: d.day, done: !!done[d.day], cls: `${d.past ? 'past ' : ''}${(o.cls && o.cls(d.day)) || ''}${t.run && t.kind === 'easy' && !S.plan.taught && !helloGiven++ ? ' hello' : ''}`, note: o.note && o.note(d.day) };
   });
 }
 const NOTE_ORDER = ['long_after_legs', 'after_legs', 'back_to_back_new', 'back_to_back', 'not_your_day', 'run_first', 'class_day', 'day_before_long', 'clear'];
-const SHORT = { long_after_legs: 'After legs', after_legs: 'After legs', back_to_back_new: 'Back to back', back_to_back: 'Back to back', not_your_day: 'Not your day', run_first: 'Run first', class_day: 'Class day', day_before_long: 'Before long', clear: 'Clear', taken: 'Has a run', past: 'Gone' };
+const SHORT = { long_after_legs: 'After legs', after_legs: 'After legs', back_to_back_new: 'Back to back', back_to_back: 'Back to back', not_your_day: 'Not your day', run_first: 'Run first', class_day: 'Class day', day_before_long: 'Before long', clear: 'Clear', taken: '', past: '' };
 const worst = notes => NOTE_ORDER.find(n => notes.includes(n)) || notes[0];
 
 let ui = { move: null, lit: null, toast: null, undo: null };
@@ -178,7 +188,7 @@ function tileModels(week) {
   const mv = ui.move;
   return weekTiles(week, mv ? {
     cls: day => (day === mv.from ? 'held' : (() => { const x = mv.opts.find(q => q.day === day); return !x ? '' : x.ok ? `target${x.best ? ' best' : ''}` : 'no'; })()),
-    note: day => { if (day === mv.from) return 'Moving'; const x = mv.opts.find(q => q.day === day); return x ? (x.best ? C.pick : SHORT[worst(x.notes)]) : null; },
+    note: day => { if (day === mv.from) return 'Moving'; const x = mv.opts.find(q => q.day === day); return x ? (x.best ? C.pick : SHORT[worst(x.notes)] || ' ') : ' '; },
   } : { cls: day => (ui.lit ? (ui.lit.includes(day) ? 'lit' : 'dimmed') : '') });
 }
 const sayHTML = () => (ui.move
@@ -187,9 +197,11 @@ const sayHTML = () => (ui.move
 // Repaint the seven tiles and the line under them without replacing them, so a finger that is dragging keeps its tile.
 function paint() {
   const models = tileModels(weekNow());
+  if (ui.move) app.querySelector('.tiles').style.setProperty('--mh', `${models.find(t => t.day === ui.move.from).h}px`);
   app.querySelectorAll('.tiles .tile').forEach((el, i) => {
     const t = models[i];
-    el.className = `tile ${t.kind} ${t.cls || ''}`; el.style.animation = 'none';
+    el.className = `tile ${t.kind} ${t.cls || ''}`; 
+    el.querySelector('.sq').style.animation = 'none';
     el.querySelector('b').textContent = t.note || t.label;
   });
   const say = document.getElementById('say'); if (say) say.innerHTML = sayHTML();
@@ -203,17 +215,20 @@ function weekScreen(o = {}) {
   const runs = E.runsOf(week), done = S.plan.done[n] || {};
   const allDone = runs.length > 0 && runs.every(r => done[r.day]);
   const mv = ui.move;
-  const tl = tiles(tileModels(week), { cls: `${o.fresh ? 'rise' : ''} pick` });
+  const tl = tiles(tileModels(week), { cls: o.fresh ? 'rise' : '' });
   const isRunItem = i => i.kind === 'run' || i.kind === 'runwalk' || i.kind === 'own';
-  const rows = week.days.filter(d => d.items.length).map(d => {
+  const longest = E.longOf(week) || 1;
+  const nextDay = mv ? null : (week.days.find(d => !d.past && d.items.some(isRunItem) && !done[d.day]) || {}).day;
+  const rows = week.days.map(d => {
     const run = d.items.find(isRunItem), race = d.items.find(i => i.kind === 'race'), others = d.items.filter(i => !isRunItem(i) && i.kind !== 'race');
-    const dt = dates ? Number(dates[DAYS.indexOf(d.day)].slice(8)) : '';
-    const dcol = `<span class="d"><b>${dt || d.day}</b>${dt ? `<small>${d.day}</small>` : ''}</span>`;
-    if (race) return `<div class="row">${dcol}<span class="t"><b>${esc(C.title(race))}</b><small>${esc(C.detail(race))}</small></span><span></span></div>`;
-    if (run) return `<button class="row ${done[d.day] ? 'isdone' : ''}" data-open="${d.day}">${dcol}<span class="t"><b>${esc(C.title(run))}</b>${C.tag(run, others) ? `<small>${esc(C.tag(run, others))}</small>` : ''}</span><span class="go">${done[d.day] ? 'Done' : '›'}</span></button>`;
-    return `<div class="row quietrow">${dcol}<span class="t"><b>${esc(others.map(C.title).join(', '))}</b></span><span></span></div>`;
+    const iso = dates && dates[DAYS.indexOf(d.day)], day = `<span class="d">${d.day}</span>`;
+    if (race) return `<div class="row">${day}<span class="t"><b>${esc(C.title(race))}</b><small>${esc(C.detail(race))}</small></span><span></span></div>`;
+    if (run && d.day === nextDay) return `<button class="sheet" data-open="${d.day}"><span class="d">${iso ? (iso === today() ? 'Today' : esc(C.dateWords(iso))) : C.dayName(d.day)}</span><h3>${esc(C.title(run))}</h3><p>${esc(C.tag(run, others) || C.feel(run))}</p><span class="block" style="--w:${Math.round(34 + 66 * run.amount.v / longest)}%"></span><span class="go">How to run it<i>${I.go}</i></span></button>`;
+    if (run) return `<button class="row ${done[d.day] ? 'isdone' : ''}" data-open="${d.day}">${day}<span class="t"><b>${esc(C.title(run))}</b>${C.tag(run, others) ? `<small>${esc(C.tag(run, others))}</small>` : ''}</span>${done[d.day] ? '<span class="ok">Done</span>' : `<span class="block ${run.role === 'long' ? 'long' : ''}" style="width:${Math.round(30 + 66 * run.amount.v / longest)}px;height:${run.role === 'long' ? 26 : 14}px"></span>`}</button>`;
+    if (others.length) return `<div class="row">${day}<span class="t"><b>${esc(others.map(C.title).join(', '))}</b></span><span class="mark">${others.some(i => i.kind === 'lift') ? I.lift : I.cls}</span></div>`;
+    return `<div class="row open">${day}<span class="t"><b>Open</b></span><span></span></div>`;
   }).join('');
-  const whys = n === 1 ? first.why.map((w, i) => `<li><button data-why="${i}" aria-pressed="${ui.why === i}"><i></i><span>${esc(C.why(w))}</span></button></li>`).join('') : '';
+  const whys = n === 1 ? first.why.map((w, i) => `<li><button data-why="${i}" aria-pressed="${ui.why === i}">${esc(C.why(w))}</button></li>`).join('') : '';
   const rw = pv.raceWeek, span = rw ? Math.min(rw, 40) : 8;
   const season = span > pv.weeks.length ? E.preview(S.plan.answers, span).weeks : pv.weeks;
   const unit = week.unit === 'min' ? 'minutes' : week.unit === 'km' ? 'km' : 'miles';
@@ -222,10 +237,10 @@ function weekScreen(o = {}) {
   const peakAt = season.findIndex(w => !w.raceWeek && E.longOf(w) === peak);
   const bars = season.map((w, i) => {
     const v = E.longOf(w), label = w.raceWeek ? 'Race' : (i === 0 || i === peakAt || w.n === n) ? C.num(v) : '';
-    const h = w.raceWeek ? (raceLen ? 100 * raceLen / top : 100) : Math.max(6, 100 * v / top);
-    return `<div class="bar ${w.n === n ? 'now' : ''} ${w.raceWeek ? 'race' : ''}"><em>${label}</em><i style="height:${Math.round(h)}%;animation-delay:${Math.min(w.n * 40, 800)}ms"></i><small>${i === 0 || i === season.length - 1 || (season.length <= 10) ? w.n : ''}</small></div>`;
+    const h = w.raceWeek ? (raceLen ? 131 * raceLen / top : 131) : Math.max(6, 131 * v / top); // px, so every bar and the dashed line share one scale
+    return `<div class="bar ${w.n === n ? 'now' : ''} ${w.raceWeek ? 'race' : ''}"><em>${label}</em><i style="height:${Math.round(h)}px;animation-delay:${Math.min(w.n * 40, 800)}ms"></i><small>${i === 0 || i === season.length - 1 || (season.length <= 10) ? w.n : ''}</small></div>`;
   }).join('');
-  const usualLine = pv.race && pv.race.known ? `<div class="usual" style="bottom:${Math.round(19 + (168 - 19 - 20) * pv.race.usual / top)}px"><span>The usual for a ${esc(C.raceName(pv.race.distance))}: ${C.num(pv.race.usual)} ${week.unit}</span></div>` : '';
+  const usualLine = pv.race && pv.race.known ? `<div class="usual" style="bottom:${Math.round(20 + 131 * pv.race.usual / top)}px"><span>The usual for a ${esc(C.raceName(pv.race.distance))}: ${C.num(pv.race.usual)} ${week.unit}</span></div>` : '';
   const head = n === 1
     ? `<h1 tabindex="-1">${o.back ? 'Your week, as you left it' : 'Your first week'}</h1><p class="sub">${esc(C.starts(first))}</p>`
     : `<h1 tabindex="-1">Week ${n}</h1><p class="sub">${esc(C.weekNote(week) || 'Built from how the last one went.')}</p>`;
@@ -233,39 +248,47 @@ function weekScreen(o = {}) {
   const after = first.grows || pv.raceWeek
     ? `<h2>${rw ? 'To race day' : 'The weeks after'}: your long run, in ${unit}</h2><div class="chart"><div class="bars" style="--gap:${season.length > 20 ? 2 : season.length > 10 ? 3 : 6}px">${bars}</div>${usualLine}</div>${pv.race ? `<p class="note">${esc(C.raceLine(pv.race))}</p>` : ''}`
     : `<h2>The weeks after</h2><p class="note">${first.profile === 'high' ? 'FORM holds your week where you have it until it has seen you run.' : 'Your week holds at this size, and strides arrive when it has gone well.'}</p>${first.profile === 'high' ? '' : '<button class="text" data-build>Build it up instead</button>'}`;
-  const action = mv ? '' : !S.plan.kept ? `<button class="pill" data-keep>Keep this week</button>` : phone() === 'ios' ? `<a class="pill" href="${CONFIG.appStore}" data-getform>Get FORM</a>` : '';
+  const action = mv ? '' : !S.plan.kept ? `<button class="pill" data-keep>Keep this week ${I.go}</button>` : CONFIG.appCanClaim && phone() === 'ios' ? `<a class="pill" href="${CONFIG.appStore}" data-getform>Get FORM</a>` : CONFIG.calendar && weekDates(first, n) ? `<button class="pill" data-cal>Add to my calendar</button>` : '';
   return `${head}
     ${tl}
     <div class="say" id="say">${sayHTML()}</div>
     ${review}
     <div class="rows">${rows}</div>
-    ${whys ? `<ul class="why">${whys}</ul>` : ''}
+    ${whys ? `<h2>Why it looks like this</h2><ul class="why">${whys}</ul>` : ''}
     <div class="after">${after}</div>
-    <div class="foot"><button class="text" data-change>Change my answers</button>${action}</div>
+    <div class="foot"><button class="text" data-change>Change answers</button>${action}</div>
     ${briceLine()}
     <p class="small">${esc(C.disclaimer)} <a href="/form/privacy/">Privacy</a></p>`;
 }
 const briceLine = () => `<div class="brice"><img src="/assets/home/20261001/brice-owner-640.webp" alt="Brice" width="60" height="60" loading="lazy"><p>I'm Brice. I coach runners in Miami. FORM writes this the way I would, a little slower, because it can't watch you run.</p></div><div class="links"><a class="text" href="/coaching/miami/">Coaching with me</a><a class="text" href="/form/try/">Try the whole app</a></div>`;
 const phone = () => (/iPhone|iPad|iPod/.test(navigator.userAgent) ? 'ios' : /Android/.test(navigator.userAgent) ? 'android' : 'other');
 
+function coverScreen() {
+  return `<div class="photo" style="z-index:0"><img src="/assets/home/20261001/brice-owner-1021.webp" alt="Brice at the track"></div>
+    <h1 tabindex="-1">Your first week, written around you.</h1><p class="sub">Seven questions. No account.</p>
+    <div class="foot"><a class="text" href="/form/try/">See the app</a><button class="pill" data-start>Start ${I.go}</button></div>`;
+}
 function stopScreen() {
   const s = C.stop(S.stop.code, S.stop);
   return `<h1 tabindex="-1">${esc(s.title)}</h1><p class="sub">${esc(s.body)}</p>
     ${mid(`<ol class="steps">${s.next.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`)}
-    <div class="foot"><button class="text" data-change>Change my answers</button>${s.brice ? `<a class="pill soft" href="/contact">${esc(s.brice)}</a>` : ''}</div>`;
+    <div class="foot"><button class="text" data-change>Change answers</button>${s.brice ? `<a class="pill soft" href="/contact">${esc(s.brice)}</a>` : ''}</div>`;
 }
 
 // ---------------------------------------------------------------- drawing
 function render(o = {}) {
   let html, name = null;
-  if (S.stop) html = stopScreen();
+  const cover = !S.stop && !S.plan && !S.started;
+  if (cover) html = coverScreen();
+  else if (S.stop) html = stopScreen();
   else if (S.plan) html = weekScreen(o);
   else { name = steps()[S.step] || 'goal'; html = screens[name](); }
   const asking = !!name;
-  pos().innerHTML = asking && S.step > 0 ? `<button class="quiet" data-back>Back</button><span class="quiet count">${S.step + 1} of ${steps().length}</span>` : '';
-  const foot = asking ? `<div class="foot"><span class="hint">${resumed && !o.moved ? 'Picking up where you left off.' : ''}</span>${['goal', 'runs'].includes(name) ? '' : `<button class="pill" data-next ${ready(name) ? '' : 'disabled'}>${name === 'checks' ? 'Write my week' : 'Next'}</button>`}</div>` : '';
+  document.body.className = `${cover || S.stop || name === 'checks' ? 'night' : ''} ${asking ? 'asking' : ''} ${cover ? 'covering' : ''}`;
+  pos().innerHTML = asking ? `<button class="backbtn" data-back aria-label="Back">${I.back}</button><span class="count">${S.step + 1} of ${steps().length}</span>` : '';
+  const foot = asking ? `<div class="foot"><span class="hint">${resumed && !o.moved ? 'Picking up where you left off.' : ''}</span>${name === 'goal' ? '' : `<button class="pill" data-next ${ready(name) ? '' : 'disabled'}>${name === 'checks' ? 'Write my week' : 'Next'} ${I.go}</button>`}</div>` : '';
   const keepScroll = o.keep ? scrollY : 0;
-  app.innerHTML = `<section class="screen" ${o.keep ? 'style="animation:none"' : ''}>${html}${foot}</section>`;
+  app.innerHTML = `<section class="screen ${cover ? 'cover' : ''}" ${o.keep ? 'style="animation:none"' : ''}>${html}${foot}</section>`;
   if (o.keep) scrollTo(0, keepScroll); else { scrollTo(0, 0); const h = app.querySelector('h1'); if (h && !o.first) h.focus({ preventScroll: true }); }
 }
 const again = () => render({ keep: true });
@@ -293,16 +316,32 @@ function openRun(day) {
 function keepPanel(state) {
   const p = phone();
   const where = p === 'other' ? 'in this browser' : 'on this phone';
+  const cal = CONFIG.calendar && weekDates(firstOf(), weekNow().n);
   const head = state === 'saving' ? '<h3>Keeping your week</h3><p>One moment.</p>'
-    : state === 'offline' ? `<h3>Kept ${where}</h3><p>FORM couldn't be reached just now, so your week is saved here only. Nothing is lost.</p>`
-      : `<h3>Kept</h3><p>Your week is saved ${where}. Come back to this page to move a run or mark one done.</p>`;
+    : `<h3>Your week is kept</h3><p>${state === 'offline' ? `FORM couldn't be reached, so it is saved ${where} only.` : `It is saved ${where}, on this page.`} Come back here to move a run or mark one done.</p>`;
+  const lasts = S.plan.token ? '' : `<p>Browsers can clear a page you haven't opened in a week. ${cal ? 'Your calendar keeps a copy that stays.' : 'Open this page once a week and it stays.'}</p>`;
   const code = S.plan.code ? `<p>Your code, if you ever need it</p><div class="code">${esc(S.plan.code)}</div>` : '';
-  const next = p === 'ios'
-    ? `<p>${CONFIG.appCanClaim ? 'Get FORM, then open this page again: it hands your week to the app.' : "FORM on iPhone can't pick this week up yet. Until it can, your week lives here."}</p><div class="acts"><a class="pill" href="${CONFIG.appStore}" data-getform>Get FORM</a><button class="text" data-close>Stay here</button></div>`
-    : p === 'android'
-      ? `<p>FORM's app is iPhone only for now. On Android your week lives on this page: add it to your Home Screen, and it will write the next week when this one is done.</p><div class="acts"><button class="pill" data-close>Got it</button><button class="text" data-android>Tell me when Android is ready</button></div>`
-      : `<p>FORM's app is on iPhone. Open this page on your phone to keep your week in your pocket.</p><div class="acts"><button class="pill" data-close>Got it</button></div>`;
-  panel(state === 'saving' ? head : head + code + next + (state === 'offline' ? '<div class="acts"><button class="text" data-retry>Try again</button></div>' : ''));
+  const main = cal ? '<button class="pill" data-cal>Add to my calendar</button>' : '<button class="pill" data-close>Got it</button>';
+  const next = p === 'ios' && CONFIG.appCanClaim
+    ? `<p>Get FORM, then open this page again: it hands your week to the app.</p><div class="acts"><a class="pill" href="${CONFIG.appStore}" data-getform>Get FORM</a><button class="text" data-close>Stay here</button></div>`
+    : `<div class="acts">${main}${cal ? '<button class="text" data-close>Done</button>' : ''}${p === 'android' ? '<button class="text" data-android>Tell me when Android is ready</button>' : ''}</div>`;
+  panel(state === 'saving' ? head : head + lasts + code + next + (state === 'offline' ? '<div class="acts"><button class="text" data-retry>Try again</button></div>' : ''));
+}
+// The week as a calendar file. Runs only, with how to do each one. No answers, nothing about health.
+function calendarFile() {
+  const first = firstOf(), week = weekNow(), dates = weekDates(first, week.n);
+  const x = t => String(t).replace(/[\\;,]/g, '\\$&').replace(/\n/g, '\\n');
+  const fold = l => { const out = []; let cur = ''; for (const ch of l) { if (new TextEncoder().encode(cur + ch).length > 73) { out.push(cur); cur = ' '; } cur += ch; } return [...out, cur].join('\r\n'); };
+  const day = iso => iso.replace(/-/g, ''), after = iso => { const [y, m, d] = iso.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10); };
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  const ev = E.runsOf(week).map(r => { const i = week.days.find(d => d.day === r.day).items.find(q => q.role), iso = dates[DAYS.indexOf(r.day)];
+    return ['BEGIN:VEVENT', `UID:${day(iso)}-w${week.n}@speedandform.com`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${day(iso)}`, `DTEND;VALUE=DATE:${day(after(iso))}`, `SUMMARY:${x(C.title(i))}`, `DESCRIPTION:${x(`${C.detail(i)}\n\nYour week: https://speedandform.com/form/start/`)}`, 'TRANSP:TRANSPARENT', 'END:VEVENT']; }).flat();
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Speed and Form//First week//EN', 'CALSCALE:GREGORIAN', ...ev, 'END:VCALENDAR', ''].map(fold).join('\r\n');
+}
+function toCalendar() {
+  const url = URL.createObjectURL(new Blob([calendarFile()], { type: 'text/calendar;charset=utf-8' }));
+  const a = document.createElement('a'); a.href = url; a.download = `FORM week ${weekNow().n}.ics`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+  track('calendar', {});
 }
 async function keep() {
   S.plan.kept = true;
@@ -346,11 +385,12 @@ function drop(to, o = {}) {
   if (!r.ok) return;
   const n = before.n;
   if (n === 1) S.plan.ops.push({ op: 'move', from: mv.from, to });
-  const doneMap = S.plan.done[n];
+  const doneBefore = JSON.stringify(S.plan.done), doneMap = S.plan.done[n];
   if (doneMap && doneMap[mv.from]) { doneMap[to] = doneMap[mv.from]; delete doneMap[mv.from]; }
   S.plan.weeks[S.plan.weeks.length - 1] = r.week;
   S.plan.taught = true;
-  ui = { move: null, lit: [to], toast: C.moved(to, r.notes), undo: { week: before, ops: n === 1 ? S.plan.ops.length - 1 : null } };
+  ui = { move: null, lit: o.first ? [o.first, to] : [to], toast: C.moved(to, r.notes), undo: o.last && ui.back ? ui.back : { week: before, ops: n === 1 ? S.plan.ops.length - 1 : null, done: doneBefore } };
+  if (o.last && o.first) ui.toast = `${C.dayName(o.first)} and ${C.dayName(to)}: both runs moved.`;
   save(); track('run_moved', { best: r.best });
   again();
   if (r.also && !o.last) panel(`<h3>One more?</h3><p>${esc(C.alsoOffer(r.also))}</p><div class="acts"><button class="pill" data-also="${r.also.from}:${r.also.to}">Do it</button><button class="text" data-close>Leave it</button></div>`);
@@ -359,6 +399,7 @@ function undo() {
   if (!ui.undo) return;
   S.plan.weeks[S.plan.weeks.length - 1] = ui.undo.week;
   if (ui.undo.ops != null) S.plan.ops.length = ui.undo.ops;
+  if (ui.undo.done) S.plan.done = JSON.parse(ui.undo.done);
   ui = { move: null, lit: null, toast: 'Put back.', undo: null };
   save(); again();
 }
@@ -374,7 +415,7 @@ addEventListener('pointermove', e => {
     drag.on = true;
     if (!ui.move || ui.move.from !== drag.day) startMove(drag.day);
     if (!ui.move) { drag = null; return; }
-    drag.ghost = document.createElement('div'); drag.ghost.className = 'ghost'; drag.ghost.innerHTML = I.run; document.body.appendChild(drag.ghost);
+    drag.ghost = document.createElement('div'); drag.ghost.className = 'ghost'; { const h = getComputedStyle(app.querySelector(`.tile[data-day=${drag.day}] .sq`)).height; drag.ghost.style.height = h; } document.body.appendChild(drag.ghost);
   }
   if (drag.on) { drag.ghost.style.left = `${e.clientX}px`; drag.ghost.style.top = `${e.clientY}px`; e.preventDefault(); }
 }, { passive: false });
@@ -424,18 +465,19 @@ document.addEventListener('click', e => {
   if (!t) return;
   const d = t.dataset;
   if ('close' in d) return closePanel();
-  if ('back' in d) { S.step = Math.max(0, S.step - 1); save(); return render({ moved: true }); }
+  if ('start' in d) { S.started = true; return render({ moved: true }); }
+  if ('back' in d) { if (S.step === 0) S.started = false; S.step = Math.max(0, S.step - 1); save(); return render({ moved: true }); }
   if ('next' in d) { readNumbers(); return nextStep(); }
   if (d.set) {
     readNumbers(); setAnswer(d.set, d.v);
     if (d.set === 'runsPerWeek' && S.step >= steps().length) S.step = steps().length - 1;
     save();
-    if (d.set === 'goal' || d.set === 'runsPerWeek') return nextStep();
+    if (d.set === 'goal') return nextStep();
     return again();
   }
   if (d.check) { S.private[d.check] = d.v === 'true'; return again(); }
   if (d.step) { const [id, by] = d.step.split(':'), el = document.getElementById(id); const v = Math.max(0, (parseFloat(el.value) || 0) + Number(by)); el.value = v ? String(Math.round(v * 10) / 10) : ''; readNumbers(); save(); const b = app.querySelector('[data-next]'); if (b) b.disabled = !ready(steps()[S.step]); return; }
-  const tile = t.closest('.tile');
+  const tile = t.closest('.tile,.day');
   if (tile) {
     const day = tile.dataset.day, mode = tile.parentElement.dataset.tap, a = S.a;
     if (mode === 'day') { a.days = a.days.includes(day) ? a.days.filter(x => x !== day) : DAYS.filter(x => a.days.includes(x) || x === day); if (!a.days.includes(a.longDay)) a.longDay = null; save(); return again(); }
@@ -460,13 +502,14 @@ document.addEventListener('click', e => {
   if (d.move) return startMove(d.move);
   if (d.leave) { const w = weekNow(); S.plan.weeks[S.plan.weeks.length - 1] = E.leaveOut(w, d.leave); if (w.n === 1) S.plan.ops.push({ op: 'leave', day: d.leave }); ui = { move: null, lit: null, toast: `${C.dayName(d.leave)}'s run is out. The rest of the week stands.`, undo: { week: w, ops: w.n === 1 ? S.plan.ops.length - 1 : null } }; save(); closePanel(); return again(); }
   if (d.own) { const w = weekNow(); S.plan.weeks[S.plan.weeks.length - 1] = E.ownWorkout(firstOf(), w, d.own); if (w.n === 1) S.plan.ops.push({ op: 'own', day: d.own }); save(); closePanel(); return again(); }
-  if (d.also) { const [from, to] = d.also.split(':'); closePanel(); ui.move = { from, opts: E.moveOptions(firstOf(), weekNow(), from) }; return drop(to, { last: true }); } // one follow-up, never a chain
+  if (d.also) { const [from, to] = d.also.split(':'); closePanel(); const firstTo = ui.lit && ui.lit[0]; ui = { ...ui, back: ui.undo, move: { from, opts: E.moveOptions(firstOf(), weekNow(), from) } }; return drop(to, { last: true, first: firstTo }); } // one follow-up, never a chain
   if (d.why != null) { const first = firstOf(), w = first.why[Number(d.why)], week = weekNow(), runs = E.runsOf(week); const on = ui.why === Number(d.why);
     const days = !w ? [] : w.code === 'cap_longest' ? runs.filter(r => r.role === 'long').map(r => r.day) : w.code === 'run_first' ? [w.day] : w.code.startsWith('strides') ? (runs.some(r => r.strides) ? runs.filter(r => r.strides) : runs.filter(r => r.role === 'easy')).map(r => r.day) : w.code === 'added_day' || w.code === 'own_workout' ? runs.filter(r => r.role === 'easy').map(r => r.day) : runs.map(r => r.day);
     ui = { ...ui, move: null, why: on ? null : Number(d.why), lit: on ? null : days };
     app.querySelectorAll('.why button').forEach((b, i) => b.setAttribute('aria-pressed', String(ui.why === i))); return paint(); }
   if ('keep' in d) return keep();
   if ('retry' in d) return keep();
+  if ('cal' in d) return toCalendar();
   if ('getform' in d) return track('get_form', {});
   if ('android' in d) return androidPanel();
   if ('androidSend' in d) return androidSend();
@@ -484,7 +527,7 @@ document.addEventListener('click', e => {
   }
   if ('changeYes' in d) { closePanel(); return startOver(); }
 });
-function startOver() { S.plan = null; S.stop = null; S.step = 0; ui = { move: null, lit: null, toast: null, undo: null }; save(); render({ moved: true }); }
+function startOver() { S.plan = null; S.stop = null; S.started = true; S.step = 0; ui = { move: null, lit: null, toast: null, undo: null }; save(); render({ moved: true }); }
 addEventListener('keydown', e => { if (e.key === 'Escape') { if (document.querySelector('.panel')) closePanel(); else if (ui.move) { ui.move = null; paint(); } } });
 
 track('opened', {});

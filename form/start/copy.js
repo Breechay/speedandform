@@ -19,10 +19,10 @@ export function dateWords(iso) { // "Monday, Jan 11"
 export function title(i) {
   if (i.kind === 'lift') return i.legs ? 'Leg day' : 'Lifting';
   if (i.kind === 'class') return i.label;
-  if (i.kind === 'race') return `Race day · ${raceName(i.distance)}`;
-  if (i.kind === 'own') return `Your workout · ${amount(i.amount)}`;
-  if (i.kind === 'runwalk') return `${i.role === 'long' ? 'Long run/walk' : 'Easy run/walk'} · ${amount(i.amount)}`;
-  return `${i.role === 'long' ? 'Long run' : 'Easy'} · ${amount(i.amount)}${i.strides ? ` + ${i.strides} strides` : ''}`;
+  if (i.kind === 'race') return `Race day, ${raceName(i.distance)}`;
+  if (i.kind === 'own') return `Your workout, ${amount(i.amount)}`;
+  if (i.kind === 'runwalk') return `${i.role === 'long' ? 'Long run/walk' : 'Easy run/walk'}, ${amount(i.amount)}`;
+  return `${i.role === 'long' ? 'Long run' : 'Easy'}, ${amount(i.amount)}${i.strides ? ` + ${i.strides} strides` : ''}`;
 }
 // The quiet line under a run. others: what else is on that day.
 export function tag(i, others = []) {
@@ -32,6 +32,9 @@ export function tag(i, others = []) {
   if (cls) return `${cls.label} the same day`;
   return '';
 }
+
+// One line for the next run's sheet.
+export const feel = i => (i.kind === 'runwalk' ? 'Jog a little, walk a little.' : i.kind === 'own' ? 'Your own session.' : i.role === 'long' ? 'Easy all the way. Walk when you need to.' : 'Easy enough to talk the whole way.');
 
 // ---- how to do it. Shown when a row is opened, and always in the first two weeks.
 export function detail(i) {
@@ -57,7 +60,8 @@ export function detail(i) {
 export function why(w) {
   switch (w.code) {
     case 'cap_longest': return `Nothing here is longer than your longest run lately (${num(w.v)} ${w.u}).`;
-    case 'added_day': return 'One short run added, so the week has a rhythm to it.';
+    case 'added_day': return 'The same distance as your usual week, over two days instead of one.';
+    case 'third_run_later': return 'Your two runs for the first month. A short third one joins in week five.';
     case 'patchy_month': return `You ran ${w.weeks === 1 ? 'one' : 'two'} of the last four weeks, so this starts a little under your usual.`;
     case 'gently': return 'A gentler start: week two repeats this one before anything grows.';
     case 'run_first': return `${dayName(w.day)}: run first, then lift. The run is your warm-up.`;
@@ -88,7 +92,7 @@ export function stop(code, ctx = {}) {
       title: 'FORM is written for adults',
       body: 'The weeks FORM writes are sized for adults. The right start for you is a coach who can watch you run.',
       next: ['Ask about your school team or a local running club.'],
-      brice: 'A parent can write to Brice',
+      brice: 'A parent can write',
     };
     case 'medical': return {
       title: 'This one is for your doctor first',
@@ -178,16 +182,21 @@ export function raceLine(o) {
   const when = dateWords(o.date).split(', ')[1];
   if (!o.known) return `FORM will tell you where you will be by ${when} after your first four weeks.`;
   if (o.enough) return `By ${when} your long run reaches ${num(o.peakLong)} ${o.unit}, the usual for a ${raceName(o.distance)}.`;
-  return `FORM won't rush it. By ${when} your long run reaches ${num(o.peakLong)} ${o.unit}; the usual for a ${raceName(o.distance)} is ${num(o.usual)}.`;
+  const head = `FORM won't rush it. By ${when} your long run reaches ${num(o.peakLong)} ${o.unit}; the usual for a ${raceName(o.distance)} is ${num(o.usual)}.`;
+  // under six tenths of the distance, walk breaks are not an honest answer
+  return o.peakLong / raceDistance[o.distance][o.unit] >= 0.6
+    ? `${head} Plan on walk breaks: a minute at every ${o.unit === 'km' ? 'second kilometer' : 'mile'}, from the first one, while it still feels easy.`
+    : `${head} That is a big gap. A shorter race that day, or a later one, would suit you better.`;
 }
 export const raceDistance = { '5k': { mi: 3.1, km: 5 }, '10k': { mi: 6.2, km: 10 }, half: { mi: 13.1, km: 21.1 }, marathon: { mi: 26.2, km: 42.2 } };
-export const teachMove = 'Move any run. FORM shows what each day costs.';
+export const teachMove = 'Slide any run along. FORM shows what each day costs.';
 
 // ---- a held or changed week, in the week's header
 export function weekNote(w) {
   if (w.raceWeek) return 'Race week. Two short runs, then your race.';
   if (w.taper) return 'A lighter week before your race.';
   if (w.cutback) return 'A step back, on purpose.';
+  if (w.added && w.n > 1) return 'Four good weeks. A short third run joins this one.';
   if (w.held === 'gentle') return 'The same week again, on purpose.';
   if (w.held === 'hard') return 'Last week felt hard, so this one repeats it.';
   if (w.held === 'missed') return 'Last week got away from you. Same week again: nothing lost.';
