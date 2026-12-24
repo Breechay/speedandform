@@ -28,6 +28,8 @@ const I = {
   far: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.800 10h14M13 6l4.200 4-4.200 4"/></svg>',
   fast: '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="11.200" r="5.600"/><path d="M10 11.200V8M8.400 3.200h3.200"/></svg>',
   go: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.500 10h13M12 5.500l4.500 4.500-4.500 4.500"/></svg>',
+  less: '<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 14h20"/></svg>',
+  more: '<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 14h20M14 4v20"/></svg>',
   back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg>',
   look: '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5"/><path d="M12.800 12.800L16.800 16.800"/></svg>',
 };
@@ -61,71 +63,102 @@ function track(name, props) {
 }
 
 // ---------------------------------------------------------------- the questions
-const GOALS = [['first', 'Run my first miles', I.run], ['farther', 'Run farther', I.far], ['faster', 'Run faster', I.fast], ['race', 'A race', I.race], ['lift', 'Run and lift', I.lift], ['stronger', 'Get stronger', I.lift], ['exploring', 'Still exploring', I.look]];
+const GOALS = [['first', 'run my first miles'], ['farther', 'run farther'], ['faster', 'run faster'], ['race', 'race'], ['lift', 'run and lift'], ['stronger', 'get stronger'], ['exploring', 'just look around']];
 const runner = () => S.a.runsPerWeek > 0;
 const steps = () => ['goal', 'runs', runner() ? 'lately' : 'before', 'days', 'lifts', 'race', 'checks'];
 const opt = (group, value, label, pressed, icon = '') => `<button class="opt" data-set="${group}" data-v="${esc(value)}" aria-pressed="${pressed}">${icon}${esc(label)}</button>`;
 const group = (key, list, cls = '') => `<div class="opts ${cls}">${list.map(([v, l]) => opt(key, v, l, String(S.a[key]) === String(v) || S.private[key] === v)).join('')}</div>`;
 
-const stepper = (id, label, value, unit = true) => `<div class="stepper"><button class="pm" data-step="${id}:-1" aria-label="Less">−</button><input inputmode="decimal" id="${id}" aria-label="${label}" value="${value ?? ''}" placeholder="0"><button class="pm" data-step="${id}:1" aria-label="More">+</button>${unit ? `<span class="u">${S.a.unit === 'km' ? 'km' : 'miles'}</span>` : ''}`;
+const stepper = (id, label, value) => `<div class="stepper"><input inputmode="decimal" id="${id}" aria-label="${label}" value="${value ?? ''}" placeholder="0"><div class="pms"><button class="pm" data-step="${id}:-1" aria-label="Less">−</button><button class="pm" data-step="${id}:1" aria-label="More">+</button></div></div>`;
+const photo = (src, alt, set = '') => `<div class="photo"><img src="${src}" ${set ? `srcset="${set}" sizes="max(100vw, 67vh)"` : ''} alt="${alt}"></div>`;
+const WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven'];
 const mid = (html, cls = '') => `<div class="mid ${cls}">${html}</div>`;
 const screens = {
-  goal: () => `<h1 tabindex="-1">What brings you here?</h1><p class="sub">FORM writes your first week from a few answers. No account.</p>
-    ${mid(`<div class="opts list">${GOALS.map(([v, l, i]) => opt('goal', v, l, S.a.goal === v, i)).join('')}</div>`)}`,
-  runs: () => {
-    const n = S.a.runsPerWeek, has = Number.isInteger(n), word = ['', 'One run', 'Two runs', 'Three runs', 'Four runs', 'Five runs', 'Six runs', 'Seven runs'][n];
-    return `<h1 tabindex="-1">How many days a week do you run?</h1><p class="sub">Lately, over the last month. Zero is a fine answer.</p>
-    ${mid(`<div class="opts count">${[0, 1, 2, 3, 4, 5, 6, 7].map(k => opt('runsPerWeek', k, k, n === k)).join('')}</div>
-    ${has ? `<p class="sub" style="margin-top:18px">${n ? `${word} a week. FORM starts there.` : 'Then this is where it starts.'}</p>` : ''}
-    ${n ? `<div class="sketch" aria-hidden="true">${Array.from({ length: n }, (_, k) => `<i style="height:${k === n - 1 ? 148 : 84}px;animation-delay:${k * 60}ms"></i>`).join('')}</div>` : ''}`, 'grow')}`;
+  goal: () => `${photo('./art/street.webp', '')}<h1 tabindex="-1">I want to</h1>
+    <div class="lines">${GOALS.map(([v, l]) => `<button data-set="goal" data-v="${v}" aria-pressed="${S.a.goal === v}">${l}</button>`).join('')}</div>`,
+  runs: () => { // one number, and a meter you can tap or slide
+    const n = S.a.runsPerWeek ?? 0;
+    return `<h1 tabindex="-1">How often do you run?</h1><p class="sub">Lately, over the last month.</p>
+    <div class="dial"><button data-count="-1" aria-label="Fewer">${I.less}</button><output>${n}</output><button data-count="1" aria-label="More">${I.more}</button></div>
+    <p class="under">${runsWords(n)}</p>
+    <div class="meter">${[1, 2, 3, 4, 5, 6, 7].map(k => `<button data-runs="${k}" aria-label="${k}" class="${meterClass(k, n)}"><i style="height:${26 + k * 10.500}%"></i></button>`).join('')}</div>`;
   },
-  lately: () => `<h1 tabindex="-1">Your running, in three numbers</h1><p class="sub">Rough is fine. Week one is never bigger than these.</p>
-    ${mid(`<h2 class="withunit">A usual week<span class="unit">${['mi', 'km'].map(u => `<button data-set="unit" data-v="${u}" aria-pressed="${S.a.unit === u}">${u}</button>`).join('')}</span></h2>${stepper('weekly', 'Distance in a usual week', S.a.weeklyDistance)}</div>
-    <h2>Longest single run, last 30 days</h2>${stepper('longest', 'Longest run in the last 30 days', S.a.longest30)}</div>
-    <h2>Of the last four weeks, you ran in</h2>${group('weeksConsistent', [[4, 'All four'], [3, 'Three'], [2, 'Two'], [1, 'One']], 'center')}
-    <h2>You have been running for</h2>${group('experience', [['under3m', 'Under 3 months'], ['under1y', 'Under a year'], ['over1y', 'Over a year']], 'center')}`, 'topped')}`,
-  before: () => `<h1 tabindex="-1">Have you run before?</h1><p class="sub">Either answer gets a week.</p>
-    ${mid(`${group('ranBefore', [['never', 'Never, really'], ['lately', 'Yes, but not lately']], 'two center')}
+  lately: () => `<h1 tabindex="-1">What does that look like?</h1><p class="sub">Over the last 30 days. Rough is fine.</p>
+    <div class="pair"><div><h2>A usual week</h2>${stepper('weekly', 'Distance in a usual week', S.a.weeklyDistance)}</div><div><h2>Longest run</h2>${stepper('longest', 'Longest run in the last 30 days', S.a.longest30)}</div></div>
+    <div class="unit">${[['mi', 'Miles'], ['km', 'Kilometers']].map(([u, l]) => `<button data-set="unit" data-v="${u}" aria-pressed="${S.a.unit === u}">${l}</button>`).join('')}</div>
+    <h2>Of the last four weeks, you ran in</h2>${group('weeksConsistent', [[4, 'All four'], [3, 'Three'], [2, 'Two'], [1, 'One']])}
+    <h2>You've been running for</h2>${group('experience', [['under3m', 'Under 3 months'], ['under1y', 'Under a year'], ['over1y', 'Longer']])}`,
+  before: () => `<h1 tabindex="-1">Have you run before?</h1>
+    ${mid(`<div class="lines" style="margin:0 0 10px">${[['never', 'Never, really'], ['lately', 'Yes, but not lately']].map(([v, l]) => `<button data-set="ranBefore" data-v="${v}" aria-pressed="${S.a.ranBefore === v}">${l}</button>`).join('')}</div>
     ${S.a.ranBefore === 'lately' ? `<h2>Since you ran regularly</h2>${group('away', [['under1m', 'About a month'], ['1to3m', '1 to 3 months'], ['over3m', 'Longer']], 'center')}
       <h2>What stopped you</h2>${group('awayReason', [['life', 'Life'], ['injury', 'An injury']], 'two center')}
       ${S.private.awayReason === 'injury' ? `<h2>Has a doctor or physio cleared you to run</h2>${group('cleared', [['yes', 'Yes'], ['no', 'Not yet'], ['plan', "I'm on their plan"]], 'center')}` : ''}` : ''}
     <h2>Could you jog for 20 minutes without stopping?</h2>${group('canJog20', [['yes', 'Yes'], ['unsure', 'Not sure'], ['no', 'No']], 'center')}`, 'topped')}`,
-  days: () => `<h1 tabindex="-1">Which days can you run?</h1><p class="sub">FORM picks from these and leaves the rest alone.</p>
-    ${mid(`${dayRows('day')}
-    ${S.a.days.length > 1 ? `<h2>Best day for your longest one</h2><div class="opts center">${[...S.a.days.map(d => [d, d]), ['', 'No preference']].map(([v, l]) => opt('longDay', v, l, (S.a.longDay || '') === v)).join('')}</div>` : ''}`)}`,
-  lifts: () => `<h1 tabindex="-1">Lifting or classes?</h1><p class="sub">Tap a day once for lifting, twice for legs, three times for a class.</p>
-    ${mid(dayRows('lift'))}`,
-  race: () => `<h1 tabindex="-1">A race on the calendar?</h1><p class="sub">FORM builds toward it and tells you where you will be by race day.</p>
-    ${mid(`<div class="opts list">${[['', 'No race'], ['5k', '5K'], ['10k', '10K'], ['half', 'Half marathon'], ['marathon', 'Marathon']].map(([v, l]) => opt('raceDistance', v, l, (S.a.raceDistance || '') === v)).join('')}</div>
-    ${S.a.raceDistance ? `<h2>Race day</h2><input type="date" id="racedate" min="${today()}" value="${S.a.raceDate || ''}" aria-label="Race date">` : ''}`)}`,
+  days: () => `<h1 tabindex="-1">Which days can you run?</h1><p class="sub">Tap your days. Tap the best one twice for your long run.</p>${standing('day')}`,
+  lifts: () => { const any = S.a.liftDays.length > 0, legs = S.lastLift === 'legs' || (!S.lastLift && S.a.legDays.length > 0);
+    return `<h1 tabindex="-1">Do you lift?</h1><p class="sub">Once for lifting, twice for legs, three times for a class.</p>
+    <div class="figure ${any ? 'lit' : ''}"><img src="./art/lift.webp" alt="" class="${legs ? '' : 'show'}"><img src="./art/legs.webp" alt="" class="${legs ? 'show' : ''}"></div>${standing('lift')}`; },
+  race: () => {
+    const km = S.a.unit === 'km', list = [['', 'None', 0], ['5k', '5K', km ? 5 : 3.1], ['10k', '10K', km ? 10 : 6.2], ['half', 'Half', km ? 21.1 : 13.1], ['marathon', 'Full', km ? 42.2 : 26.2]];
+    const on = list.find(x => x[0] === (S.a.raceDistance || '')), top = list[4][2];
+    return `<h1 tabindex="-1">Is there a race?</h1><p class="sub">FORM builds toward it.</p>
+    <div class="dist"><output class="${on[0] ? '' : 'none'} tick">${on[0] ? on[2] : 'Not yet'}</output><p>${on[0] ? (km ? 'kilometers' : 'miles') : 'You can add one any time.'}</p></div>
+    <div class="scale">${list.map(([v, l, d]) => `<button data-set="raceDistance" data-v="${v}" aria-pressed="${on[0] === v}"><span class="col"><i style="height:${d ? Math.round(150 * d / top) / 1.5 : 3}%"></i></span><small>${l}</small></button>`).join('')}</div>
+    ${on[0] ? `<label class="hint" for="racedate" style="margin-bottom:6px">Race day</label><input type="date" id="racedate" min="${today()}" value="${S.a.raceDate || ''}">` : ''}`;
+  },
   checks: () => {
-    const q = (key, label, yesFirst) => `<div class="q"><span>${label}</span><span class="yn">${(yesFirst ? [[true, 'Yes'], [false, 'No']] : [[false, 'No'], [true, 'Yes']]).map(([v, l]) => `<button data-check="${key}" data-v="${v}" aria-pressed="${S.private[key] === v}">${l}</button>`).join('')}</span></div>`;
-    const wd = (new Date().getDay() + 6) % 7;
-    return `<h1 tabindex="-1">Anything we should look after?</h1><p class="sub">These answers stay with you. FORM never saves or sends them.</p>
-    ${mid(`<div class="checks">${q('adult', "I'm 18 or older", true)}${q('pain', 'Something hurts right now when I run or walk')}${q('medical', 'A doctor has told me to limit exercise, or I get chest pain, dizziness or fainting when I push')}${q('lastYear', 'An injury stopped my running for over a week in the last 12 months')}${runner() && wd < 3 ? q('ranThisWeek', "I've already run this week") : ''}</div>`, 'topped')}`;
+    const p = S.private, none = p.none === true, line = (key, big, small) => `<button data-true="${key}" aria-pressed="${key === 'none' ? none : p[key] === true}"><span><b>${big}</b>${small ? `<small>${small}</small>` : ''}</span>${I.check.replace(' fill="none" stroke-linecap="round" stroke-linejoin="round"', '')}</button>`;
+    const pick = (key, yes, no) => `<div class="two2"><button class="opt" data-check="${key}" data-v="true" aria-pressed="${p[key] === true}">${yes}</button><button class="opt" data-check="${key}" data-v="false" aria-pressed="${p[key] === false}">${no}</button></div>`;
+    return `<h1 tabindex="-1">Anything we should look after?</h1><p class="sub">Tap what's true. FORM never saves or sends it.</p>
+    <div class="true">${line('pain', 'Something hurts', 'Right now, when I run or walk')}${line('medical', 'A doctor limited my exercise', 'Or I get chest pain, dizziness or fainting when I push')}${line('lastYear', 'Injured this past year', 'It stopped my running for over a week')}${line('none', 'None of these')}</div>
+    ${asksWeek() ? pick('ranThisWeek', 'I ran this week', 'Not yet this week') : ''}${pick('adult', '18 or older', 'Under 18')}`;
   },
 };
+const asksWeek = () => runner() && (new Date().getDay() + 6) % 7 < 3;
 function ready(name) {
   const a = S.a, p = S.private;
   if (name === 'goal') return !!a.goal;
-  if (name === 'runs') return Number.isInteger(a.runsPerWeek);
+  if (name === 'runs') return true;
   if (name === 'lately') return a.weeklyDistance > 0 && a.longest30 > 0 && !!a.weeksConsistent && !!a.experience;
   if (name === 'before') return !!a.ranBefore && !!a.canJog20 && (a.ranBefore === 'never' || (!!a.away && !!p.awayReason && (p.awayReason !== 'injury' || !!p.cleared)));
   if (name === 'days') return a.days.length > 0;
   if (name === 'lifts') return true;
   if (name === 'race') return !a.raceDistance || !!a.raceDate;
-  if (name === 'checks') return ['adult', 'pain', 'medical', 'lastYear'].every(k => typeof p[k] === 'boolean') && (!(runner() && (new Date().getDay() + 6) % 7 < 3) || typeof p.ranThisWeek === 'boolean');
+  if (name === 'checks') return typeof p.adult === 'boolean' && (p.none === true || p.pain === true || p.medical === true || p.lastYear === true) && (!asksWeek() || typeof p.ranThisWeek === 'boolean');
   return true;
 }
-// seven days, one to a row
-function dayRows(mode) {
-  return `<div class="days" data-tap="${mode}">${DAYS.map(day => {
-    const run = S.a.days.includes(day), legs = S.a.legDays.includes(day), lift = S.a.liftDays.includes(day), cls = S.a.fixed.some(f => f.day === day);
-    const own = legs ? 'Legs' : lift ? 'Lift' : cls ? 'Class' : '';
-    const on = mode === 'day' ? run : !!own;
-    const what = mode === 'day' ? (run ? (day === S.a.longDay ? 'Longest run' : 'Run') : '') : own ? `${own}${cls && !lift ? I.cls : I.lift}` : run ? 'Can run' : '';
-    return `<button class="day ${on ? 'on' : 'quiet'}" data-day="${day}" aria-pressed="${on}">${C.dayName(day)}<span class="what">${what}</span></button>`;
-  }).join('')}</div>`;
+const runsWords = n => (n ? `${['', 'One day', 'Two days', 'Three days', 'Four days', 'Five days', 'Six days', 'Every day'][n]}${n < 7 ? ' a week' : ''}` : "Not yet, and that's fine");
+const meterClass = (k, n) => (k === n ? 'on last' : k < n ? 'on' : '');
+function setRuns(n) {
+  n = Math.max(0, Math.min(7, n)); if (n === S.a.runsPerWeek) return;
+  S.a.runsPerWeek = n; save();
+  const o = app.querySelector('.dial output'); if (!o) return;
+  o.textContent = n; o.classList.remove('tick'); void o.offsetWidth; o.classList.add('tick');
+  app.querySelector('.under').textContent = runsWords(n);
+  app.querySelectorAll('.meter button').forEach((b, i) => { b.className = meterClass(i + 1, n); });
+}
+// seven days that stand up when you tap them
+function dayState(mode, day) {
+  const a = S.a;
+  if (mode === 'day') return !a.days.includes(day) ? ['', '', ''] : day === a.longDay ? ['is long', 'Long', ''] : ['is run', 'Run', ''];
+  return a.legDays.includes(day) ? ['is legs', 'Legs', I.lift] : a.liftDays.includes(day) ? ['is lift', 'Lift', I.lift] : a.fixed.some(f => f.day === day) ? ['is cls', 'Class', I.cls] : ['', '', ''];
+}
+function standing(mode) {
+  return `<div class="stand ${mode === 'lift' ? 'low' : ''}" data-tap="${mode}">${DAYS.map(day => { const [cls, word, icon] = dayState(mode, day);
+    return `<button class="day ${cls}" data-day="${day}" aria-pressed="${!!cls}" aria-label="${C.dayName(day)}${word ? `: ${word}` : ''}"><span class="col"><i>${icon}</i></span><small>${day}</small><b>${word}</b></button>`; }).join('')}</div>`;
+}
+function repaintDays(mode) {
+  app.querySelectorAll('.stand .day').forEach(el => { const [cls, word, icon] = dayState(mode, el.dataset.day); el.className = `day ${cls}`; el.setAttribute('aria-pressed', String(!!cls)); el.setAttribute('aria-label', `${C.dayName(el.dataset.day)}${word ? `: ${word}` : ''}`); el.querySelector('b').textContent = word; el.querySelector('i').innerHTML = icon; });
+  const f = app.querySelector('.figure'); if (f) { const legs = S.lastLift === 'legs'; f.classList.toggle('lit', S.a.liftDays.length > 0); f.children[0].classList.toggle('show', !legs); f.children[1].classList.toggle('show', legs); }
+  const b = app.querySelector('[data-next]'); if (b) b.disabled = !ready(steps()[S.step]);
+}
+// a session in cut paper: one block a mile, strides thin and tall, run/walk as it is really run
+function cutPaper(run, big) {
+  const v = run.amount.v, H = big ? 74 : 30, seg = [];
+  if (run.kind === 'runwalk' && run.pattern === '1:2') { seg.push([5, 0]); for (let t = 10; t < v; t += 3) { seg.push([1, 1]); if (t + 1 < v) seg.push([Math.min(2, v - t - 1), 0]); } seg.push([5, 0]); }
+  else { const step = run.amount.u === 'min' ? 5 : 1; for (let t = 0; t < v - 0.01; t += step) seg.push([Math.min(step, v - t) / step, 0]); for (let k = 0; k < (run.strides || 0); k++) seg.push([run.amount.u === 'min' ? 0.300 : 0.140, 1]); }
+  const long = run.role === 'long';
+  return seg.map(([w, hi], i) => `<i class="${hi || long ? 'hi' : ''}" style="flex:${w} 1 0;height:${hi ? H : long ? Math.round(H * .74) : Math.round(H * .5)}px;animation-delay:${200 + i * 70}ms"></i>`).join('');
 }
 // the week standing up: height is distance
 const runH = (v, top) => Math.round(46 + 98 * Math.min(1, v / (top || 1)));
@@ -154,7 +187,7 @@ function makeWeek() {
   S.plan = { answers: E.keepable(ans), ops: [], weeks: [first.week], done: {}, kept: false, madeAt: today(), source: source(), version: E.VERSION };
   S.private = {}; // the health answers have done their job
   save(); track('week_made', { profile: first.profile, track: first.track });
-  render({ fresh: true });
+  reveal(first);
 }
 const firstOf = () => E.rebuild(S.plan.answers, S.plan.ops);
 const weekNow = () => S.plan.weeks[S.plan.weeks.length - 1];
@@ -215,7 +248,7 @@ function weekScreen(o = {}) {
   const runs = E.runsOf(week), done = S.plan.done[n] || {};
   const allDone = runs.length > 0 && runs.every(r => done[r.day]);
   const mv = ui.move;
-  const tl = tiles(tileModels(week), { cls: o.fresh ? 'rise' : '' });
+  const tl = tiles(tileModels(week), { cls: o.fresh === true ? 'rise' : '' });
   const isRunItem = i => i.kind === 'run' || i.kind === 'runwalk' || i.kind === 'own';
   const longest = E.longOf(week) || 1;
   const nextDay = mv ? null : (week.days.find(d => !d.past && d.items.some(isRunItem) && !done[d.day]) || {}).day;
@@ -223,9 +256,9 @@ function weekScreen(o = {}) {
     const run = d.items.find(isRunItem), race = d.items.find(i => i.kind === 'race'), others = d.items.filter(i => !isRunItem(i) && i.kind !== 'race');
     const iso = dates && dates[DAYS.indexOf(d.day)], day = `<span class="d">${d.day}</span>`;
     if (race) return `<div class="row">${day}<span class="t"><b>${esc(C.title(race))}</b><small>${esc(C.detail(race))}</small></span><span></span></div>`;
-    if (run && d.day === nextDay) return `<button class="sheet" data-open="${d.day}"><span class="d">${iso ? (iso === today() ? 'Today' : esc(C.dateWords(iso))) : C.dayName(d.day)}</span><h3>${esc(C.title(run))}</h3><p>${esc(C.tag(run, others) || C.feel(run))}</p><span class="block" style="--w:${Math.round(34 + 66 * run.amount.v / longest)}%"></span><span class="go">How to run it<i>${I.go}</i></span></button>`;
-    if (run) return `<button class="row ${done[d.day] ? 'isdone' : ''}" data-open="${d.day}">${day}<span class="t"><b>${esc(C.title(run))}</b>${C.tag(run, others) ? `<small>${esc(C.tag(run, others))}</small>` : ''}</span>${done[d.day] ? '<span class="ok">Done</span>' : `<span class="block ${run.role === 'long' ? 'long' : ''}" style="width:${Math.round(30 + 66 * run.amount.v / longest)}px;height:${run.role === 'long' ? 26 : 14}px"></span>`}</button>`;
-    if (others.length) return `<div class="row">${day}<span class="t"><b>${esc(others.map(C.title).join(', '))}</b></span><span class="mark">${others.some(i => i.kind === 'lift') ? I.lift : I.cls}</span></div>`;
+    if (run && d.day === nextDay) return `<button class="sheet" data-open="${d.day}"><span class="d">${iso ? (iso === today() ? 'Today' : esc(C.dateWords(iso))) : C.dayName(d.day)}</span><h3>${esc(C.title(run))}</h3><p>${esc(C.tag(run, others) || C.feel(run))}</p><span class="cut">${cutPaper(run, true)}</span><span class="go">How to run it ${I.go}</span></button>`;
+    if (run) return `<button class="row ${done[d.day] ? 'isdone' : ''}" data-open="${d.day}">${day}<span class="t"><b>${esc(C.title(run))}</b>${C.tag(run, others) ? `<small>${esc(C.tag(run, others))}</small>` : ''}</span>${done[d.day] ? '<span class="ok">Done</span>' : `<span class="cut" style="width:${Math.round(34 + 70 * run.amount.v / longest)}px">${cutPaper(run)}</span>`}</button>`;
+    if (others.length) return `<div class="row">${day}<span class="t"><b>${esc(others.map(C.title).join(', '))}</b></span><span class="mark">${others.some(i => i.legs) ? '<img src="./art/legs.webp" alt="">' : others.some(i => i.kind === 'lift') ? '<img src="./art/lift.webp" alt="">' : I.cls}</span></div>`;
     return `<div class="row open">${day}<span class="t"><b>Open</b></span><span></span></div>`;
   }).join('');
   const whys = n === 1 ? first.why.map((w, i) => `<li><button data-why="${i}" aria-pressed="${ui.why === i}">${esc(C.why(w))}</button></li>`).join('') : '';
@@ -242,11 +275,11 @@ function weekScreen(o = {}) {
   }).join('');
   const usualLine = pv.race && pv.race.known ? `<div class="usual" style="bottom:${Math.round(20 + 131 * pv.race.usual / top)}px"><span>The usual for a ${esc(C.raceName(pv.race.distance))}: ${C.num(pv.race.usual)} ${week.unit}</span></div>` : '';
   const head = n === 1
-    ? `<h1 tabindex="-1">${o.back ? 'Your week, as you left it' : 'Your first week'}</h1><p class="sub">${esc(C.starts(first))}</p>`
+    ? `<h1 tabindex="-1">${esc(C.headline(week))}</h1><p class="sub">${esc(C.starts(first))}</p>`
     : `<h1 tabindex="-1">Week ${n}</h1><p class="sub">${esc(C.weekNote(week) || 'Built from how the last one went.')}</p>`;
   const review = S.plan.kept && (over || allDone) ? `<div class="toast"><span>${allDone ? 'Every run done.' : 'This week has finished.'} How did it feel?</span></div><div class="felt">${[['easy', 'Easy'], ['right', 'About right'], ['hard', 'Hard']].map(([v, l]) => `<button class="opt" data-felt="${v}">${l}</button>`).join('')}</div><button class="text" data-hurt>Something hurts</button>` : '';
   const after = first.grows || pv.raceWeek
-    ? `<h2>${rw ? 'To race day' : 'The weeks after'}: your long run, in ${unit}</h2><div class="chart"><div class="bars" style="--gap:${season.length > 20 ? 2 : season.length > 10 ? 3 : 6}px">${bars}</div>${usualLine}</div>${pv.race ? `<p class="note">${esc(C.raceLine(pv.race))}</p>` : ''}`
+    ? `<h2>${rw ? 'To race day' : 'The weeks after'}</h2><p class="reach">${esc(C.reach(peak, week.unit, pv.race))}</p><div class="chart"><div class="bars" style="--gap:${season.length > 20 ? 2 : season.length > 10 ? 3 : 6}px">${bars}</div>${usualLine}</div>${pv.race ? `<p class="note">${esc(C.raceLine(pv.race))}</p>` : ''}`
     : `<h2>The weeks after</h2><p class="note">${first.profile === 'high' ? 'FORM holds your week where you have it until it has seen you run.' : 'Your week holds at this size, and strides arrive when it has gone well.'}</p>${first.profile === 'high' ? '' : '<button class="text" data-build>Build it up instead</button>'}`;
   const action = mv ? '' : !S.plan.kept ? `<button class="pill" data-keep>Keep this week ${I.go}</button>` : CONFIG.appCanClaim && phone() === 'ios' ? `<a class="pill" href="${CONFIG.appStore}" data-getform>Get FORM</a>` : CONFIG.calendar && weekDates(first, n) ? `<button class="pill" data-cal>Add to my calendar</button>` : '';
   return `${head}
@@ -263,9 +296,29 @@ function weekScreen(o = {}) {
 const briceLine = () => `<div class="brice"><img src="/assets/home/20261001/brice-owner-640.webp" alt="Brice" width="60" height="60" loading="lazy"><p>I'm Brice. I coach runners in Miami. FORM writes this the way I would, a little slower, because it can't watch you run.</p></div><div class="links"><a class="text" href="/coaching/miami/">Coaching with me</a><a class="text" href="/form/try/">Try the whole app</a></div>`;
 const phone = () => (/iPhone|iPad|iPod/.test(navigator.userAgent) ? 'ios' : /Android/.test(navigator.userAgent) ? 'android' : 'other');
 
+// The reveal: FORM says back what it understood, and the week stands up as it does. A tap skips it.
+let revealing = null;
+function reveal(first) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return render({ fresh: true });
+  const lines = C.heard(S.plan.answers), week = first.week, top = E.longOf(week);
+  const has = (d, k) => d.items.find(i => (k === 'run' ? i.kind === 'run' || i.kind === 'runwalk' : i.kind === k));
+  document.body.className = 'revealing'; pos().innerHTML = '';
+  app.innerHTML = `<section class="screen heard" data-skip><div class="said" aria-live="polite"></div><div class="tiles big">${week.days.map(d => { const run = has(d, 'run'), lift = has(d, 'lift'), cls = has(d, 'class');
+    const other = lift || cls ? `<span class="sq other" style="--h:54px">${lift ? I.lift : I.cls}</span>` : '';
+    return `<div class="tile ${run ? (run.role === 'long' ? 'key' : 'easy') : 'off'}"><span class="stage">${other}${run ? `<span class="sq runner" style="--h:${Math.round(110 + 210 * run.amount.v / top)}px">${lift ? I.lift : cls ? I.cls : ''}</span>` : ''}</span><small>${d.day}</small><b>${run ? C.num(run.amount.v) : ''}</b></div>`; }).join('')}</div></section>`;
+  const said = app.querySelector('.said'), box = app.querySelector('.heard'), stop = () => { clearTimeout(revealing); revealing = null; };
+  let i = 0;
+  const step = () => {
+    if (i < lines.length) { said.innerHTML = `<h1>${esc(lines[i].say)}</h1>`; if (lines[i].lights) box.classList.add(lines[i].lights); i++; revealing = setTimeout(step, 1500); }
+    else if (i === lines.length) { said.innerHTML = `<h1>${esc(C.headline(week))}</h1>`; box.classList.add('others', 'runs'); i++; revealing = setTimeout(step, 2300); }
+    else { stop(); render({ fresh: 'after' }); }
+  };
+  scrollTo(0, 0); revealing = setTimeout(step, 250);
+  box.addEventListener('click', () => { stop(); render({ fresh: 'after' }); }, { once: true });
+}
 function coverScreen() {
-  return `<div class="photo" style="z-index:0"><img src="/assets/home/20261001/brice-owner-1021.webp" alt="Brice at the track"></div>
-    <h1 tabindex="-1">Your first week, written around you.</h1><p class="sub">Seven questions. No account.</p>
+  return `${photo('./art/road.webp', 'Runners on the bridge, low sun', './art/road.webp 1267w, ./art/road-large.webp 1600w')}
+    <h1 tabindex="-1">Your first week, written for you.</h1><p class="sub">Seven questions. No account.</p>
     <div class="foot"><a class="text" href="/form/try/">See the app</a><button class="pill" data-start>Start ${I.go}</button></div>`;
 }
 function stopScreen() {
@@ -284,11 +337,11 @@ function render(o = {}) {
   else if (S.plan) html = weekScreen(o);
   else { name = steps()[S.step] || 'goal'; html = screens[name](); }
   const asking = !!name;
-  document.body.className = `${cover || S.stop || name === 'checks' ? 'night' : ''} ${asking ? 'asking' : ''} ${cover ? 'covering' : ''}`;
+  document.body.className = `${cover || name === 'goal' ? 'lit' : ''} ${asking ? 'asking' : ''} ${cover ? 'covering' : ''}`;
   pos().innerHTML = asking ? `<button class="backbtn" data-back aria-label="Back">${I.back}</button><span class="count">${S.step + 1} of ${steps().length}</span>` : '';
-  const foot = asking ? `<div class="foot"><span class="hint">${resumed && !o.moved ? 'Picking up where you left off.' : ''}</span>${name === 'goal' ? '' : `<button class="pill" data-next ${ready(name) ? '' : 'disabled'}>${name === 'checks' ? 'Write my week' : 'Next'} ${I.go}</button>`}</div>` : '';
+  const foot = asking && name !== 'goal' ? `<div class="foot"><span class="hint">${resumed && !o.moved ? 'Picking up where you left off.' : ''}</span>${name === 'goal' ? '' : `<button class="pill" data-next ${ready(name) ? '' : 'disabled'}>${name === 'checks' ? 'Write my week' : 'Next'} ${I.go}</button>`}</div>` : '';
   const keepScroll = o.keep ? scrollY : 0;
-  app.innerHTML = `<section class="screen ${cover ? 'cover' : ''}" ${o.keep ? 'style="animation:none"' : ''}>${html}${foot}</section>`;
+  app.innerHTML = `<section class="screen ${cover ? 'cover pic' : name === 'goal' ? 'wish pic' : ''}" ${o.keep ? 'style="animation:none"' : ''}>${html}${foot}</section>`;
   if (o.keep) scrollTo(0, keepScroll); else { scrollTo(0, 0); const h = app.querySelector('h1'); if (h && !o.first) h.focus({ preventScroll: true }); }
 }
 const again = () => render({ keep: true });
@@ -318,8 +371,8 @@ function keepPanel(state) {
   const where = p === 'other' ? 'in this browser' : 'on this phone';
   const cal = CONFIG.calendar && weekDates(firstOf(), weekNow().n);
   const head = state === 'saving' ? '<h3>Keeping your week</h3><p>One moment.</p>'
-    : `<h3>Your week is kept</h3><p>${state === 'offline' ? `FORM couldn't be reached, so it is saved ${where} only.` : `It is saved ${where}, on this page.`} Come back here to move a run or mark one done.</p>`;
-  const lasts = S.plan.token ? '' : `<p>Browsers can clear a page you haven't opened in a week. ${cal ? 'Your calendar keeps a copy that stays.' : 'Open this page once a week and it stays.'}</p>`;
+    : `<h3>Your week is kept</h3><p>${state === 'offline' ? `FORM couldn't be reached, so it is saved ${where} only.` : `Saved ${where}, on this page.`}</p>`;
+  const lasts = S.plan.token ? '' : `<p>${cal ? 'Browsers can forget a page after a week away. Your calendar won\'t.' : 'Browsers can forget a page after a week away, so look in once a week.'}</p>`;
   const code = S.plan.code ? `<p>Your code, if you ever need it</p><div class="code">${esc(S.plan.code)}</div>` : '';
   const main = cal ? '<button class="pill" data-cal>Add to my calendar</button>' : '<button class="pill" data-close>Got it</button>';
   const next = p === 'ios' && CONFIG.appCanClaim
@@ -403,6 +456,10 @@ function undo() {
   ui = { move: null, lit: null, toast: 'Put back.', undo: null };
   save(); again();
 }
+let sliding = false; // the meter, slid with a finger
+const meterAt = e => { const m = app.querySelector('.meter'); if (!m) return; const q = m.getBoundingClientRect(); setRuns(Math.ceil(7 * (e.clientX - q.left) / q.width)); };
+app.addEventListener('pointerdown', e => { if (e.target.closest('.meter')) { sliding = true; meterAt(e); } });
+addEventListener('pointermove', e => { if (sliding) meterAt(e); }); addEventListener('pointerup', () => { sliding = false; }); addEventListener('pointercancel', () => { sliding = false; });
 let drag = null;
 app.addEventListener('pointerdown', e => {
   const t = e.target.closest('.tile[data-run]');
@@ -444,6 +501,7 @@ function setAnswer(key, v) {
 function nextStep() {
   const list = steps(), name = list[S.step];
   if (!ready(name)) return;
+  if (name === 'runs' && !Number.isInteger(S.a.runsPerWeek)) S.a.runsPerWeek = 0;
   if (name === 'checks') return makeWeek();
   S.step = Math.min(S.step + 1, list.length - 1); save(); track('answered', { step: name }); render({ moved: true });
 }
@@ -475,12 +533,25 @@ document.addEventListener('click', e => {
     if (d.set === 'goal') return nextStep();
     return again();
   }
+  if (d.count) return setRuns((S.a.runsPerWeek || 0) + Number(d.count));
+  if (d.runs) return setRuns(Number(d.runs));
+  if (d.true) { // tapping a line answers all four: what is not tapped is a no, and "None of these" says so out loud
+    const p = S.private;
+    if (d.true === 'none') { const on = !p.none; Object.assign(p, { pain: false, medical: false, lastYear: false, none: on }); }
+    else { p[d.true] = !p[d.true]; p.none = false; }
+    app.querySelectorAll('[data-true]').forEach(b => b.setAttribute('aria-pressed', String(p[b.dataset.true] === true)));
+    const b = app.querySelector('[data-next]'); if (b) b.disabled = !ready(steps()[S.step]); return;
+  }
   if (d.check) { S.private[d.check] = d.v === 'true'; return again(); }
   if (d.step) { const [id, by] = d.step.split(':'), el = document.getElementById(id); const v = Math.max(0, (parseFloat(el.value) || 0) + Number(by)); el.value = v ? String(Math.round(v * 10) / 10) : ''; readNumbers(); save(); const b = app.querySelector('[data-next]'); if (b) b.disabled = !ready(steps()[S.step]); return; }
   const tile = t.closest('.tile,.day');
   if (tile) {
     const day = tile.dataset.day, mode = tile.parentElement.dataset.tap, a = S.a;
-    if (mode === 'day') { a.days = a.days.includes(day) ? a.days.filter(x => x !== day) : DAYS.filter(x => a.days.includes(x) || x === day); if (!a.days.includes(a.longDay)) a.longDay = null; save(); return again(); }
+    if (mode === 'day') { // off, run, the long one, off
+      if (!a.days.includes(day)) a.days = DAYS.filter(x => a.days.includes(x) || x === day);
+      else if (a.longDay !== day) a.longDay = day;
+      else { a.days = a.days.filter(x => x !== day); a.longDay = null; }
+      save(); return repaintDays(mode); }
     if (mode === 'lift') { // none → lift → legs → class → none
       const lift = a.liftDays.includes(day), legs = a.legDays.includes(day), cls = a.fixed.some(f => f.day === day);
       a.liftDays = a.liftDays.filter(x => x !== day); a.legDays = a.legDays.filter(x => x !== day); a.fixed = a.fixed.filter(f => f.day !== day);
@@ -488,7 +559,8 @@ document.addEventListener('click', e => {
       else if (lift && !legs) { a.liftDays.push(day); a.legDays.push(day); }
       else if (lift && legs) a.fixed.push({ day, label: 'Class' });
       a.liftDays = DAYS.filter(x => a.liftDays.includes(x)); a.legDays = DAYS.filter(x => a.legDays.includes(x));
-      save(); return again();
+      S.lastLift = a.legDays.includes(day) ? 'legs' : 'lift';
+      save(); return repaintDays(mode);
     }
     if (S.plan && !S.stop) {
       if (ui.move) { if (day === ui.move.from) { ui.move = null; return paint(); } const o = ui.move.opts.find(x => x.day === day); if (o && o.ok) return drop(day); return; }

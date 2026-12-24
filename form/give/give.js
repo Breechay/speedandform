@@ -5,26 +5,23 @@ const CONFIG = {
   amounts: [5, 10, 25, 50, 100],        // the Dec 19 suggestion; his to change
 };
 const app = document.getElementById('app');
-let amount = null, other = false, busy = false, note = '';
+let amount = null, other = false, busy = false, drawn = false, note = '';
 const back = new URLSearchParams(location.search).get('thanks') === '1';
-const brice = `<div class="brice"><img src="/assets/home/20261001/brice-owner-640.webp" alt="Brice" width="60" height="60"><p>Your access, your training and my attention stay the same either way.</p></div>`;
+const photo = '<div class="photo"><img src="/assets/home/20261001/brice-owner-1021.webp" alt="Brice at the track, at night"></div>';
 
 function draw() {
   if (back) {
-    app.innerHTML = `<section class="screen thanks"><div class="mid"><img class="me" src="/assets/home/20261001/brice-owner-640.webp" alt="Brice" width="84" height="84"><h1 tabindex="-1">Thank you.</h1><p class="sub">It helps me keep building FORM.</p><a class="pill soft" href="/form/">Back to FORM</a></div></section>`;
+    app.innerHTML = `<section class="screen pic ask back">${photo}<h1 tabindex="-1">Thank you.</h1><p class="sub">It helps me keep building FORM.</p><div class="foot"><span></span><a class="pill" href="/form/">Back to FORM</a></div></section>`;
     return;
   }
   const open = !!CONFIG.checkoutUrl;
-  app.innerHTML = `<section class="screen"><h1 tabindex="-1">Help me build FORM.</h1><p class="sub">If FORM has been useful to you, you can help me keep building it.</p>
-    <div class="mid">
-      <div class="amounts">${CONFIG.amounts.map(a => `<button class="opt" data-amount="${a}" aria-pressed="${!other && amount === a}">$${a}</button>`).join('')}<button class="opt" data-other aria-pressed="${other}">Other</button></div>
-      ${other ? `<label class="other">$<input id="otheramount" inputmode="decimal" aria-label="Amount in dollars" value="${amount || ''}" placeholder="0"></label>` : ''}
-      <p class="fine">One time, any amount. It isn't a charitable donation, so it isn't tax deductible. No list of names.</p>
-      ${note ? `<p class="fine" role="alert">${note}</p>` : ''}
-    </div>
-    ${brice}
-    <div class="foot"><span class="hint">${open ? '' : 'Not open yet.'}</span><button class="pill" data-give ${open && amount > 0 && !busy ? '' : 'disabled'}>${busy ? 'One moment' : amount > 0 ? `Support with $${amount}` : 'Support FORM'}</button></div>
-    </section>`;
+  app.innerHTML = `<section class="screen pic ask">${photo}<h1 tabindex="-1">Help me build FORM.</h1><p class="sub">I coach runners in Miami, and I build this for them. If it has helped you, help me keep going.</p>
+    <div class="amounts">${CONFIG.amounts.map(a => `<button data-amount="${a}" aria-label="$${a}" aria-pressed="${!other && amount === a}">$${a}</button>`).join('')}<button data-other aria-pressed="${other}">Other</button></div>
+    ${other ? `<label class="other">$<input id="otheramount" inputmode="decimal" aria-label="Amount in dollars" value="${amount || ''}" placeholder="0"></label>` : ''}
+    <p class="fine">One time. Your access, your training and my attention stay the same either way. Not a charitable donation, so not tax deductible.</p>
+    ${note ? `<p class="fine" role="alert">${note}</p>` : ''}
+    <div class="foot"><span class="hint">${open ? '' : 'Not open yet.'}</span><button class="pill" data-give ${open && amount > 0 && !busy ? '' : 'disabled'}>${busy ? 'One moment' : amount > 0 ? `Support with $${amount}` : 'Support FORM'}</button></div></section>`;
+  document.querySelectorAll('.pic>*').forEach(e => { if (drawn) e.style.animation = 'none'; }); if (drawn) document.querySelector('.photo img').style.animation = 'none'; drawn = true;
   if (other) { const el = document.getElementById('otheramount'); el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
 }
 document.addEventListener('click', async e => {

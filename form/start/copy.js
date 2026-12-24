@@ -33,6 +33,30 @@ export function tag(i, others = []) {
   return '';
 }
 
+// What FORM understood, said back while the week is drawn. Their own answers only; never a health answer.
+const listDays = l => (l.length === 7 ? 'every day' : l.length > 1 ? `${l.slice(0, -1).map(dayName).join(', ')} and ${dayName(l[l.length - 1])}` : dayName(l[0]));
+export function heard(k) {
+  const out = [];
+  if (k.runsPerWeek > 0) out.push({ say: `You run ${num(k.weeklyDistance)} ${k.unit === 'km' ? 'kilometers' : k.weeklyDistance === 1 ? 'mile' : 'miles'} a week.` });
+  else out.push({ say: 'You are starting now.' });
+  const legs = k.legDays || [], lifts = (k.liftDays || []).filter(d => !legs.includes(d));
+  if (lifts.length || legs.length) out.push({ say: `${[lifts.length ? `You lift ${listDays(lifts)}` : '', legs.length ? `${lifts.length ? 'legs' : 'You train legs'} ${listDays(legs)}` : ''].filter(Boolean).join(', ')}.`, lights: 'others' });
+  else if ((k.fixed || []).length) out.push({ say: `Your class stays on ${listDays(k.fixed.map(f => f.day))}.`, lights: 'others' });
+  if (k.race) out.push({ say: `You race ${dateWords(k.race.date).split(', ')[1]}.` });
+  return out;
+}
+// The week in one sentence.
+const COUNT = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven'];
+const SMALL = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+export function headline(w) {
+  if (w.raceWeek) return 'Race week.';
+  const runs = w.days.flatMap(d => d.items).filter(i => i.amount), sum = Math.round(runs.reduce((a, i) => a + i.amount.v, 0) * 10) / 10;
+  if (!runs.length) return 'A week off.';
+  const n = Number.isInteger(sum) && sum <= 12 ? SMALL[sum] : num(sum);
+  const unit = w.unit === 'min' ? 'minutes' : w.unit === 'km' ? (sum === 1 ? 'kilometer' : 'kilometers') : sum === 1 ? 'mile' : 'miles';
+  return `${COUNT[runs.length]} ${runs[0].kind === 'runwalk' ? (runs.length > 1 ? 'outings' : 'outing') : runs.length > 1 ? 'runs' : 'run'}, ${n} ${unit}.`;
+}
+export const reach = (v, u, race) => `Your long run grows to ${num(v)} ${u === 'min' ? 'minutes' : u === 'km' ? 'kilometers' : 'miles'}${race ? ' before you race' : ''}.`;
 // One line for the next run's sheet.
 export const feel = i => (i.kind === 'runwalk' ? 'Jog a little, walk a little.' : i.kind === 'own' ? 'Your own session.' : i.role === 'long' ? 'Easy all the way. Walk when you need to.' : 'Easy enough to talk the whole way.');
 
@@ -59,12 +83,12 @@ export function detail(i) {
 // ---- why the week looks like this. Up to three, already ordered by the engine.
 export function why(w) {
   switch (w.code) {
-    case 'cap_longest': return `Nothing here is longer than your longest run lately (${num(w.v)} ${w.u}).`;
+    case 'cap_longest': return `No run is longer than your longest lately, ${num(w.v)} ${w.u}.`;
     case 'added_day': return 'The same distance as your usual week, over two days instead of one.';
-    case 'third_run_later': return 'Your two runs for the first month. A short third one joins in week five.';
+    case 'third_run_later': return 'Two runs for a month. A short third joins in week five.';
     case 'patchy_month': return `You ran ${w.weeks === 1 ? 'one' : 'two'} of the last four weeks, so this starts a little under your usual.`;
     case 'gently': return 'A gentler start: week two repeats this one before anything grows.';
-    case 'run_first': return `${dayName(w.day)}: run first, then lift. The run is your warm-up.`;
+    case 'run_first': return `On ${dayName(w.day)}, run first. It warms you up to lift.`;
     case 'own_workout': return "FORM hasn't seen you run, so it won't write your hard days. Tap an easy run to make it your own workout.";
     case 'holds': return 'Your week holds at this size. Tell FORM when you want to build.';
     case 'strides_week2': return 'Strides come in week two, once this one has gone well.';
@@ -81,7 +105,7 @@ export function starts(first) {
   if (first.startsThisWeek) return 'Starts this week.';
   return first.track === 'minutes'
     ? `Starts ${dateWords(first.weekStart)}.`
-    : `Starts ${dateWords(first.weekStart)}. Finish this week the way you planned.`;
+    : `Starts ${dateWords(first.weekStart)}. This week stays yours.`;
 }
 
 // ---- when FORM writes nothing: why, and what to do next
@@ -181,8 +205,8 @@ export function raceLine(o) {
   if (!o) return '';
   const when = dateWords(o.date).split(', ')[1];
   if (!o.known) return `FORM will tell you where you will be by ${when} after your first four weeks.`;
-  if (o.enough) return `By ${when} your long run reaches ${num(o.peakLong)} ${o.unit}, the usual for a ${raceName(o.distance)}.`;
-  const head = `FORM won't rush it. By ${when} your long run reaches ${num(o.peakLong)} ${o.unit}; the usual for a ${raceName(o.distance)} is ${num(o.usual)}.`;
+  if (o.enough) return `That is the usual build for a ${raceName(o.distance)}, and it lands before ${when}.`;
+  const head = `The usual is ${num(o.usual)}. FORM won't rush you there by ${when}.`;
   // under six tenths of the distance, walk breaks are not an honest answer
   return o.peakLong / raceDistance[o.distance][o.unit] >= 0.6
     ? `${head} Plan on walk breaks: a minute at every ${o.unit === 'km' ? 'second kilometer' : 'mile'}, from the first one, while it still feels easy.`
