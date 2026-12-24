@@ -11,7 +11,7 @@ const brice = `<div class="brice"><img src="/assets/home/20261001/brice-owner-64
 
 function draw() {
   if (back) {
-    app.innerHTML = `<section class="screen"><h1 tabindex="-1">Thank you.</h1><p class="sub">It helps me keep building FORM.</p><div class="mid"></div><div class="foot"><span></span><a class="pill soft" href="/form/">Back to FORM</a></div></section>`;
+    app.innerHTML = `<section class="screen thanks"><div class="mid"><img class="me" src="/assets/home/20261001/brice-owner-640.webp" alt="Brice" width="84" height="84"><h1 tabindex="-1">Thank you.</h1><p class="sub">It helps me keep building FORM.</p><a class="pill soft" href="/form/">Back to FORM</a></div></section>`;
     return;
   }
   const open = !!CONFIG.checkoutUrl;
