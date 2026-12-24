@@ -324,7 +324,7 @@ function coverScreen() {
 function stopScreen() {
   const s = C.stop(S.stop.code, S.stop);
   return `<h1 tabindex="-1">${esc(s.title)}</h1><p class="sub">${esc(s.body)}</p>
-    ${mid(`<ol class="steps">${s.next.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`)}
+    ${mid(`<ol class="steps">${s.next.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`, 'topped')}
     <div class="foot"><button class="text" data-change>Change answers</button>${s.brice ? `<a class="pill soft" href="/contact">${esc(s.brice)}</a>` : ''}</div>`;
 }
 
