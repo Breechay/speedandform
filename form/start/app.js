@@ -245,7 +245,7 @@ function weekScreen(o = {}) {
     ${briceLine()}
     <p class="small">${esc(C.disclaimer)} <a href="/form/privacy/">Privacy</a></p>`;
 }
-const briceLine = () => `<div class="brice"><img src="./brice.webp" alt="Brice" width="60" height="60"><p>I'm Brice. I coach runners in Miami. FORM writes this the way I would, a little slower, because it can't watch you run.</p></div><div class="links"><a class="text" href="/coaching/miami/">Coaching with me</a><a class="text" href="/form/try/">Try the whole app</a></div>`;
+const briceLine = () => `<div class="brice"><img src="/assets/home/20261001/brice-owner-640.webp" alt="Brice" width="60" height="60" loading="lazy"><p>I'm Brice. I coach runners in Miami. FORM writes this the way I would, a little slower, because it can't watch you run.</p></div><div class="links"><a class="text" href="/coaching/miami/">Coaching with me</a><a class="text" href="/form/try/">Try the whole app</a></div>`;
 const phone = () => (/iPhone|iPad|iPod/.test(navigator.userAgent) ? 'ios' : /Android/.test(navigator.userAgent) ? 'android' : 'other');
 
 function stopScreen() {

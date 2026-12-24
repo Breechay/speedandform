@@ -5,33 +5,38 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'self'; connect-src https://pbgsjjegycacodiltbhn.supabase.co; form-action 'none'; base-uri 'none'">
-<meta name="theme-color" content="#F7F5F1" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0B1118" media="(prefers-color-scheme: dark)">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; font-src 'self'; style-src 'unsafe-inline'; script-src 'self'; connect-src https://pbgsjjegycacodiltbhn.supabase.co; form-action 'none'; base-uri 'none'">
+<meta name="theme-color" content="#f7f5f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b141d" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/svg+xml" href="/assets/brand/kit/favicon/form-rounded.svg">
+<link rel="preload" as="font" type="font/woff2" href="/assets/site/fonts/inter-tight-latin-variable.woff2" crossorigin>
 <meta name="color-scheme" content="light dark">
 <title>Your first week · FORM</title>
 <meta name="description" content="Tell FORM about your running and your week. It writes your first week before you install anything.">
 <meta property="og:title" content="Your first week in FORM">
 <meta property="og:description" content="A first week written around your running, your lifting and your days. No account.">
 <style>
-:root{--paper:#F7F5F1;--surface:#EDE9E1;--ink:#1C1C1E;--muted:#545458;--quiet:#8A8A8E;--rule:#E2DFD8;--blue:#3D698C;--bluetext:#3D698C;--key:#3D698C;--onkey:#fff;--easy:#EDE9E1;--easyicon:#3D698C;--lifticon:#545458;--ring:#1C1C1E;--glass:rgba(247,245,241,.86);--dim:rgba(28,28,30,.28);--btn:#16232B;--onbtn:#fff;--ease:cubic-bezier(.2,.7,.2,1)}
-@media (prefers-color-scheme:dark){:root{--paper:#0B1118;--surface:rgba(156,198,236,.08);--ink:#EEF2F6;--muted:#C9DDEF;--quiet:#7FA3C4;--rule:rgba(156,198,236,.14);--bluetext:#9CC6EC;--easy:rgba(61,105,140,.32);--easyicon:#C9DDEF;--lifticon:#7FA3C4;--ring:#9CC6EC;--glass:rgba(13,20,28,.86);--dim:rgba(3,6,10,.5);--btn:#9CC6EC;--onbtn:#0B1118}}
+/* The Try page's own colours and type (form/try/try.css), so the two read as one place */
+@font-face{font-family:Tight;src:url('/assets/site/fonts/inter-tight-latin-variable.woff2') format('woff2');font-style:normal;font-weight:100 900;font-display:swap}
+:root{--paper:#f7f5f1;--surface:#ece9e1;--ink:#19242a;--muted:#515d62;--quiet:#7b8589;--rule:#1b282e27;--blue:#3d698c;--bluetext:#345f80;--key:#3d698c;--onkey:#fff;--easy:#ece9e1;--easyicon:#3d698c;--lifticon:#515d62;--ring:#19242a;--glass:rgba(247,245,241,.88);--dim:rgba(25,36,42,.3);--btn:#345f80;--onbtn:#f7f5f1;--ease:cubic-bezier(.2,.7,.2,1);color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--paper:#0b141d;--surface:#172635;--ink:#edf4f8;--muted:#a2bbd0;--quiet:#7fa3c4;--rule:#b3c9dd38;--bluetext:#a6d4fa;--easy:#1d3a55;--easyicon:#c9ddef;--lifticon:#a2bbd0;--ring:#a6d4fa;--glass:rgba(13,22,32,.88);--dim:rgba(2,6,10,.55);--btn:#a6d4fa;--onbtn:#0b141d;color-scheme:dark}}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif;line-height:1.45;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.45 Tight,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 button,input{font:inherit;color:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transparent;background:none;border:0;padding:0}
 h1,h2,h3,p{margin:0}[hidden]{display:none!important}:focus-visible{outline:2px solid var(--bluetext);outline-offset:3px;border-radius:6px}
 a{color:var(--bluetext)}
 .sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .page{max-width:560px;margin:0 auto;padding:0 22px calc(40px + env(safe-area-inset-bottom));min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 .top{display:flex;justify-content:space-between;align-items:center;padding:14px 0 4px;min-height:66px}
-.mark{display:flex;align-items:center;gap:9px;font-size:18px;font-weight:300;letter-spacing:.14em;color:var(--ink);text-decoration:none}
-.mark svg{width:26px;height:26px;stroke:var(--bluetext)}
+.brand{display:flex;align-items:center;height:44px}
+.brand img{width:68px;height:auto;filter:brightness(.1)}
+@media (prefers-color-scheme:dark){.brand img{filter:none}}
 .top .quiet{font-size:14.5px;color:var(--quiet);min-height:44px;display:inline-flex;align-items:center}
 .top button.quiet{color:var(--bluetext)}.top .count{margin-left:14px}#pos{display:flex;align-items:center}
 main{flex:1;display:flex;flex-direction:column}
 .screen{flex:1;display:flex;flex-direction:column;animation:in .32s var(--ease) both}
 @keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-h1{font-size:clamp(28px,7.6vw,36px);font-weight:500;letter-spacing:-.045em;line-height:1.1;margin:18px 0 8px;text-wrap:balance;outline:none}
+h1{font-size:clamp(30px,8.2vw,40px);font-weight:515;letter-spacing:-.04em;word-spacing:.04em;line-height:1.05;margin:18px 0 10px;text-wrap:balance;outline:none}
 .sub{font-size:16.5px;color:var(--muted);margin-bottom:8px;text-wrap:pretty}
 .mid{flex:1;display:flex;flex-direction:column;justify-content:center;padding:22px 0 10px}
 .mid.topped{justify-content:flex-start}
@@ -160,7 +165,7 @@ input[type=date]{min-height:50px;padding:10px 14px;border-radius:14px;border:1.5
 .code{font-size:30px;letter-spacing:.12em;font-weight:500;font-variant-numeric:tabular-nums;margin-top:14px}
 .felt{display:flex;gap:8px;margin-top:18px}.felt .opt{justify-content:center}
 .brice{display:grid;grid-template-columns:60px 1fr;gap:16px;align-items:center;margin-top:40px}
-.brice img{width:60px;height:60px;border-radius:30px;object-fit:cover;box-shadow:0 0 0 2px var(--paper),0 0 0 3.5px var(--key)}
+.brice img{width:60px;height:60px;border-radius:100%;object-fit:cover;object-position:50% 22%;border:1.5px solid var(--blue);padding:1.5px;filter:brightness(1.3)}
 .brice p{font-size:15.5px;color:var(--muted);text-wrap:pretty;line-height:1.4}
 .links{display:flex;gap:22px;margin-top:6px}
 .small{font-size:13px;color:var(--quiet);margin-top:26px;text-wrap:pretty}
@@ -174,7 +179,7 @@ input[type=date]{min-height:50px;padding:10px 14px;border-radius:14px;border:1.5
 <body>
 <div class="page">
   <header class="top">
-    <a class="mark" href="/form/" aria-label="FORM"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true"><path d="M2 16.1H6C8.6 16.1 9.8 15.2 11.9 12.8S15.4 7.9 18.2 7.9H22"/></svg>FORM</a>
+    <a class="brand" aria-label="Speed and Form home" href="/"><img src="/assets/brand/kit/emblem/sf-emblem-bone.svg" width="65" height="24" alt=""></a>
     <span id="pos"></span>
   </header>
   <main id="app" aria-live="polite"><noscript><h1>Your first week</h1><p class="sub">This page needs JavaScript to write your week. You can also <a href="/contact">write to Brice</a>.</p></noscript></main>
