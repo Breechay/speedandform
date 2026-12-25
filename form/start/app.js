@@ -56,7 +56,18 @@ const S = {
 };
 if (!S.a) S.a = { unit: metric ? 'km' : 'mi', days: [], liftDays: [], legDays: [], fixed: [] };
 const resumed = !!(saved && !saved.plan && saved.step > 0);
-function save() { return store.set({ v: 1, step: S.step, a: S.a, plan: S.plan }); }
+function save() { sendChanges(); return store.set({ v: 1, step: S.step, a: S.a, plan: S.plan }); }
+// A run moved after keeping: FORM's copy follows, until the week is in the app. Quiet if it fails; the next change sends all of them.
+let changeTimer = null;
+function sendChanges() {
+  const p = S.plan;
+  if (!CONFIG.keepUrl || !p || !p.token || p.sent === JSON.stringify(p.ops)) return;
+  clearTimeout(changeTimer);
+  changeTimer = setTimeout(async () => {
+    const ops = JSON.stringify(p.ops);
+    try { const r = await fetch(CONFIG.keepUrl, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'update', token: p.token, ops: p.ops }) }); if (r.ok) { p.sent = ops; store.set({ v: 1, step: S.step, a: S.a, plan: S.plan }); } } catch { /* later */ }
+  }, 900);
+}
 // Which step was reached, where they came from, and a random number for this visit. Never an answer, and never that someone was stopped.
 const VISIT = (() => { try { return Array.from(crypto.getRandomValues(new Uint8Array(12)), b => (b % 36).toString(36)).join(''); } catch { return null; } })();
 function track(name, props) {
@@ -285,7 +296,7 @@ function weekScreen(o = {}) {
   const after = first.grows || pv.raceWeek
     ? `<h2>${rw ? 'To race day' : 'The weeks after'}</h2><p class="reach">${esc(C.reach(peak, week.unit, pv.race))}</p><div class="chart"><div class="bars" style="--gap:${season.length > 20 ? 2 : season.length > 10 ? 3 : 6}px">${bars}</div>${usualLine}</div>${pv.race ? `<p class="note">${esc(C.raceLine(pv.race))}</p>` : ''}`
     : `<h2>The weeks after</h2><p class="note">${first.profile === 'high' ? 'FORM holds your week where you have it until it has seen you run.' : S.plan.answers.hold ? 'Your week stays at this size.' : 'Your week holds at this size, and strides arrive when it has gone well.'}</p>${first.profile === 'high' || S.plan.answers.hold ? '' : '<button class="text" data-build>Build it up instead</button>'}`;
-  const action = mv ? '' : !S.plan.kept ? `<button class="pill" data-keep>Keep this week ${I.go}</button>` : CONFIG.appCanClaim && phone() === 'ios' ? `<a class="pill" href="${CONFIG.appStore}" data-getform>Get FORM</a>` : CONFIG.calendar && weekDates(first, n) ? `<button class="pill" data-cal>Add to my calendar</button>` : '';
+  const action = mv ? '' : !S.plan.kept ? `<button class="pill" data-keep>Keep this week ${I.go}</button>` : CONFIG.appCanClaim && S.plan.code && phone() !== 'android' ? `<button class="pill" data-code>Open it in FORM</button>` : CONFIG.calendar && weekDates(first, n) ? `<button class="pill" data-cal>Add to my calendar</button>` : '';
   return `${head}
     ${tl}
     <div class="say" id="say">${sayHTML()}</div>
@@ -383,12 +394,18 @@ function keepPanel(state) {
   const head = state === 'saving' ? '<h3>Keeping your week</h3><p>One moment.</p>'
     : `<h3>Your week is kept</h3><p>${state === 'offline' ? `FORM couldn't be reached, so it is saved ${where} only.` : `Saved ${where}, on this page.`}</p>`;
   const lasts = S.plan.token ? '' : `<p>${cal ? 'Browsers can forget a page after a week away. Your calendar won\'t.' : 'Browsers can forget a page after a week away, so look in once a week.'}</p>`;
-  const code = S.plan.code ? `<p>Your code, if you ever need it</p><div class="code">${esc(S.plan.code)}</div>` : '';
   const main = cal ? '<button class="pill" data-cal>Add to my calendar</button>' : '<button class="pill" data-close>Got it</button>';
-  const next = p === 'ios' && CONFIG.appCanClaim
-    ? `<p>Get FORM, then open this page again: it hands your week to the app.</p><div class="acts"><a class="pill" href="${CONFIG.appStore}" data-getform>Get FORM</a><button class="text" data-close>Stay here</button></div>`
-    : `<div class="acts">${main}${cal ? '<button class="text" data-close>Done</button>' : ''}${p === 'android' ? '<button class="text" data-android>Tell me when Android is ready</button>' : ''}</div>`;
-  panel(state === 'saving' ? head : head + lasts + code + next + (state === 'offline' ? '<div class="acts"><button class="text" data-retry>Try again</button></div>' : ''));
+  if (S.plan.code && CONFIG.appCanClaim && p !== 'android' && state !== 'saving') return codePanel();
+  const next = `<div class="acts">${main}${cal ? '<button class="text" data-close>Done</button>' : ''}${p === 'android' ? '<button class="text" data-android>Tell me when Android is ready</button>' : ''}</div>`;
+  panel(state === 'saving' ? head : head + lasts + next + (state === 'offline' ? '<div class="acts"><button class="text" data-retry>Try again</button></div>' : ''));
+}
+// Their week, in the app. The words in quotes are the app's own: FORMCoachCode.swift, FORMArrivalAccountScreens.swift.
+function codePanel() {
+  const c = S.plan.code;
+  panel(`<h3>Your week is ready in FORM</h3><p>Take this code with you.</p><button class="code" data-copy aria-label="Copy your code, ${esc(c.split('').join(' '))}">${esc(c.slice(0, 3))} ${esc(c.slice(3))}</button>
+    <ol class="how"><li>Get FORM and open it.</li><li>Tap \u201cSign in\u201d, then \u201cI have a code from my coach\u201d. This one is yours, not a coach\u2019s.</li><li>Type the code, then sign in with any email.</li></ol>
+    <div class="acts"><a class="pill" href="${CONFIG.appStore}" data-getform>Get FORM</a><button class="text" data-close>Stay here</button></div>
+    <p class="hint">FORM keeps your week and how careful to be with it. Never why.</p>`);
 }
 // The week as a calendar file. Runs only, with how to do each one. No answers, nothing about health.
 function calendarFile() {
@@ -408,15 +425,15 @@ function toCalendar() {
 async function keep() {
   S.plan.kept = true;
   const ok = save();
-  track('week_kept', {});
+  if (!CONFIG.keepUrl) track('week_kept', {}); // the server counts it when it keeps the week
   if (!ok) return panel(`<h3>This browser won't save</h3><p>Private browsing is on, so the week can't be kept here. Take a screenshot, or open this page in a normal tab.</p><div class="acts"><button class="pill" data-close>Got it</button></div>`);
   again();
   if (!CONFIG.keepUrl) return keepPanel('kept');
   keepPanel('saving');
   try {
-    const r = await fetch(CONFIG.keepUrl, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ version: S.plan.version, answers: S.plan.answers, ops: S.plan.ops, source: S.plan.source }) });
+    const r = await fetch(CONFIG.keepUrl, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'keep', visit: VISIT, platform: phone(), version: S.plan.version, answers: S.plan.answers, ops: S.plan.ops, source: S.plan.source }) });
     if (!r.ok) throw new Error(String(r.status));
-    const j = await r.json(); S.plan.token = j.token; S.plan.code = j.code; save(); keepPanel('kept');
+    const j = await r.json(); S.plan.token = j.token; S.plan.code = j.code; S.plan.sent = JSON.stringify(S.plan.ops); save(); keepPanel('kept');
   } catch { keepPanel('offline'); }
 }
 function androidPanel(msg = '') {
@@ -592,6 +609,8 @@ document.addEventListener('click', e => {
     app.querySelectorAll('.why button').forEach((b, i) => b.setAttribute('aria-pressed', String(ui.why === i))); return paint(); }
   if ('keep' in d) return keep();
   if ('retry' in d) return keep();
+  if ('code' in d) return codePanel();
+  if ('copy' in d) { try { navigator.clipboard.writeText(S.plan.code).then(() => { const h = document.querySelector('.panel .code'); if (h) h.dataset.done = 'Copied'; }, () => {}); } catch { /* they can read it */ } return; }
   if ('cal' in d) return toCalendar();
   if ('getform' in d) return track('get_form', {});
   if ('android' in d) return androidPanel();
@@ -603,7 +622,7 @@ document.addEventListener('click', e => {
     if (!r.ok) { S.stop = { code: r.stop, race: first._n.race }; return render(); }
     S.plan.weeks.push(r.week); ui = { move: null, lit: null, toast: null, undo: null }; save(); if (r.week.n === 2) track('week_two'); if (r.week.n === 6) track('week_six'); return render({ fresh: true });
   }
-  if ('build' in d) { S.plan.answers.goal = 'farther'; const f = E.firstWeek(S.plan.answers); if (f.ok) { S.plan.ops = []; S.plan.weeks = [f.week]; S.plan.done = {}; } save(); return render({ fresh: true }); }
+  if ('build' in d) { S.plan.answers.goal = 'farther'; const f = E.firstWeek(S.plan.answers); if (f.ok) { S.plan.ops = []; S.plan.weeks = [f.week]; S.plan.done = {}; } const had = S.plan.token; delete S.plan.token; delete S.plan.code; save(); render({ fresh: true }); return had ? keep() : undefined; } // other answers: a new code
   if ('change' in d) { // every answer reopens prefilled; the checks are asked again because they were never stored
     if (S.plan && S.plan.kept) return panel(`<h3>Change your answers?</h3><p>FORM will write a new first week from them. The one you kept is replaced.</p><div class="acts"><button class="pill" data-change-yes>Change them</button><button class="text" data-close>Keep my week</button></div>`);
     return startOver();
