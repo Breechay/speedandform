@@ -7,7 +7,7 @@ Brice, Dec 25: "we retired this I think … the new logo for the website and fav
 - **The logo is the curve and the word FORM.** One vector: `assets/brand/form-logo.svg`. The app ships the same outline. Generated copies in bone and ink: `assets/brand/kit/logo/`.
 - **The curve alone** is the favicon, the touch icon and any mark too small to carry the word (`assets/brand/kit/favicon/form-curve.svg`).
 - **Where it goes:** the public header and footer, the menu, every generated masthead. Bone on dark, ink on paper. Nothing beside it.
-- **The SF emblem is retired from public pages.** Its files stay in the kit for the record. The sign-in pages and the emails keep it until they change together; share images and the Brand page's own emblem section are the next slice.
+- **The SF emblem is retired from public pages.** Its files stay in the kit for the record. The sign-in and Brand pages carry the new logo. Still the emblem, next: emails, share images, the kit's templates, cloth avatar and PDF, and the app icon shown until the App Store's changes.
 - **The intro.** The homepage plays the logo's motion once a visit: the curve runs, the word lands with it, the logo rests, the page comes through (`js/form-intro.js`). It is the app's opening too. Tune it only in FORM-iOS `docs/next/intro/`.
 - Record: FORM-iOS `docs/next/DECISIONS.md`, C96 and C97.
 

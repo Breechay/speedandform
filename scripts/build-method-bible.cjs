@@ -124,7 +124,7 @@ const html = `<!doctype html>
   <link rel="alternate" type="text/markdown" title="FORM Method Bible · plain text" href="/method-bible/method.md">
   <link rel="icon" type="image/svg+xml" href="/assets/brand/kit/favicon/form-curve.svg">
   <link rel="preload" href="/assets/site/fonts/inter-tight-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/method-bible/method.css?v=1">
+  <link rel="stylesheet" href="/method-bible/method.css?v=2">
   <meta property="og:type" content="article">
   <meta property="og:title" content="FORM Method Bible · Train to Win">
   <meta property="og:description" content="${esc(description)}">

@@ -27,7 +27,7 @@ def page(title, description, url, og, body):
 <meta name="description" content="{e(description)}">
 <link rel="canonical" href="https://speedandform.com{url}"><link rel="icon" href="/favicon.ico"><link rel="icon" type="image/svg+xml" href="/assets/brand/kit/favicon/form-curve.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" as="font" type="font/woff2" href="/assets/site/fonts/inter-tight-latin-variable.woff2" crossorigin>
-<link rel="stylesheet" href="/css/sf-brand.css?v=20261019-blackbone"><link rel="stylesheet" href="/css/sf-menu.css?v=20261019-signed"><link rel="stylesheet" href="/css/cues.css?v=20261117">
+<link rel="stylesheet" href="/css/sf-brand.css?v=20261019-blackbone"><link rel="stylesheet" href="/css/sf-menu.css?v=20261225-logo"><link rel="stylesheet" href="/css/cues.css?v=20261117">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Speed &amp; Form"><meta property="og:locale" content="en_US">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(description)}"><meta property="og:url" content="https://speedandform.com{url}">
 <meta property="og:image" content="https://speedandform.com/og/{og}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -41,7 +41,7 @@ def page(title, description, url, og, body):
 <!-- Shared site menu -->
 {PANEL}
 <!-- /Shared site menu -->
-<script defer src="/js/sf-menu.js?v=20261019-signed"></script>
+<script defer src="/js/sf-menu.js?v=20261225-logo"></script>
 </body></html>
 '''
 

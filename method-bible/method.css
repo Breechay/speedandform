@@ -208,6 +208,8 @@ a:focus-visible, summary:focus-visible { outline: 2px solid #131313; outline-off
 @media (max-width: 760px) {
   .site-header { padding: 14px 20px; align-items: flex-start; flex-wrap: wrap; gap: 12px 24px; }
   .site-header nav { gap: 13px 19px; width: 100%; }
+  .site-header { position: relative; }
+  .site-header nav .sf-menu-toggle { position: absolute; right: 20px; top: 14px; }
   .site-header nav a { font-size: 12px; }
   .hero { padding: 24px 20px 48px; }
   .hero h1 { font-size: clamp(70px, 13.8vw, 112px); margin: 65px 0 55px; }

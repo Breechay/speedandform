@@ -106,6 +106,7 @@ body { background: var(--cream); color: var(--ink); font-family: var(--reading-s
 .lr-note { font-size: 14px; color: var(--ink-f); letter-spacing: 0em; line-height: 1.65; margin-bottom: 24px; opacity: 1; }
 
 .lr-table { width: 100%; border-collapse: collapse; }
+@media (max-width: 480px) { .lr-table { display: block; overflow-x: auto; } }
 .lr-table thead th { font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-f); padding: 0 0 12px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
 .lr-table thead th + th { padding-left: 16px; }
 .lr-table tbody tr { border-bottom: 1px solid var(--line-l); }

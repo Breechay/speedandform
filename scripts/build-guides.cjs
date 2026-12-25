@@ -52,7 +52,7 @@ function render(g,previous){
 <script id="guide-schema" type="application/ld+json">${JSON.stringify(schema).replace(/</g,'\\u003c')}</script>
 <link rel="stylesheet" href="/css/cream-reading.css?v=20261006">
 <link rel="stylesheet" href="/css/guide-foundations.css?v=${VERSION}">
-<link rel="stylesheet" href="/css/sf-brand.css?v=20261001">
+<link rel="stylesheet" href="/css/sf-brand.css?v=20261225">
 ${teaching?`<link rel="stylesheet" href="/css/running-lessons.css?v=${VERSION}">`:''}
 ${family?`<link rel="stylesheet" href="/css/library-movement.css?v=${VERSION}">`:''}
 ${g.route==='/training-week'?'<link rel="stylesheet" href="/css/training-guides.css?v=20261006">':''}
