@@ -8,7 +8,8 @@ a{color:inherit}
 .cues-shell{width:min(1360px,calc(100% - clamp(40px,6vw,112px)));margin:auto}
 .cues-top{background:var(--ink);color:var(--bone)}
 .cues-top .cues-shell{height:84px;display:flex;align-items:center;justify-content:space-between}
-.cues-top .sf-brand{display:block;width:62px;height:24px;background:url("/assets/brand/kit/emblem/sf-emblem-bone.svg") left center/contain no-repeat}
+.cues-top .sf-brand{display:block;width:96px;height:17px;background:url("/assets/brand/kit/logo/form-logo-bone.svg") left center/contain no-repeat}
+.cues-top .sf-brand::before{display:none}
 .cues-top .sf-menu-toggle{display:inline-flex;width:44px;height:44px;align-items:center;justify-content:flex-end;color:var(--bone)}
 .cues-top .sf-menu-toggle svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.4}
 

@@ -31,6 +31,13 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Content-Security-Policy: default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' data: blob: https://pbgsjjegycacodiltbhn.supabase.co; connect-src 'self' https://pbgsjjegycacodiltbhn.supabase.co wss://pbgsjjegycacodiltbhn.supabase.co; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'
 
+/business/*
+  X-Robots-Tag: noindex, nofollow
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' data: blob: https://pbgsjjegycacodiltbhn.supabase.co; connect-src 'self' https://pbgsjjegycacodiltbhn.supabase.co wss://pbgsjjegycacodiltbhn.supabase.co; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'
+
 /auth/record-callback/*
   X-Robots-Tag: noindex, nofollow
   X-Frame-Options: DENY

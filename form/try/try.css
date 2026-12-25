@@ -407,3 +407,7 @@ h1{letter-spacing:-.049em}
 #screen .onward{display:inline-flex;align-items:center;gap:2.8cqw;min-height:46px;padding:1.4cqw 5cqw 1.4cqw 1.4cqw;border-radius:8cqw;background:var(--tile);font-size:max(14px,4.2cqw);font-weight:550}#screen .onward i{width:9.4cqw;height:9.4cqw;border-radius:50%;background:#2f5f87;color:#fff;display:grid;place-items:center;font-style:normal}
 #screen .sheet .onward{margin-top:4cqw}#screen .sheet{padding-bottom:12cqw}
 #screen .platepage{position:relative;height:100%;min-height:210cqw;padding-bottom:0}#screen .platepage .onward{position:absolute;left:6.2cqw;bottom:11cqw;background:#ffffff14;color:#fff}
+/* Dec 25 2026: the header on one row with the FORM logo; the look switch is two icons on a phone (its words stay for screen readers) */
+.brand img{width:102px}
+@media(max-width:740px){header.shell{flex-wrap:nowrap;gap:10px}.brand{margin-right:auto}.brand img{width:92px}header.shell .mode button{font-size:0;gap:0;padding:0 11px}header.shell .mode svg{display:block;margin:0}header.shell .join{white-space:nowrap}header.shell .sf-menu-toggle{margin-left:0}}
+@media(max-width:379px){.brand img{width:80px}header.shell .mode button{padding:0 9px}}

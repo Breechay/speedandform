@@ -2,7 +2,7 @@
 // Static public navigation. The sitemap owns eligibility; private/account routes
 // are never scanned. Run last so every generated page retains the same drawer.
 const fs=require('node:fs'),path=require('node:path');
-const ROOT=path.resolve(__dirname,'..'),VERSION='20261019-signed';
+const ROOT=path.resolve(__dirname,'..'),VERSION="20261225-logo";
 const PANEL=fs.readFileSync(path.join(__dirname,'site-menu-panel.html'),'utf8').trim();
 const TOGGLE='<a class="sf-menu-toggle" href="#site-menu" aria-controls="site-menu" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18M3 12h18M3 18h18"/></svg></a>';
 const EXCLUDED=/^(?:coach|athlete|auth|account|record|private|studio|form-app|forge-app|tests|docs)(?:\/|\.html)|^(?:form|forge-sculpt)\/(?:train|auth|account)\//;
@@ -57,12 +57,14 @@ function transformHtml(html,file){
   next=next.slice(0,target.start)+open+next.slice(target.openEnd);
   }
  }
- // Official rounded SF favicon, shared by public menu pages. ICO remains legacy fallback.
+ // A page still carrying the retired favicon link takes the current one (Dec 25 2026: the curve).
+ next=next.replace(/\/assets\/brand\/kit\/favicon\/form-rounded\.svg/g,'/assets/brand/kit/favicon/form-curve.svg');
+ // The curve on ink, shared by public menu pages. ICO remains legacy fallback.
  if(!/rel=["']icon["']\s+type=["']image\/svg\+xml["']/.test(next)){
-   next=next.replace(/<\/head>/i,'<link rel="icon" type="image/svg+xml" href="/assets/brand/kit/favicon/form-rounded.svg">\n</head>');
+   next=next.replace(/<\/head>/i,'<link rel="icon" type="image/svg+xml" href="/assets/brand/kit/favicon/form-curve.svg">\n</head>');
  }
  // Styles last: standalone article CSS must not recolor/reflow the drawer.
- if(next.includes('sf-public-masthead')&&!next.includes('/css/sf-brand.css'))next=next.replace(/<\/head>/i,'<link rel="stylesheet" href="/css/sf-brand.css?v=20261001">\n</head>');
+ if(next.includes('sf-public-masthead')&&!next.includes('/css/sf-brand.css'))next=next.replace(/<\/head>/i,'<link rel="stylesheet" href="/css/sf-brand.css?v=20261225">\n</head>');
  next=next.replace(/<link\b[^>]*href=["']\/css\/sf-menu\.css[^"']*["'][^>]*>\s*/g,'').replace(/<script\b[^>]*src=["']\/js\/sf-menu\.js[^"']*["'][^>]*>\s*<\/script>\s*/g,'');
  next=next.replace(/<\/head>/i,`<link rel="stylesheet" href="/css/sf-menu.css?v=${VERSION}">\n</head>`);
  next=next.replace(/<\/body>/i,`<!-- Shared site menu -->\n${PANEL}\n<!-- /Shared site menu -->\n<script defer src="/js/sf-menu.js?v=${VERSION}"></script>\n</body>`);

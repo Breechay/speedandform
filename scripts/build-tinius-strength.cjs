@@ -130,7 +130,7 @@ const html = `<!doctype html>
   <meta property="og:title" content="Tinius · Strength sessions">
   <meta property="og:description" content="Your six-week plan, one session at a time.">
   <meta property="og:url" content="https://speedandform.com${route}">
-  <link rel="icon" href="/assets/brand/sf-seal.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/brand/kit/favicon/form-curve.svg" type="image/svg+xml">
   <link rel="preload" href="/assets/site/fonts/inter-tight-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="${route}strength.css?v=20261008">
   <script src="${route}strength.js?v=20261008" defer></script>
@@ -139,7 +139,7 @@ const html = `<!doctype html>
 <a class="skip-link" href="#sessions">Skip to sessions</a>
 <div class="shell">
   <header class="site-header">
-    <a class="brand-link" href="/" aria-label="Speed &amp; Form home"><img src="/assets/brand/sf-seal.svg" alt="" width="76" height="32"></a>
+    <a class="brand-link" href="/" aria-label="Speed &amp; Form home"><img src="/assets/brand/kit/logo/form-logo-ink.svg" alt="" width="102" height="18"></a>
     <nav class="header-links" aria-label="Related pages"><a href="${study}">Tinius’s study <span aria-hidden="true">↗</span></a></nav>
   </header>
   <main>

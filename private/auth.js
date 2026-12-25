@@ -1,6 +1,6 @@
 import { callbackUrl, supabase, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from './supabase-client.js';
 
-const ALLOWED_DESTINATIONS = ['/athlete/', '/coach/'];
+const ALLOWED_DESTINATIONS = ['/athlete/', '/coach/', '/business/'];
 const LAST_WORKSPACE_KEY = 'form-last-workspace';
 
 export function rememberWorkspace(workspace) {
@@ -63,8 +63,8 @@ export async function sendMagicLink(email, returnTo = '/athlete/') {
     options: {
       emailRedirectTo: callbackUrl(destination),
       // Athlete invitations may create the invited account. Coach doors never
-      // create a new identity from a mistyped or alternate email address.
-      shouldCreateUser: !destination.startsWith('/coach/')
+      // create a new identity from a mistyped or alternate email address. Nor does /business/.
+      shouldCreateUser: !destination.startsWith('/coach/') && !destination.startsWith('/business/')
     }
   });
   if (error) throw error;

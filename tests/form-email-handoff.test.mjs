@@ -82,7 +82,7 @@ async function callback({ suffix = returned, oldSession = null, setError = false
 
 test('private auth surfaces follow the cream house system', () => {
   assert.ok(callbackHtml.includes('content="#e8e3d9"'));
-  assert.ok(callbackHtml.includes('sf-emblem-ink.svg'));
+  assert.ok(callbackHtml.includes('form-logo-ink.svg'));
   assert.ok(callbackHtml.includes('callback.css?v=1'));
   assert.ok(!callbackHtml.includes('graphite.css'));
   assert.ok(callbackCss.includes('--paper:#e8e3d9'));
@@ -250,7 +250,7 @@ test('native app sign-in handoff follows the October paper-room contract',()=>{
  const html=readFileSync(new URL('../auth/app-signin/index.html',import.meta.url),'utf8');
  const css=readFileSync(new URL('../auth/app-signin/app-signin.css',import.meta.url),'utf8');
  const js=readFileSync(new URL('../auth/app-signin/app-signin.js',import.meta.url),'utf8');
- assert.match(html,/sf-emblem-ink\.svg/);
+ assert.match(html,/form-logo-ink\.svg/);
  assert.match(html,/app-signin\.css\?v=3/);
  assert.match(html,/app-signin\.js\?v=3/);
  assert.match(css,/--paper:#e8e3d9/);

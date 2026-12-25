@@ -25,8 +25,8 @@ for(const file of files){
     .replace(/<(?:div|span) class="footer-(?:brand|wordmark)">FORM(?:<span>\.<\/span>)?<\/(?:div|span)>/g,mark)
     .replace(/<p>Speed &amp; Form<br>Running with Brice\. Miami \+ Remote\.<\/p>/g,mark)
   ).join('');
-  html=html.replace(/\/css\/sf-brand\.css\?v=[^"']+/g,'/css/sf-brand.css?v=20261001');
-  if(html.includes('sf-brand')&&!html.includes('/css/sf-brand.css'))html=html.replace('</head>','<link rel="stylesheet" href="/css/sf-brand.css?v=20261001">\n</head>');
+  html=html.replace(/\/css\/sf-brand\.css\?v=[^"']+/g,'/css/sf-brand.css?v=20261225');
+  if(html.includes('sf-brand')&&!html.includes('/css/sf-brand.css'))html=html.replace('</head>','<link rel="stylesheet" href="/css/sf-brand.css?v=20261225">\n</head>');
   if(html!==before){fs.writeFileSync(full,html);changed++;}
 }
 console.log('SF house identity: '+changed+' public pages updated.');

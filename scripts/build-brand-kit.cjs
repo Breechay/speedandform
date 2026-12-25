@@ -11,6 +11,22 @@ if(!sealPath)throw Error('SF emblem path not found');
 const emblem=(fill,extra='')=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 798 290" role="img" aria-label="Speed and Form"${extra}><path fill="${fill}" fill-rule="evenodd" d="${sealPath}"/></svg>`;
 const write=(rel,body)=>{const f=path.join(kit,rel);fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,body);};
 
+/* The logo since Dec 25 2026: the curve and the word FORM. One source file, as the seal was; the app ships the same outline.
+   The curve alone is the icon. The SF emblem below is retired from public pages and kept here for the record. */
+const logoSrc=fs.readFileSync(path.join(root,'assets/brand/form-logo.svg'),'utf8');
+const logoPaths=[...logoSrc.matchAll(/<path[^>]*\/>/g)].map(m=>m[0]);
+if(logoPaths.length!==5||!/id="curve"/.test(logoPaths[0]))throw Error('FORM logo paths not found');
+const logo=fill=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 136 24" role="img" aria-label="FORM"><g fill="${fill}" fill-rule="evenodd">${logoPaths.join('')}</g></svg>`;
+const curve=fill=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 24" role="img" aria-label="FORM"><g fill="${fill}" fill-rule="evenodd">${logoPaths[0]}</g></svg>`;
+const SITE={ink:'#0B0B0B',bone:'#F4F2EC'};
+write('logo/form-logo-bone.svg',logo(SITE.bone)+'\n');
+write('logo/form-logo-ink.svg',logo(SITE.ink)+'\n');
+write('logo/form-curve-bone.svg',curve(SITE.bone)+'\n');
+write('logo/form-curve-ink.svg',curve(SITE.ink)+'\n');
+/* The curve on ink, rounded: the favicon and the touch icon. Rasters come from scripts/render-brand-kit.cjs. */
+write('favicon/form-curve.svg',`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="FORM"><rect width="256" height="256" rx="56" fill="${SITE.ink}"/><g transform="translate(52 82.4) scale(3.8)" fill="${SITE.bone}">${logoPaths[0].replace(' id="curve"','')}</g></svg>\n`);
+fs.writeFileSync(path.join(root,'assets/brand/form-curve.svg'),curve('currentColor')+'\n');
+
 write('emblem/sf-emblem-bone.svg',emblem(COLORS.bone)+'\n');
 write('emblem/sf-emblem-ink.svg',emblem(COLORS.ink)+'\n');
 write('bend/the-bend-bone.svg',renderBendAsset(COLORS.bone));
@@ -95,14 +111,15 @@ write('README.txt',`SPEED & FORM · BRAND KIT
 https://speedandform.com/brand/
 
 WHAT IS HERE
-emblem/     The SF emblem. Bone for dark grounds, ink for paper. SVG and PNG.
+logo/       The logo: the curve and FORM. The curve alone where it is small. Bone for dark grounds, ink for paper.
+emblem/     The SF emblem. Retired December 2026; kept for the record. Do not use it on new work.
 bend/       The bend. The first bend of a 400 m track, to scale. SVG and PNG.
 avatar/     The emblem on cloth. Square, for profile pictures.
 templates/  Story 9:16, invite 4:5, document cover, email header. Open the HTML, replace the text in [brackets].
 tokens/     Colors and type for developers.
 
 THE SHORT VERSION
-1. The emblem stands alone. No name beside it. Bone on dark, ink on paper.
+1. The logo is the curve and FORM. The curve alone as an icon. Bone on dark, ink on paper.
 2. One bend per piece. Straight in from the left, rising on the right. Never mirrored.
 3. Black ${COLORS.black}. Bone ${COLORS.bone}. Ink ${COLORS.ink}.
 4. Inter Tight says what it means. JetBrains Mono says what happened: prices, dates, distances.
