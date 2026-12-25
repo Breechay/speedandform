@@ -1,0 +1,233 @@
+import { project, membersFor, score, calls } from './model.mjs';
+
+// Names, guesses and questions are people's words: they are always written as text, never as markup.
+const h = (tag, props = {}, ...kids) => {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...kids.flat().filter((k) => k !== null && k !== undefined && k !== false)); return node;
+};
+const s = (tag, attrs = {}, ...kids) => {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v)); node.append(...kids); return node;
+};
+const whole = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+const cash = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+const cents = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+const day = (d, o = { month: 'long', day: 'numeric' }) => new Date(`${d}T12:00:00`).toLocaleDateString('en-US', o);
+const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const monday = (d = new Date()) => { const x = new Date(d); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return iso(x); };
+const plus = (d, n) => { const x = new Date(`${d}T12:00:00`); x.setDate(x.getDate() + n); return iso(x); };
+
+const FIELDS = [
+  ['starts', 'People who start, first month', 'n', 0, 300, 5], ['growth', 'Growth each month', '%', 0, .3, .01], ['convert', 'Starts who become members', '%', 0, .25, .01],
+  ['keep_first', 'Members who pay a second month', '%', .2, .95, .01], ['keep_later', 'Kept each month after that', '%', .6, .99, .01], ['price_month', 'Price a month', '$', 0, 50, 1],
+  ['price_year', 'Price a year', '$'], ['yearly_share', 'New members who choose the year', '%'], ['renew_year', 'Yearly members who renew', '%'], ['store_fee', 'App store keeps', '%'],
+  ['look_price', 'Price of a coach’s look', '$'], ['look_share', 'Members who buy a look each month', '%'], ['look_hours', 'Hours for each look', 'n'],
+  ['block_price', 'Price of an 8-week block', '$'], ['clients', 'Coaching clients at one time', 'n'], ['client_hours', 'Hours for each client, each week', 'n'],
+  ['tools', 'Tools each month', '$'], ['developer_year', 'Apple developer fee, a year', '$'], ['serve_cost', 'Cost to serve a member, each month', '$'],
+  ['marketing', 'Spent on finding people, each month', '$'], ['people', 'Paid to people who help, each month', '$']];
+const show = (v, unit) => (unit === '%' ? `${Math.round(v * 100)}%` : unit === '$' ? (v % 1 ? cents : cash).format(v) : String(v));
+
+export async function open(root, api, { signOut, now = new Date() } = {}) {
+  let board, openLine = null, draft = null, openWeek = null, moreFields = false, adding = null;
+  const who = (id) => board.members?.find((m) => m.id === id)?.name ?? 'Someone';
+  const busy = async (work, note) => {
+    try { await work(); board = await api.board(); draw(); }
+    catch (error) { if (note) note.textContent = error.message || 'That didn’t save. Try again.'; }
+  };
+
+  board = await api.board();
+  if (!board) { root.replaceChildren(h('section', { className: 'closed' }, h('h1', { textContent: 'This page isn’t open to your account.' }), h('p', {}, h('a', { href: '/', textContent: 'Go to Speed & Form' })))); return; }
+  // From Friday on, an empty week is over: the page opens on the next one.
+  const real = monday(now), late = [5, 6, 0].includes(now.getDay()) && !board.weeks?.some((w) => w.week_of === real);
+  const thisWeek = late ? plus(real, 7) : real;
+
+  // The road: the furthest line at the top, the next one nearest you.
+  function road() {
+    const lines = [...(board.lines ?? [])].sort((a, b) => b.position - a.position);
+    const next = [...lines].reverse().find((l) => !l.crossed_on);
+    const list = h('ol', { className: 'stops' }, lines.map((line) => {
+      const isNext = line === next, isOpen = openLine === line.key;
+      const button = h('button', { type: 'button', className: 'stop', onclick: () => { openLine = isOpen ? null : line.key; redrawRoad(); } },
+        isNext && h('span', { className: 'when', textContent: 'Next' }), line.crossed_on && h('span', { className: 'when', textContent: day(line.crossed_on) }), h('span', { className: 'name', textContent: line.title }));
+      button.setAttribute('aria-expanded', isOpen);
+      const li = h('li', { className: [isNext && 'next', line.crossed_on && 'crossed', isOpen && 'open'].filter(Boolean).join(' ') }, button);
+      if (isOpen) li.append(detail(line));
+      return li;
+    }), h('li', { className: 'here' }, h('span', { className: 'name', textContent: 'You two, today' })));
+    const svg = s('svg', { class: 'curve', 'aria-hidden': 'true' });
+    const wrap = h('div', { className: 'road' }, svg, list);
+    const draw = () => {
+      const box = wrap.getBoundingClientRect(); if (!box.height) return;
+      const w = 120, H = box.height, x = (y) => 60 - 24 * Math.sin((y / H) * Math.PI * 1.35 + .35);
+      const at = [...list.children].map((li) => { const r = (li.querySelector('.name')).getBoundingClientRect(); return r.top - box.top + Math.min(r.height, 30) / 2; });
+      let d = ''; for (let y = at[0]; y <= H + 60; y += 6) d += `${d ? 'L' : 'M'}${x(y).toFixed(1)} ${y.toFixed(1)}`;
+      svg.setAttribute('viewBox', `0 0 ${w} ${H}`); svg.setAttribute('width', w); svg.setAttribute('height', H);
+      const foot = at.at(-1);
+      let done = ''; for (let y = foot; y <= H + 60; y += 6) done += `${done ? 'L' : 'M'}${x(y).toFixed(1)} ${y.toFixed(1)}`;
+      svg.replaceChildren(s('path', { d, class: 'bed' }), s('path', { d: done, class: 'done' }),
+        ...lines.map((l, i) => s('circle', { cx: x(at[i]), cy: at[i], r: i === 0 ? 9 : l === next ? 7 : 4.5, class: l.crossed_on ? 'dot crossed' : l === next ? 'dot next' : 'dot' })),
+        ...(board.members ?? []).slice(0, 3).flatMap((m, i, all) => { const cx = x(foot) + (i - (all.length - 1) / 2) * 24; const t = s('text', { x: cx, y: foot + 4.5, class: 'letter' }); t.textContent = m.name[0]; return [s('circle', { cx, cy: foot, r: 14, class: 'face' }), t]; }));
+    };
+    new ResizeObserver(draw).observe(wrap); document.fonts?.ready.then(draw);
+    return wrap;
+  }
+  function detail(line) {
+    const note = h('p', { className: 'note', role: 'status' });
+    const input = h('input', { type: 'date', max: iso(now), value: line.crossed_on ?? '' }); input.setAttribute('aria-label', 'The day we crossed it');
+    return h('div', { className: 'detail' },
+      line.why && [h('h4', { textContent: 'Why it matters' }), h('p', { textContent: line.why })],
+      h('h4', { textContent: 'How we’ll know' }), h('p', { textContent: line.proof }),
+      h('h4', { textContent: 'How close' }), h('p', { textContent: line.how_close || 'Not counted yet.' }),
+      line.next_step && [h('h4', { textContent: 'What could move it' }), h('p', { textContent: line.next_step })],
+      h('div', { className: 'crossing' }, input, h('button', { type: 'button', className: 'quiet', textContent: line.crossed_on ? 'Change the day' : 'We crossed it', onclick: () => busy(() => api.line(line.key, { crossed_on: input.value || null }), note) })), note);
+  }
+  const roadHolder = h('div'); const redrawRoad = () => roadHolder.replaceChildren(road());
+
+  function thisWeekSection() {
+    const start = openWeek ?? thisWeek;
+    const week = board.weeks?.find((w) => w.week_of === start) ?? { week_of: start };
+    const guesses = (board.guesses ?? []).filter((g) => g.week_of === start);
+    const mine = guesses.find((g) => g.user_id === board.me);
+    const note = h('p', { className: 'note', role: 'status' });
+    const move = h('textarea', { rows: 2, value: week.move ?? '', placeholder: 'One thing that could bring someone in', maxLength: 300 }); move.setAttribute('aria-label', 'The one move');
+    const guess = h('textarea', { rows: 2, value: mine?.guess ?? '', placeholder: 'What do you think will happen?', maxLength: 500 }); guess.setAttribute('aria-label', 'What you expect');
+    const closed = Boolean(week.happened);
+    const others = (board.members ?? []).filter((m) => m.id !== board.me);
+    const parts = [
+      h('label', { className: 'field' }, h('span', { textContent: 'The one move' }), move),
+      h('div', { className: 'guesses' },
+        h('label', { className: 'field' }, h('span', { textContent: 'What you expect' }), closed ? h('p', { textContent: mine?.guess ?? 'You didn’t write one.' }) : guess),
+        others.map((m) => { const g = guesses.find((x) => x.user_id === m.id);
+          return h('div', { className: 'field' }, h('span', { textContent: `What ${m.name} expects` }), h('p', { className: g ? '' : 'soft', textContent: g?.guess ?? (closed ? 'Nothing written.' : mine ? 'Nothing written yet.' : 'You’ll see it once you’ve written yours.') })); })),
+    ];
+    const save = h('button', { type: 'button', className: 'primary', textContent: 'Save', onclick: () => busy(async () => {
+      await api.week(start, { move: move.value.trim() || null });
+      if (!closed && guess.value.trim() && guess.value.trim() !== mine?.guess) await api.guess(start, guess.value.trim(), mine ? board.me : null);
+    }, note) });
+    parts.push(h('div', { className: 'actions' }, save, week.move && start <= iso(now) && !closed && adding !== 'result' && h('button', { type: 'button', className: 'quiet', textContent: 'Write what happened', onclick: () => { adding = 'result'; draw(); } })));
+    if (closed || adding === 'result') parts.push(result(week, note));
+    parts.push(note);
+    const past = (board.weeks ?? []).filter((w) => w.week_of !== start && (w.move || w.happened));
+    const c = calls(board.weeks), tally = (x) => (x.of ? `${x.yes} of ${x.of}` : 'Not yet');
+    return section('week', start === real ? 'This week' : start === plus(real, 7) ? 'Next week' : `Week of ${day(start)}`, parts,
+      openWeek && openWeek !== thisWeek ? h('button', { type: 'button', className: 'quiet', textContent: 'Back', onclick: () => { openWeek = null; adding = null; draw(); } })
+        : closed && h('button', { type: 'button', className: 'quiet', textContent: `Plan the week of ${day(plus(start, 7))}`, onclick: () => { openWeek = plus(start, 7); adding = null; draw(); } }),
+      (c.expected.of > 0 || c.good.of > 0 || c.learned > 0) && h('dl', { className: 'tally' }, row('Went as we expected', tally(c.expected)), row('Good decisions', tally(c.good)), row('Weeks we learned something', c.learned ? String(c.learned) : 'Not yet')),
+      past.length > 0 && h('ul', { className: 'past' }, past.map((w) => h('li', {}, h('button', { type: 'button', onclick: () => { openWeek = w.week_of; draw(); } }, h('span', { textContent: day(w.week_of, { month: 'short', day: 'numeric' }) }), h('span', { textContent: w.move ?? '' }))))));
+  }
+  const row = (k, v) => [h('dt', { textContent: k }), h('dd', { textContent: v })];
+  function yesNo(label, value, set) {
+    const group = h('fieldset', { className: 'choice' }, h('legend', { textContent: label }));
+    [['Yes', true], ['No', false]].forEach(([t, v]) => { const b = h('button', { type: 'button', textContent: t, onclick: () => { set(v); group.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b)); } }); b.setAttribute('aria-pressed', value === v); group.append(b); });
+    return group;
+  }
+  function result(week, note) {
+    const f = { as_expected: week.as_expected, good_decision: week.good_decision };
+    const happened = h('textarea', { rows: 2, value: week.happened ?? '', maxLength: 2000 }), learned = h('textarea', { rows: 2, value: week.learned ?? '', maxLength: 2000 });
+    const hours = h('input', { type: 'number', min: 0, max: 168, step: .5, value: week.founder_hours ?? '' });
+    return h('div', { className: 'result' },
+      h('label', { className: 'field' }, h('span', { textContent: 'What happened' }), happened),
+      yesNo('Did it go the way we expected?', week.as_expected, (v) => { f.as_expected = v; }),
+      yesNo('Would we make the same decision again?', week.good_decision, (v) => { f.good_decision = v; }),
+      h('label', { className: 'field' }, h('span', { textContent: 'What we learned' }), learned),
+      h('label', { className: 'field short' }, h('span', { textContent: 'Hours it took' }), hours),
+      h('button', { type: 'button', className: 'primary', textContent: 'Save the result', onclick: () => {
+        if (!happened.value.trim()) { note.textContent = 'Write what happened first.'; return; }
+        busy(async () => { await api.week(week.week_of, { ...f, happened: happened.value.trim(), learned: learned.value.trim() || null, founder_hours: hours.value === '' ? null : Number(hours.value) }); adding = null; }, note); } }));
+  }
+
+  function whatIf() {
+    const cases = board.cases ?? []; if (!cases.length) return section('what_if', 'What if', h('p', { textContent: 'No assumptions saved yet.' }));
+    draft ??= { from: (cases.find((c) => c.name === 'Middle') ?? cases[0]).name };
+    draft.a ??= { ...cases.find((c) => c.name === draft.from).assumptions };
+    const saved = cases.find((c) => c.name === draft.from).assumptions;
+    const changed = () => FIELDS.some(([k]) => draft.a[k] !== saved[k]);
+    const say = h('div', { className: 'say' }), chart = h('div', { className: 'chart' }), note = h('p', { className: 'note', role: 'status' });
+    const name = h('input', { type: 'text', maxLength: 40, placeholder: 'Name it' }); name.setAttribute('aria-label', 'Name for these assumptions');
+    const keep = h('div', { className: 'actions' }, name, h('button', { type: 'button', className: 'quiet', textContent: 'Save as a new case', onclick: () => {
+      const n = name.value.trim(); if (!n) { note.textContent = 'Give it a name first.'; return; }
+      busy(async () => { await api.saveCase(n, draft.a); draft = { from: n }; }, note); } }));
+    const tell = () => {
+      const p = project(draft.a), end = p.at(-1), app = p.findIndex((r) => r.app >= 0), need = membersFor(draft.a);
+      say.replaceChildren(h('p', { className: 'big', textContent: `${whole.format(end.members)} members after two years.` }),
+        h('p', { textContent: `The app alone would ${end.app >= 0 ? 'leave' : 'lose'} ${cash.format(Math.abs(end.app))} that month. ${app < 0 ? 'It doesn’t cover its own costs in that time.' : `It covers its own costs from month ${app + 1}.`}` }),
+        h('p', { className: 'soft', textContent: `${need ? `${whole.format(need)} members cover the tools. ` : ''}Before tax and salaries. A guess, not a forecast.` }));
+      chart.replaceChildren(lines(cases, draft, p)); keep.hidden = !changed();
+    };
+    const control = ([k, label, unit, min, max, step]) => {
+      const out = h('output', { textContent: show(draft.a[k], unit) });
+      const range = min !== undefined;
+      const input = h('input', range ? { type: 'range', min, max: Math.max(max, draft.a[k]), step } : { type: 'number', step: 'any', min: 0 });
+      input.value = !range && unit === '%' ? +(draft.a[k] * 100).toFixed(2) : draft.a[k];
+      input.oninput = () => { if (input.value === '') return; const v = Number(input.value); draft.a[k] = !range && unit === '%' ? v / 100 : v; out.textContent = show(draft.a[k], unit); tell(); };
+      return h('label', { className: range ? 'slide' : 'number' }, h('span', { textContent: label }), out, input);
+    };
+    const pick = h('div', { className: 'pick', role: 'group' }, cases.map((c) => { const b = h('button', { type: 'button', textContent: c.name, onclick: () => { draft = { from: c.name }; draw(); } }); b.setAttribute('aria-pressed', c.name === draft.from); return b; }));
+    pick.setAttribute('aria-label', 'Start from');
+    const more = h('details', { open: moreFields }, h('summary', { textContent: 'Every assumption' }), h('div', { className: 'numbers' }, FIELDS.slice(6).map(control))); more.ontoggle = () => { moreFields = more.open; };
+    tell();
+    return section('what_if', 'What if', pick, say, chart, h('div', { className: 'slides' }, FIELDS.slice(0, 6).map(control)), more, keep, note);
+  }
+  function lines(cases, now_, mine) {
+    const narrow = root.clientWidth < 640, W = narrow ? 346 : 620, H = 210, L = 4, B = 26, R = 92;
+    const all = cases.map((c) => ({ name: c.name, p: c.name === now_.from ? mine : project(c.assumptions), on: c.name === now_.from }));
+    const shown = all.filter((l) => l.on || l.p.at(-1).members < mine.at(-1).members * 6 || all.length < 2);
+    const top = Math.max(...shown.map((l) => l.p.at(-1).members), 1) * 1.08;
+    const x = (m) => L + ((m - 1) / 23) * (W - L - R), y = (v) => H - B - (v / top) * (H - B - 12);
+    const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `Paying members over 24 months. ${shown.map((l) => `${l.name}: ${whole.format(l.p.at(-1).members)}`).join(', ')}` }, s('path', { d: `M${L} ${H - B}H${W - R}`, class: 'base' }));
+    [[1, 'Month 1', 'start'], [12, '12', 'middle'], [24, '24', 'middle']].forEach(([m, t, anchor]) => { const n = s('text', { x: x(m), y: H - 7, 'text-anchor': anchor, class: 'tick' }); n.textContent = t; svg.append(n); });
+    let used = [];
+    shown.sort((a, b) => a.on - b.on).forEach((l) => svg.append(s('path', { d: l.p.map((r, i) => `${i ? 'L' : 'M'}${x(r.month).toFixed(1)} ${y(r.members).toFixed(1)}`).join(''), class: l.on ? 'line on' : 'line' })));
+    [...shown].sort((a, b) => b.on - a.on).forEach((l) => { let ty = y(l.p.at(-1).members) + 4; while (used.some((u) => Math.abs(u - ty) < 15)) ty -= 15; used.push(ty); const n = s('text', { x: x(24) + 9, y: ty, class: l.on ? 'end on' : 'end' }); n.textContent = `${l.name} ${whole.format(l.p.at(-1).members)}`; svg.append(n); });
+    const off = all.filter((l) => !shown.includes(l));
+    return h('div', {}, svg, off.length > 0 && h('p', { className: 'soft', textContent: off.map((l) => `${l.name} runs off the top, at ${whole.format(l.p.at(-1).members)}.`).join(' ') }));
+  }
+
+  function truth() {
+    const n = board.numbers, weeks = n?.weeks ?? [], last = [...weeks].reverse().find((w) => w.over), m = score(board.money);
+    const max = Math.max(...weeks.map((w) => w.opened), 1), note = h('p', { className: 'note', role: 'status' });
+    const coaching = n?.coaching_paid ?? [], paid = coaching.reduce((t, r) => t + r.cents, 0);
+    const bars = h('div', { className: 'bars' }, weeks.map((w) => { const bar = h('i'); bar.style.height = `${Math.round((w.opened / max) * 92)}px`; const ran = h('i', { className: 'ran' }); ran.style.height = `${Math.round((w.ran / max) * 92)}px`;
+      return h('div', { className: w.over ? 'bar' : 'bar now' }, h('b', { textContent: w.opened }), h('div', {}, bar, ran), h('span', { textContent: w.over ? day(w.week_of, { month: 'short', day: 'numeric' }) : 'So far' })); }));
+    const add = (kind, label) => { const d = h('input', { type: 'date', max: iso(now), value: iso(now) }), what = h('input', { type: 'text', maxLength: 200, placeholder: 'What for. No names.' }), amount = h('input', { type: 'number', min: .01, step: .01, placeholder: 'Amount' });
+      [[d, 'Day'], [what, 'What for'], [amount, 'Amount in dollars']].forEach(([i, l]) => i.setAttribute('aria-label', l));
+      return h('div', { className: 'adding' }, d, what, amount, h('button', { type: 'button', className: 'primary', textContent: label, onclick: () => { const c = Math.round(Number(amount.value) * 100); if (!what.value.trim() || !(c > 0)) { note.textContent = 'It needs a few words and an amount.'; return; } busy(async () => { await api.money({ kind, happened_on: d.value, what: what.value.trim(), amount_cents: c }); adding = null; }, note); } })); };
+    return section('true', 'What’s true today',
+      h('p', { className: 'big', textContent: last ? `${last.opened} people opened FORM last week, and ${last.ran} logged a run.` : 'Nothing counted yet.' }), bars,
+      h('p', { className: 'key' }, h('i'), 'Opened FORM', h('i', { className: 'ran' }), 'Logged a run'),
+      h('dl', { className: 'tally' }, row('Started a month or more ago, and here this week', `${n?.of_them_here_this_week} of ${n?.started_a_month_ago}`),
+        row('Paid by app members', m.sales ? cents.format(m.paid / 100) : 'Not on sale yet'), row('Of those, still training a month later', m.sales ? `${m.kept} of ${m.sales}` : 'Not yet'),
+        row('Paid for coaching', coaching.length ? cents.format(paid / 100) : 'Not recorded here yet'), row('Costs', m.spent ? cents.format(m.spent / 100) : 'Not recorded here yet')),
+      (board.money ?? []).length > 0 && h('ul', { className: 'ledger' }, board.money.slice(0, 12).map((r) => h('li', {}, h('span', { textContent: day(r.happened_on, { month: 'short', day: 'numeric' }) }), h('span', { textContent: r.what }), h('span', { textContent: `${r.kind === 'cost' ? '−' : ''}${cents.format(r.amount_cents / 100)}` }),
+        r.kind !== 'cost' && !r.kept_on && plus(r.happened_on, 28) <= iso(now) && h('button', { type: 'button', className: 'quiet', textContent: 'Still training', onclick: () => busy(() => api.moneyChange(r.id, { kept_on: iso(now) }), note) }),
+        h('button', { type: 'button', className: 'quiet', textContent: 'Remove', onclick: () => busy(() => api.moneyChange(r.id, { void: true }), note) })))),
+      adding === 'cost' ? add('cost', 'Add the cost') : adding === 'app' ? add('app', 'Add the payment') : h('div', { className: 'actions' }, h('button', { type: 'button', className: 'quiet', textContent: 'Add a cost', onclick: () => { adding = 'cost'; draw(); } }), h('button', { type: 'button', className: 'quiet', textContent: 'Add a payment', onclick: () => { adding = 'app'; draw(); } })), note,
+      h('p', { className: 'soft', textContent: `Brice coaches everyone counted here, so this doesn’t show the app holding people by itself. We don’t count yet: visitors, downloads, how people find us, or what one person costs to bring in. Counted ${new Date(n?.counted_at).toLocaleString('en-US', { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' })}.` }));
+  }
+
+  function questions() {
+    const note = h('p', { className: 'note', role: 'status' }), ask = h('textarea', { rows: 2, maxLength: 1000, placeholder: 'What are we not asking?' }); ask.setAttribute('aria-label', 'Your question');
+    return section('questions', 'Questions', h('ul', { className: 'asked' }, (board.questions ?? []).map((q) => {
+      const on = adding === q.id;
+      const b = h('button', { type: 'button', className: 'question', onclick: () => { adding = on ? null : q.id; draw(); } }, h('span', { textContent: q.body }), h('span', { className: 'soft', textContent: q.answer ? `${who(q.answered_by)} answered` : on ? '' : 'Open' })); b.setAttribute('aria-expanded', on);
+      const li = h('li', {}, b, q.answer && !on && h('p', { className: 'answer', textContent: q.answer }));
+      if (on) { const a = h('textarea', { rows: 3, maxLength: 4000, value: q.answer ?? '', placeholder: 'What do you think?' }); a.setAttribute('aria-label', 'Your answer'); li.append(a, h('button', { type: 'button', className: 'primary', textContent: 'Save', onclick: () => a.value.trim() && busy(async () => { await api.answer(q.id, a.value.trim()); adding = null; }, note) })); }
+      return li; })), h('label', { className: 'field' }, h('span', { textContent: 'Ask one' }), ask), h('div', { className: 'actions' }, h('button', { type: 'button', className: 'primary', textContent: 'Ask', onclick: () => ask.value.trim() && busy(() => api.ask(ask.value.trim()), note) })), note);
+  }
+
+  const ORDER = ['week', 'what_if', 'true', 'questions'];
+  function section(key, title, ...kids) {
+    const first = board.members?.find((m) => m.id === board.me)?.first_section ?? 'week';
+    const head = h('header', {}, h('h2', { textContent: title }), first !== key && h('button', { type: 'button', className: 'quiet', textContent: 'Put first', onclick: () => busy(() => api.first(board.me, key)) }));
+    return h('section', { id: key }, head, ...kids);
+  }
+  function draw() {
+    const at = window.scrollY, first = board.members?.find((m) => m.id === board.me)?.first_section ?? 'week';
+    const make = { week: thisWeekSection, what_if: whatIf, true: truth, questions };
+    redrawRoad();
+    const paper = h('div', { className: 'paper' }, [first, ...ORDER.filter((k) => k !== first)].map((k) => make[k]()), signOut && h('footer', {}, h('button', { type: 'button', className: 'quiet', textContent: 'Sign out', onclick: () => signOut() })));
+    root.replaceChildren(h('div', { className: 'night' }, h('header', { className: 'top' }, h('span', { className: 'logo', role: 'img', ariaLabel: 'FORM' }), h('span', { textContent: 'Business' })), h('h1', { textContent: 'The lines to cross' }), roadHolder), paper);
+    window.scrollTo(0, at);
+  }
+  draw();
+}
