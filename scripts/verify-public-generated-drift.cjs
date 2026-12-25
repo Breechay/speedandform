@@ -17,7 +17,7 @@ function editorialOnly(html, file) {
   let x = html.replace(/<!-- Shared site menu -->[\s\S]*?<!-- \/Shared site menu -->\s*/g,'');
   x = x.replace(/<link\b[^>]*href=["']\/css\/sf-menu\.css[^"']*["'][^>]*>\s*/g,'');
   x = x.replace(/<script\b[^>]*src=["']\/js\/sf-menu\.js[^"']*["'][^>]*>\s*<\/script>\s*/g,'');
-  x = x.replace(/<link\b[^>]*rel=["']icon["'][^>]*type=["']image\/svg\+xml["'][^>]*href=["']\/assets\/brand\/kit\/favicon\/form-rounded\.svg["'][^>]*>\s*/g,'');
+  x = x.replace(/<link\b[^>]*rel=["']icon["'][^>]*type=["']image\/svg\+xml["'][^>]*href=["']\/assets\/brand\/kit\/favicon\/form-curve\.svg["'][^>]*>\s*/g,'');
   // Published public discovery redirects /people/ to the canonical /athletes/.
   // All other text, metadata, lessons, figures and athlete data remain exact.
   if (discoverable.has(file)) x = x.replaceAll('/athletes/', '/people/');

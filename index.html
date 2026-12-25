@@ -96,6 +96,8 @@
 <link rel="stylesheet" href="/css/home-footer.css?v=20261020-cinematic">
 <link rel="stylesheet" href="/css/home-cues-app.css?v=20261117">
 <script>try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("sf-motion")}catch(e){}</script>
+<script>try{if(!location.hash&&!sessionStorage.getItem("form-intro")){sessionStorage.setItem("form-intro","1");document.documentElement.classList.add("form-intro-wait");setTimeout(function(){if(!window.__formIntro)document.documentElement.classList.remove("form-intro-wait")},2500)}}catch(e){}</script>
+<link rel="stylesheet" href="/css/home-intro.css?v=20261225">
 <link rel="stylesheet" href="/css/home-settle.css?v=20261006-cloth">
 <link rel="stylesheet" href="/css/home-hero-carousel.css?v=20261020-cinematic">
 <meta name="description" content="Running and strength coaching in Miami with Brice, who has coached for 12 years. Explore Run Development, training plans and free Thursday sprints.">
@@ -151,7 +153,7 @@
 }
 @media(prefers-reduced-motion:reduce){.home-media-card img{transition:none}.home-media-card:hover img,.home-media-card:focus-visible img{transform:none}.home-media-grid{scroll-behavior:auto}}
 </style>
-<link rel="icon" type="image/svg+xml" href="/assets/brand/kit/favicon/form-rounded.svg">
+<link rel="icon" type="image/svg+xml" href="/assets/brand/kit/favicon/form-curve.svg">
 <link rel="stylesheet" href="/css/sf-menu.css?v=20261019-signed">
 </head>
 <body data-coaching-copy="20260927-gait-retraining">
@@ -300,7 +302,7 @@
     </nav>
   </div>
   <div class="wrap home-footer-sign">
-    <a class="home-footer-emblem home-footer-mark" href="/" aria-label="Speed and Form home"><img src="/assets/brand/kit/emblem/sf-emblem-bone.svg" alt="" width="798" height="290" loading="eager" decoding="async"></a>
+    <a class="home-footer-emblem home-footer-mark" href="/" aria-label="Speed and Form home"><img src="/assets/brand/kit/logo/form-logo-bone.svg" alt="" width="680" height="120" loading="eager" decoding="async"></a>
     <div class="home-footer-base">
       <span>© 2026 Speed &amp; Form</span>
       <nav aria-label="Account and legal">
@@ -320,11 +322,13 @@
 <script defer src="/js/home-world.js?v=20261021-cream-flow"></script>
 <script defer src="/js/home-settle.js?v=20261006-bend"></script>
 <script defer src="/js/home-hero-carousel.js?v=20261020-cinematic"></script>
+<script defer src="/js/form-intro.js?v=20261225"></script>
+<script defer src="/js/home-intro.js?v=20261225"></script>
 <!-- Shared site menu -->
 <div class="sf-menu" id="site-menu" role="dialog" aria-modal="true" aria-label="Menu">
   <a class="sf-menu-scrim" href="#" tabindex="-1" aria-hidden="true"></a>
   <div class="sf-menu-panel">
-    <div class="sf-menu-top"><a class="sf-menu-close" href="#" aria-label="Close menu">Close</a><a class="sf-menu-home" href="/" aria-label="FORM homepage"><img src="/assets/brand/kit/emblem/sf-emblem-bone.svg" alt="" width="90" height="35"></a></div>
+    <div class="sf-menu-top"><a class="sf-menu-close" href="#" aria-label="Close menu">Close</a><a class="sf-menu-home" href="/" aria-label="FORM homepage"><img src="/assets/brand/kit/logo/form-logo-bone.svg" alt="" width="102" height="18"></a></div>
 
     <!-- Photographic entrance -->
     <a class="sf-menu-hero" href="/athletes/" aria-label="Athletes">

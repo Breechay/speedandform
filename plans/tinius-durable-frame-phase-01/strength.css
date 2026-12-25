@@ -124,7 +124,7 @@
 
 .brand-link img {
   display: block;
-  width: 68px;
+  width: 96px;
   height: auto;
   max-height: 36px;
   object-fit: contain;
@@ -639,7 +639,7 @@
   }
 
   .brand-link img {
-    width: 76px;
+    width: 102px;
   }
 
   .page-heading {

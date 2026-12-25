@@ -78,7 +78,7 @@ function makePage(md) {
 <body class="al-page">
 <a class="al-skip" href="#brief">Skip to content</a>
 <div class="al-reading-progress" aria-hidden="true"><span id="al-progress"></span></div>
-<header class="al-header"><a href="/" class="al-header-logo" aria-label="Speed and Form home"><img src="/assets/brand/kit/emblem/sf-emblem-bone.svg" alt="" width="96" height="40"></a><a class="al-home" href="/">Speed &amp; Form <span aria-hidden="true">↗</span></a></header>
+<header class="al-header"><a href="/" class="al-header-logo" aria-label="Speed and Form home"><img src="/assets/brand/kit/logo/form-logo-bone.svg" alt="" width="102" height="18"></a><a class="al-home" href="/">Speed &amp; Form <span aria-hidden="true">↗</span></a></header>
 <main>
  <section class="al-hero" id="top" aria-labelledby="al-title">
    <div class="al-hero-wrap">
@@ -97,7 +97,7 @@ function makePage(md) {
    </div>
  </div>
 </main>
-<footer class="al-footer"><div class="al-footer-inner"><a class="al-footer-logo" href="/"><img src="/assets/brand/kit/emblem/sf-emblem-bone.svg" alt="Speed and Form" width="132" height="50"></a><a href="#top">Back to top ↑</a><a href="/">Speed &amp; Form ↗</a></div></footer>
+<footer class="al-footer"><div class="al-footer-inner"><a class="al-footer-logo" href="/"><img src="/assets/brand/kit/logo/form-logo-bone.svg" alt="FORM" width="136" height="24"></a><a href="#top">Back to top ↑</a><a href="/">Speed &amp; Form ↗</a></div></footer>
 <script>
 (()=>{const bar=document.getElementById('al-progress');const a=[...document.querySelectorAll('.al-aside nav a')];const chapters=a.map(x=>document.getElementById(x.hash.slice(1))).filter(Boolean);
 function update(){const max=document.documentElement.scrollHeight-innerHeight;bar.style.width=(max>0?Math.min(100,Math.max(0,100*scrollY/max)):0)+'%';let active=chapters[0];for(const node of chapters){if(node.getBoundingClientRect().top<innerHeight*.33)active=node;else break;}for(const link of a)link.toggleAttribute('aria-current',!!active&&link.hash==='#'+active.id);}

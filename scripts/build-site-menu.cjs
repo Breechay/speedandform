@@ -57,9 +57,11 @@ function transformHtml(html,file){
   next=next.slice(0,target.start)+open+next.slice(target.openEnd);
   }
  }
- // Official rounded SF favicon, shared by public menu pages. ICO remains legacy fallback.
+ // A page still carrying the retired favicon link takes the current one (Dec 25 2026: the curve).
+ next=next.replace(/\/assets\/brand\/kit\/favicon\/form-rounded\.svg/g,'/assets/brand/kit/favicon/form-curve.svg');
+ // The curve on ink, shared by public menu pages. ICO remains legacy fallback.
  if(!/rel=["']icon["']\s+type=["']image\/svg\+xml["']/.test(next)){
-   next=next.replace(/<\/head>/i,'<link rel="icon" type="image/svg+xml" href="/assets/brand/kit/favicon/form-rounded.svg">\n</head>');
+   next=next.replace(/<\/head>/i,'<link rel="icon" type="image/svg+xml" href="/assets/brand/kit/favicon/form-curve.svg">\n</head>');
  }
  // Styles last: standalone article CSS must not recolor/reflow the drawer.
  if(next.includes('sf-public-masthead')&&!next.includes('/css/sf-brand.css'))next=next.replace(/<\/head>/i,'<link rel="stylesheet" href="/css/sf-brand.css?v=20261001">\n</head>');

@@ -57,9 +57,9 @@
   svg.appendChild(returnLines);
   const mark = document.createElement('img');
   mark.className = 'bend-seam-mark';
-  mark.src = '/assets/brand/kit/emblem/sf-emblem-bone.svg';
+  mark.src = '/assets/brand/kit/logo/form-logo-bone.svg';
   mark.alt = '';
-  mark.width = 220; mark.height = 80;
+  mark.width = 204; mark.height = 36;
   section.prepend(svg);
   section.prepend(mark);
 
@@ -149,8 +149,8 @@
       m.setAttribute('d', d); m.setAttribute('class', 'bend-seam-start');
       lanes.appendChild(m);
     });
-    // The emblem at the goal on every width, inside the bend, clear of the edge.
-    const mw = Math.min(160, rin * 0.48, W * 0.24); const mh = mw * 290 / 798;
+    // The logo at the goal on every width, inside the bend, clear of the edge.
+    const mw = Math.min(190, rin * 0.56, W * 0.3); const mh = mw * 24 / 136;
     const gx = Math.min(cx + 0.40 * rin, W - mw / 2 - 24); const gy = cy;
     mark.style.width = mw + 'px';
     mark.style.left = (gx - mw / 2) + 'px';

@@ -25,7 +25,7 @@ def page(title, description, url, og, body):
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0B0B0B"><meta name="robots" content="index,follow">
 <title>{e(title)}</title>
 <meta name="description" content="{e(description)}">
-<link rel="canonical" href="https://speedandform.com{url}"><link rel="icon" href="/favicon.ico"><link rel="icon" type="image/svg+xml" href="/assets/brand/kit/favicon/form-rounded.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="canonical" href="https://speedandform.com{url}"><link rel="icon" href="/favicon.ico"><link rel="icon" type="image/svg+xml" href="/assets/brand/kit/favicon/form-curve.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" as="font" type="font/woff2" href="/assets/site/fonts/inter-tight-latin-variable.woff2" crossorigin>
 <link rel="stylesheet" href="/css/sf-brand.css?v=20261019-blackbone"><link rel="stylesheet" href="/css/sf-menu.css?v=20261019-signed"><link rel="stylesheet" href="/css/cues.css?v=20261117">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Speed &amp; Form"><meta property="og:locale" content="en_US">
