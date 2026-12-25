@@ -126,7 +126,7 @@ export function stop(code, ctx = {}) {
     };
     case 'condition': return {
       title: 'Ask your doctor first',
-      body: "It's one question: is easy running right for me now? Most people get a yes, and it's worth hearing it from someone who knows you.",
+      body: "It's one question: is easy running right for me now? FORM can't answer it. Someone who knows your health can.",
       next: ['Ask at your next visit, or call.', `Come back with their yes. FORM will start you gently. ${saved}`],
       brice: 'Write to Brice',
     };

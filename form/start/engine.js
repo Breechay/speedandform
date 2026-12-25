@@ -80,10 +80,13 @@ export function normalize(a = {}) {
     race, today,
     safety: { adult: s.adult === true ? true : s.adult === false ? false : null, pain: s.pain === true, medical: s.medical === true, lastYear: s.lastYear === true,
       condition: s.condition === true, conditionCleared: s.conditionCleared === true ? true : s.conditionCleared === false ? false : null },
-    gentlyFlag: a.gently === true, startAsNew: a.startAsNew === true, notRunYet: a.ranThisWeek === false,
+    gentlyFlag: a.gently === true, holdFlag: a.hold === true, startAsNew: a.startAsNew === true, notRunYet: a.ranThisWeek === false,
   };
 }
 
+// Already running, most weeks, for months. FORM doesn't stop what they do, and doesn't add to it without their doctor's word.
+export const alreadyRunning = n => n.runs >= 2 && n.longest >= BOUNDS.MIN_RUN[n.u] && n.consistent >= 3 && (n.exp === 'under1y' || n.exp === 'over1y');
+export const holdsStill = n => n.holdFlag || (n.safety.condition && n.safety.conditionCleared === false);
 // ---------------------------------------------------------------- when FORM writes nothing
 // Each code has an explanation and a next step in copy.mjs. Nobody is left waiting.
 export function stopFor(n) {
@@ -91,7 +94,9 @@ export function stopFor(n) {
   if (n.safety.adult !== true) return 'ask_age';
   if (n.safety.medical) return 'medical';
   if (n.safety.pain) return 'pain';
-  if (n.safety.condition && n.safety.conditionCleared !== true) return n.safety.conditionCleared === false ? 'condition' : 'ask_condition';
+  if (n.safety.condition && n.safety.conditionCleared === null) return 'ask_condition';
+  // Someone starting from nothing asks their doctor first. Someone already running keeps what they do now: see holdsStill.
+  if (n.safety.condition && n.safety.conditionCleared === false && !alreadyRunning(n)) return 'condition';
   if (n.awayReason === 'injury' && !n.startAsNew) {
     if (n.cleared === 'no') return 'not_cleared';
     if (n.cleared === 'plan') return 'their_plan';
@@ -127,6 +132,7 @@ export function gentlyOf(n) {
 // Does the week grow? People not yet running always build toward running. A high-volume runner holds:
 // FORM has not seen them run. Everyone else builds only when the goal asks for it.
 export function growOf(n, prof) {
+  if (holdsStill(n)) return false;
   if (prof.track === 'minutes') return true;
   if (prof.kind === 'high') return false;
   return !!n.race || BOUNDS.BUILD_GOALS.includes(n.goal);
@@ -139,7 +145,7 @@ function longCeiling(n, unit) {
 
 // The first position in the plan where strides may appear. 99 = not in this plan.
 export function stridesFrom(n, prof, gently) {
-  if (prof.mode === 'runwalk') return 99;
+  if (prof.mode === 'runwalk' || holdsStill(n)) return 99;
   if (gently || prof.track === 'minutes') return 5;
   const settled = n.consistent >= 3 && (n.exp === 'under1y' || n.exp === 'over1y');
   if (prof.kind === 'high' || (prof.kind === 'regular' && settled)) return 1;
@@ -603,7 +609,7 @@ export function keepable(answers) {
   return {
     unit: n.u, goal: n.goal, runsPerWeek: n.runs, weeklyDistance: n.weekly, longest30: n.longest, weeksConsistent: n.consistent,
     experience: n.exp, canJog20: n.canJog20, away: n.away, days: n.days, longDay: n.longDay, liftDays: n.lifts, legDays: n.legs,
-    fixed: n.fixed, race: n.race, today: n.today, ranThisWeek: n.notRunYet ? false : undefined, gently: gentlyOf(n),
+    fixed: n.fixed, race: n.race, today: n.today, ranThisWeek: n.notRunYet ? false : undefined, gently: gentlyOf(n), hold: holdsStill(n) || undefined,
     startAsNew: n.startAsNew || (n.awayReason === 'injury' && n.cleared === 'yes'),
     safety: { adult: n.safety.adult === true },
   };
