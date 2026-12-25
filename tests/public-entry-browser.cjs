@@ -52,6 +52,7 @@ const mime={'.html':'text/html','.css':'text/css','.js':'text/javascript','.mjs'
       if(!found){report.missing.push(u.pathname);return route.fulfill({status:404,body:'Not found'});}
       return route.fulfill({path:path.join(root,found),contentType:mime[path.extname(found)]||'application/octet-stream'});
     });
+    await require('./try-page.cjs')({context, origin, out, engineName});
     const page=await context.newPage();
     page.setDefaultTimeout(10000);
     page.on('pageerror', e=> report.issues.push({url:page.url(),type:'script',message:e.message}));
