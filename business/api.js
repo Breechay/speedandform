@@ -3,7 +3,10 @@ import { supabase } from '/private/supabase-client.js';
 async function done(query) { const { data, error } = await query; if (error) throw error; return data; }
 export const api = {
   board: () => done(supabase.rpc('business_board')),
-  week: (week_of, fields) => done(supabase.from('business_weeks').upsert({ week_of, ...fields }, { onConflict: 'week_of' })),
+  week: async (week_of, fields) => {
+    const changed = await done(supabase.from('business_weeks').update(fields).eq('week_of', week_of).select('week_of'));
+    if (!changed.length) await done(supabase.from('business_weeks').insert({ week_of, ...fields }));
+  },
   guess: async (week_of, guess, exists) => {
     if (exists) return done(supabase.from('business_guesses').update({ guess }).eq('week_of', week_of).eq('user_id', exists));
     return done(supabase.from('business_guesses').insert({ week_of, guess }));
