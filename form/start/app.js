@@ -6,7 +6,7 @@ import * as C from './copy.js';
 
 const CONFIG = {
   keepUrl: null,            // set when the server keeps weeks (FORM-iOS docs/next/first_week/SERVER.md)
-  eventsUrl: null,          // set when the server counts steps
+  eventsUrl: 'https://pbgsjjegycacodiltbhn.supabase.co/functions/v1/form-first-week', // counts steps, never answers
   calendar: true,           // the week as a calendar file: the copy that outlives this browser
   appCanClaim: false,       // set when a shipped app build can bring a web week across
   appStore: 'https://apps.apple.com/us/app/speed-form/id6761313085',
@@ -57,9 +57,13 @@ const S = {
 if (!S.a) S.a = { unit: metric ? 'km' : 'mi', days: [], liftDays: [], legDays: [], fixed: [] };
 const resumed = !!(saved && !saved.plan && saved.step > 0);
 function save() { return store.set({ v: 1, step: S.step, a: S.a, plan: S.plan }); }
+// Which step was reached, where they came from, and a random number for this visit. Never an answer, and never that someone was stopped.
+const VISIT = (() => { try { return Array.from(crypto.getRandomValues(new Uint8Array(12)), b => (b % 36).toString(36)).join(''); } catch { return null; } })();
 function track(name, props) {
-  if (!CONFIG.eventsUrl) return;
-  try { navigator.sendBeacon(CONFIG.eventsUrl, new Blob([JSON.stringify({ name, source: (S.plan && S.plan.source) || source(), props: props || {} })], { type: 'application/json' })); } catch { /* counting must never break the page */ }
+  if (!CONFIG.eventsUrl || location.hostname !== 'speedandform.com') return; // previews and tests are not people
+  const body = { action: 'event', name, source: (S.plan && S.plan.source) || source(), visit: VISIT };
+  if (name === 'answered') body.props = { step: props.step };
+  try { fetch(CONFIG.eventsUrl, { method: 'POST', body: JSON.stringify(body), keepalive: true, credentials: 'omit', referrerPolicy: 'no-referrer' }).catch(() => {}); } catch { /* counting must never break the page */ }
 }
 
 // ---------------------------------------------------------------- the questions
@@ -182,7 +186,7 @@ function answersNow() {
 function makeWeek() {
   const ans = answersNow();
   const first = E.firstWeek(ans);
-  if (!first.ok) { S.stop = { code: first.stop, race: first.race }; S.private = {}; save(); track('stopped', {}); return render(); } // that someone stopped is counted; why is theirs
+  if (!first.ok) { S.stop = { code: first.stop, race: first.race }; S.private = {}; save(); return render(); } // never sent: the page promises the checks stay here, and a stop would hint at them
   S.stop = null;
   S.plan = { answers: E.keepable(ans), ops: [], weeks: [first.week], done: {}, kept: false, madeAt: today(), source: source(), version: E.VERSION };
   S.private = {}; // the health answers have done their job
@@ -400,7 +404,6 @@ function calendarFile() {
 function toCalendar() {
   const url = URL.createObjectURL(new Blob([calendarFile()], { type: 'text/calendar;charset=utf-8' }));
   const a = document.createElement('a'); a.href = url; a.download = `FORM week ${weekNow().n}.ics`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
-  track('calendar', {});
 }
 async function keep() {
   S.plan.kept = true;
@@ -593,12 +596,12 @@ document.addEventListener('click', e => {
   if ('getform' in d) return track('get_form', {});
   if ('android' in d) return androidPanel();
   if ('androidSend' in d) return androidSend();
-  if (d.done) { const n = weekNow().n; (S.plan.done[n] = S.plan.done[n] || {})[d.done] = true; save(); track('run_done', { week: n }); closePanel(); ui.toast = null; return again(); }
+  if (d.done) { const n = weekNow().n; (S.plan.done[n] = S.plan.done[n] || {})[d.done] = true; save(); if (n === 1 && Object.keys(S.plan.done[n]).length === 1) track('first_run'); closePanel(); ui.toast = null; return again(); }
   if (d.felt || 'hurt' in d) {
     const first = firstOf(), week = weekNow(), runs = E.runsOf(week), done = S.plan.done[week.n] || {};
     const r = E.nextWeek(first, S.plan.weeks, { planned: runs.length, done: runs.filter(x => done[x.day]).length, felt: d.felt || null, hurt: 'hurt' in d });
-    if (!r.ok) { S.stop = { code: r.stop, race: first._n.race }; track('stopped', {}); return render(); }
-    S.plan.weeks.push(r.week); ui = { move: null, lit: null, toast: null, undo: null }; save(); track('next_week', { week: r.week.n }); return render({ fresh: true });
+    if (!r.ok) { S.stop = { code: r.stop, race: first._n.race }; return render(); }
+    S.plan.weeks.push(r.week); ui = { move: null, lit: null, toast: null, undo: null }; save(); if (r.week.n === 2) track('week_two'); if (r.week.n === 6) track('week_six'); return render({ fresh: true });
   }
   if ('build' in d) { S.plan.answers.goal = 'farther'; const f = E.firstWeek(S.plan.answers); if (f.ok) { S.plan.ops = []; S.plan.weeks = [f.week]; S.plan.done = {}; } save(); return render({ fresh: true }); }
   if ('change' in d) { // every answer reopens prefilled; the checks are asked again because they were never stored
