@@ -78,7 +78,8 @@ export function normalize(a = {}) {
     fixed: (Array.isArray(a.fixed) ? a.fixed : []).filter(f => f && DAYS.includes(f.day)).slice(0, 7)
       .map(f => ({ day: f.day, label: String(f.label || 'Class').slice(0, 40) })),
     race, today,
-    safety: { adult: s.adult === true ? true : s.adult === false ? false : null, pain: s.pain === true, medical: s.medical === true, lastYear: s.lastYear === true },
+    safety: { adult: s.adult === true ? true : s.adult === false ? false : null, pain: s.pain === true, medical: s.medical === true, lastYear: s.lastYear === true,
+      condition: s.condition === true, conditionCleared: s.conditionCleared === true ? true : s.conditionCleared === false ? false : null },
     gentlyFlag: a.gently === true, startAsNew: a.startAsNew === true, notRunYet: a.ranThisWeek === false,
   };
 }
@@ -90,6 +91,7 @@ export function stopFor(n) {
   if (n.safety.adult !== true) return 'ask_age';
   if (n.safety.medical) return 'medical';
   if (n.safety.pain) return 'pain';
+  if (n.safety.condition && n.safety.conditionCleared !== true) return n.safety.conditionCleared === false ? 'condition' : 'ask_condition';
   if (n.awayReason === 'injury' && !n.startAsNew) {
     if (n.cleared === 'no') return 'not_cleared';
     if (n.cleared === 'plan') return 'their_plan';
@@ -116,7 +118,7 @@ export function profileOf(n) {
 
 // A gentler start: week two repeats week one, and no fast running in the first four weeks.
 export function gentlyOf(n) {
-  if (n.gentlyFlag || n.startAsNew || n.safety.lastYear) return true;
+  if (n.gentlyFlag || n.startAsNew || n.safety.lastYear || n.safety.condition) return true;
   if (n.awayReason === 'injury') return true;
   if (n.runs > 0 && n.consistent <= 1) return true;
   return !n.runs && n.away === '1to3m';

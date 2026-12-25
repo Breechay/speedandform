@@ -110,7 +110,7 @@ const screens = {
     const p = S.private, none = p.none === true, line = (key, big, small) => `<button data-true="${key}" aria-pressed="${key === 'none' ? none : p[key] === true}"><span><b>${big}</b>${small ? `<small>${small}</small>` : ''}</span>${I.check.replace(' fill="none" stroke-linecap="round" stroke-linejoin="round"', '')}</button>`;
     const pick = (key, yes, no) => `<div class="two2"><button class="opt" data-check="${key}" data-v="true" aria-pressed="${p[key] === true}">${yes}</button><button class="opt" data-check="${key}" data-v="false" aria-pressed="${p[key] === false}">${no}</button></div>`;
     return `<h1 tabindex="-1">Anything we should look after?</h1><p class="sub">Tap what's true. FORM never saves or sends it.</p>
-    <div class="true">${line('pain', 'Something hurts', 'Right now, when I run or walk')}${line('medical', 'A doctor limited my exercise', 'Or I get chest pain, dizziness or fainting when I push')}${line('lastYear', 'Injured this past year', 'It stopped my running for over a week')}${line('none', 'None of these')}</div>
+    <div class="true">${line('pain', 'Something hurts', 'Right now, when I run or walk')}${line('medical', 'A doctor limited my exercise', 'Or I get chest pain, dizziness or fainting when I push')}${line('condition', 'A condition my doctor follows', 'Heart, kidney, diabetes. Pregnant, or a recent baby or surgery')}${p.condition ? `<h2>Has your doctor said running is fine?</h2>${pick('conditionCleared', 'Yes', 'Not yet')}` : ''}${line('lastYear', 'Injured this past year', 'It stopped my running for over a week')}${line('none', 'None of these')}</div>
     ${asksWeek() ? pick('ranThisWeek', 'I ran this week', 'Not yet this week') : ''}${pick('adult', '18 or older', 'Under 18')}`;
   },
 };
@@ -124,7 +124,7 @@ function ready(name) {
   if (name === 'days') return a.days.length > 0;
   if (name === 'lifts') return true;
   if (name === 'race') return !a.raceDistance || !!a.raceDate;
-  if (name === 'checks') return typeof p.adult === 'boolean' && (p.none === true || p.pain === true || p.medical === true || p.lastYear === true) && (!asksWeek() || typeof p.ranThisWeek === 'boolean');
+  if (name === 'checks') return typeof p.adult === 'boolean' && (p.none === true || p.pain === true || p.medical === true || p.condition === true || p.lastYear === true) && (!p.condition || typeof p.conditionCleared === 'boolean') && (!asksWeek() || typeof p.ranThisWeek === 'boolean');
   return true;
 }
 const runsWords = n => (n ? `${['', 'One day', 'Two days', 'Three days', 'Four days', 'Five days', 'Six days', 'Every day'][n]}${n < 7 ? ' a week' : ''}` : "Not yet, and that's fine");
@@ -176,17 +176,17 @@ function answersNow() {
     awayReason: runner() ? null : p.awayReason, cleared: p.cleared, days: a.days, longDay: a.longDay || null, liftDays: a.liftDays, legDays: a.legDays, fixed: a.fixed,
     race: a.raceDistance && a.raceDate ? { distance: a.raceDistance, date: a.raceDate } : null, today: today(),
     ranThisWeek: p.ranThisWeek === false ? false : undefined,
-    safety: { adult: p.adult, pain: p.pain === true, medical: p.medical === true, lastYear: p.lastYear === true },
+    safety: { adult: p.adult, pain: p.pain === true, medical: p.medical === true, lastYear: p.lastYear === true, condition: p.condition === true, conditionCleared: p.conditionCleared },
   };
 }
 function makeWeek() {
   const ans = answersNow();
   const first = E.firstWeek(ans);
-  if (!first.ok) { S.stop = { code: first.stop, race: first.race }; S.private = {}; save(); track('stopped', { code: first.stop }); return render(); }
+  if (!first.ok) { S.stop = { code: first.stop, race: first.race }; S.private = {}; save(); track('stopped', {}); return render(); } // that someone stopped is counted; why is theirs
   S.stop = null;
   S.plan = { answers: E.keepable(ans), ops: [], weeks: [first.week], done: {}, kept: false, madeAt: today(), source: source(), version: E.VERSION };
   S.private = {}; // the health answers have done their job
-  save(); track('week_made', { profile: first.profile, track: first.track });
+  save(); track('week_made', {});
   reveal(first);
 }
 const firstOf = () => E.rebuild(S.plan.answers, S.plan.ops);
@@ -541,10 +541,12 @@ document.addEventListener('click', e => {
   }
   if (d.count) return setRuns((S.a.runsPerWeek || 0) + Number(d.count));
   if (d.runs) return setRuns(Number(d.runs));
-  if (d.true) { // tapping a line answers all four: what is not tapped is a no, and "None of these" says so out loud
+  if (d.true) { // tapping a line answers them all: what is not tapped is a no, and "None of these" says so out loud
     const p = S.private;
-    if (d.true === 'none') { const on = !p.none; Object.assign(p, { pain: false, medical: false, lastYear: false, none: on }); }
+    if (d.true === 'none') { const on = !p.none; Object.assign(p, { pain: false, medical: false, condition: false, conditionCleared: undefined, lastYear: false, none: on }); }
     else { p[d.true] = !p[d.true]; p.none = false; }
+    if (!p.condition) p.conditionCleared = undefined;
+    if (d.true === 'condition' || app.querySelector('[data-check=conditionCleared]')) return again();
     app.querySelectorAll('[data-true]').forEach(b => b.setAttribute('aria-pressed', String(p[b.dataset.true] === true)));
     const b = app.querySelector('[data-next]'); if (b) b.disabled = !ready(steps()[S.step]); return;
   }
@@ -595,8 +597,8 @@ document.addEventListener('click', e => {
   if (d.felt || 'hurt' in d) {
     const first = firstOf(), week = weekNow(), runs = E.runsOf(week), done = S.plan.done[week.n] || {};
     const r = E.nextWeek(first, S.plan.weeks, { planned: runs.length, done: runs.filter(x => done[x.day]).length, felt: d.felt || null, hurt: 'hurt' in d });
-    if (!r.ok) { S.stop = { code: r.stop, race: first._n.race }; track('stopped', { code: r.stop }); return render(); }
-    S.plan.weeks.push(r.week); ui = { move: null, lit: null, toast: null, undo: null }; save(); track('next_week', { week: r.week.n, held: r.week.held || null }); return render({ fresh: true });
+    if (!r.ok) { S.stop = { code: r.stop, race: first._n.race }; track('stopped', {}); return render(); }
+    S.plan.weeks.push(r.week); ui = { move: null, lit: null, toast: null, undo: null }; save(); track('next_week', { week: r.week.n }); return render({ fresh: true });
   }
   if ('build' in d) { S.plan.answers.goal = 'farther'; const f = E.firstWeek(S.plan.answers); if (f.ok) { S.plan.ops = []; S.plan.weeks = [f.week]; S.plan.done = {}; } save(); return render({ fresh: true }); }
   if ('change' in d) { // every answer reopens prefilled; the checks are asked again because they were never stored

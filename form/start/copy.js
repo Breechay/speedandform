@@ -121,7 +121,13 @@ export function stop(code, ctx = {}) {
     case 'medical': return {
       title: 'This one is for your doctor first',
       body: "You said a doctor has limited your exercise, or that you get chest pain, dizziness or fainting when you push. FORM can't judge that, and it won't guess.",
-      next: ['Ask your doctor whether easy running is right for you now.', `When they say yes, come back. ${saved}`],
+      next: ['If your chest hurts now, or you feel faint, call your local emergency number.', 'Ask your doctor whether easy running is right for you now.', `When they say yes, come back. ${saved}`],
+      brice: 'Write to Brice',
+    };
+    case 'condition': return {
+      title: 'Ask your doctor first',
+      body: "It's one question: is easy running right for me now? Most people get a yes, and it's worth hearing it from someone who knows you.",
+      next: ['Ask at your next visit, or call.', `Come back with their yes. FORM will start you gently. ${saved}`],
       brice: 'Write to Brice',
     };
     case 'pain': return {
@@ -151,7 +157,7 @@ export function stop(code, ctx = {}) {
     case 'hurt': return {
       title: 'FORM has stopped building',
       body: "You said something hurts. Nothing new is written until it has settled.",
-      next: ['Rest it, and have it looked at if it is still there in a few days.', 'Tell FORM when it feels normal again.'],
+      next: ['Rest it, and have it looked at if it is still there in a few days.', 'Chest pain, faintness or trouble breathing is different: get help right away.', 'Tell FORM when it feels normal again.'],
       brice: 'Write to Brice',
     };
     case 'after_race': return {
