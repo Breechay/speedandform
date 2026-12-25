@@ -21,7 +21,7 @@ function renderHomeEvidence(){const x=snapshot.homepage_feature;return `<section
       <h2 id="home-evidence-title">You can hit the pace.<br>Can you hold it?</h2>
     </div>
     <div class="home-evidence-result">
-      <p>${e(x.athlete)} · ${e(x.work_pace)}</p>
+      <p>${e(x.athlete)}, at ${e(x.work_pace).replace('/mi',' a mile')}</p>
       <dl>
         <div><dt>${x.distance_mi} miles</dt><dd>Continuous. No resets.</dd></div>
         

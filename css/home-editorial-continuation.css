@@ -189,3 +189,8 @@
  .home-world-featured.home-world-strip .home-world-sheet li:nth-child(2) img{object-position:50% 40%}
  .home-world-featured.home-world-strip .home-world-sheet li:nth-child(3) img{object-position:58% 35%}
 }
+
+/* The second door: try the app before downloading it (Dec 25 2026). Quieter than Work with me. */
+.sf-home-hero-immersive .home-hero-secondary{min-height:52px;padding:4px 0;border:0;background:none;color:#F4F2EC;font-size:20px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:7px;text-decoration-color:rgba(244,242,236,.45)}
+.sf-home-hero-immersive .home-hero-secondary:hover{text-decoration-color:#F4F2EC}
+@media(max-width:480px){.sf-home-hero-immersive .home-hero-actions{gap:26px}}

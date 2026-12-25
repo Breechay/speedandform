@@ -26,7 +26,7 @@ function toc(){return groups.map(([title,description,match])=>{
 function shell(file,body,schema){
  let head=read(file).match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)[1];
  head=head.replace(/<link\b[^>]*href="\/css\/(?:cream-reading|discovery|sf-brand)\.css[^>]*>/g,'').replace(/<script\b[^>]*id="discovery-schema"[^>]*>[\s\S]*?<\/script>/g,'').replace(/\n\s*\n/g,'\n').trim();
- head+=`\n<link rel="stylesheet" href="/css/cream-reading.css?v=20261006"><link rel="stylesheet" href="/css/discovery.css?v=${V}"><link rel="stylesheet" href="/css/sf-brand.css?v=20261001">`;
+ head+=`\n<link rel="stylesheet" href="/css/cream-reading.css?v=20261006"><link rel="stylesheet" href="/css/discovery.css?v=${V}"><link rel="stylesheet" href="/css/sf-brand.css?v=20261225">`;
  if(schema)head+=`\n<script type="application/ld+json" id="discovery-schema">${JSON.stringify(schema).replace(/</g,'\\u003c')}</script>`;
  const header=`<a class="discovery-skip" href="#main">Skip to content</a><header class="discovery-wrap discovery-header"><a class="discovery-brand sf-brand" href="/" aria-label="Speed and Form home"></a><nav class="discovery-nav" aria-label="Main"><a href="/library">Library</a><a href="/plans/">Plans</a><a href="/thursday">Run with us</a><a href="/contact">Contact</a></nav></header>`;
  const footer=`<footer class="discovery-wrap discovery-footer"><a class="sf-brand" href="/" aria-label="Speed and Form home"></a><nav aria-label="Footer"><a href="/library">Library</a><a href="/search">Search</a><a href="/contact">Contact</a><a href="/privacy#website">Privacy</a></nav></footer>`;

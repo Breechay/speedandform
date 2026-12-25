@@ -122,9 +122,9 @@ const html = `<!doctype html>
   <meta name="description" content="${esc(description)}">
   <link rel="canonical" href="${canonical}">
   <link rel="alternate" type="text/markdown" title="FORM Method Bible · plain text" href="/method-bible/method.md">
-  <link rel="icon" type="image/svg+xml" href="/assets/brand/kit/favicon/form-rounded.svg">
+  <link rel="icon" type="image/svg+xml" href="/assets/brand/kit/favicon/form-curve.svg">
   <link rel="preload" href="/assets/site/fonts/inter-tight-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/method-bible/method.css?v=1">
+  <link rel="stylesheet" href="/method-bible/method.css?v=2">
   <meta property="og:type" content="article">
   <meta property="og:title" content="FORM Method Bible · Train to Win">
   <meta property="og:description" content="${esc(description)}">
@@ -146,7 +146,7 @@ const html = `<!doctype html>
 <body>
 <a class="skip-link" href="#main">Skip to the Method Bible</a>
 <header class="site-header">
-  <a class="home-mark" href="/" aria-label="Speed and Form home"><img src="/assets/brand/kit/emblem/sf-emblem-ink.svg" width="88" height="35" alt=""></a>
+  <a class="home-mark" href="/" aria-label="Speed and Form home"><img src="/assets/brand/kit/logo/form-logo-ink.svg" width="102" height="18" alt=""></a>
   <nav aria-label="Reading and coaching"><a href="/the-method">The Method</a><a href="/training-map">Training Map</a><a href="/library">Library</a><a href="/coaching/miami/">Train with FORM ↗</a></nav>
 </header>
 <div class="hero" id="top"><div class="hero-rule"></div><div class="hero-meta"><span>FORM / RUN DEVELOPMENT</span><span>A living method · Edition 02 · November 2026</span></div>
@@ -167,7 +167,7 @@ const html = `<!doctype html>
     <footer class="reader-footer"><p>The method is a living practice. Its application is individual, and newer evidence may change a rule.</p><a href="#top">Return to the beginning ↑</a></footer>
   </div>
 </div>
-<footer class="site-footer"><a href="/" aria-label="Speed and Form home"><img src="/assets/brand/kit/emblem/sf-emblem-ink.svg" width="100" height="40" alt=""></a><div><a href="/coaching/miami/">Run Development</a><a href="/library">Library</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a></div><span>© Speed &amp; Form · 2026</span></footer>
+<footer class="site-footer"><a href="/" aria-label="Speed and Form home"><img src="/assets/brand/kit/logo/form-logo-ink.svg" width="102" height="18" alt=""></a><div><a href="/coaching/miami/">Run Development</a><a href="/library">Library</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a></div><span>© Speed &amp; Form · 2026</span></footer>
 </body>
 </html>
 `;

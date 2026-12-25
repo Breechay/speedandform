@@ -86,8 +86,8 @@ body[data-sculpt-landing]>main,body[data-sculpt-landing]>.bs-header{container-ty
 .sf-menu-scrim{background:rgba(0,0,0,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .sf-menu-panel{width:min(460px,85%);background:#0B0B0B;color:#F4F2EC;box-shadow:-30px 0 120px rgba(0,0,0,.6);padding-left:28px;padding-right:28px}
 .sf-menu-top{justify-content:space-between;background:#0B0B0B;min-height:80px;padding:8px 0}
-.sf-menu-home{display:inline-flex;align-items:center;min-height:44px;min-width:90px;order:-1;margin-right:auto}
-.sf-menu-home img{display:block;width:84px;height:auto}
+.sf-menu-home{display:inline-flex;align-items:center;min-height:44px;min-width:102px;order:-1;margin-right:auto}
+.sf-menu-home img{display:block;width:102px;height:auto}
 .sf-menu .sf-menu-close,.sf-menu .sf-menu-close:hover{color:#F4F2EC;font-size:12px;letter-spacing:.08em}
 .sf-menu a:hover,.sf-menu a:focus{color:#F4F2EC}
 .sf-menu a:focus-visible,.sf-menu button:focus-visible{outline-color:#F4F2EC}
@@ -158,8 +158,8 @@ body[data-sculpt-landing]>main,body[data-sculpt-landing]>.bs-header{container-ty
 .sf-menu-panel{container-type:inline-size}
 @container(max-width:260px){
  .sf-menu-top{flex-wrap:wrap;gap:4px 8px}
- .sf-menu-home{min-width:60px}
- .sf-menu-home img{width:60px}
+ .sf-menu-home{min-width:84px}
+ .sf-menu-home img{width:84px}
  .sf-menu-cards{grid-template-columns:1fr}
  .sf-menu-hero-title{font-size:36px;letter-spacing:-.045em}
  .sf-menu-hero-overlay{padding:12px}
