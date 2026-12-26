@@ -205,7 +205,7 @@ export async function open(root, api, { signOut, now = new Date() } = {}) {
     pick.setAttribute('aria-label', 'Start from');
     const more = h('details', { open: moreFields }, h('summary', { textContent: 'Every assumption' }), h('div', { className: 'numbers' }, FIELDS.slice(6).map(control))); more.ontoggle = () => { moreFields = more.open; };
     tell();
-    return section('what_if', 'What if', pick, say, chart, h('div', { className: 'slides' }, FIELDS.slice(0, 6).map(control)), more, keep, note);
+    return section('what_if', 'What if', pick, say, chart, h('div', { className: 'slides' }, FIELDS.slice(0, 6).map(control)), more, keep, door('m_in', 'Where these guesses come from'), note);
   }
   function lines(cases, now_, mine) {
     const narrow = root.clientWidth < 640, W = narrow ? 346 : 620, H = 210, L = 4, B = 26, R = 92;
@@ -241,7 +241,7 @@ export async function open(root, api, { signOut, now = new Date() } = {}) {
         r.kind !== 'cost' && !r.kept_on && plus(r.happened_on, 28) <= iso(now) && h('button', { type: 'button', className: 'quiet', textContent: 'Still training', onclick: () => busy(() => api.moneyChange(r.id, { kept_on: iso(now) }), note) }),
         h('button', { type: 'button', className: 'quiet', textContent: 'Remove', onclick: () => busy(() => api.moneyChange(r.id, { void: true }), note) })))),
       adding === 'cost' ? add('cost', 'Add the cost') : adding === 'app' ? add('app', 'Add the payment') : h('div', { className: 'actions' }, h('button', { type: 'button', className: 'quiet', textContent: 'Add a cost', onclick: () => { adding = 'cost'; draw(); } }), h('button', { type: 'button', className: 'quiet', textContent: 'Add a payment', onclick: () => { adding = 'app'; draw(); } })), note,
-      h('p', { className: 'soft', textContent: `Brice coaches everyone counted here, so this doesn’t show the app holding people by itself. We don’t count yet: visitors, downloads, how people find us, or what one person costs to bring in. Counted ${new Date(n?.counted_at).toLocaleString('en-US', { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' })}.` }));
+      h('p', { className: 'soft', textContent: `Brice coaches everyone counted here, so this doesn’t show the app holding people by itself. We don’t count yet: visitors, downloads, or what one person costs to bring in. Counted ${new Date(n?.counted_at).toLocaleString('en-US', { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' })}.` }), door('today', 'What these can’t tell us'));
   }
 
   function questions() {
@@ -304,6 +304,69 @@ export async function open(root, api, { signOut, now = new Date() } = {}) {
       : h('div', { className: 'actions' }, h('button', { type: 'button', className: 'quiet', textContent: 'Add one', onclick: () => { adding = 'maybe'; draw(); } })), note);
   }
 
+  // The reading: what Brice sent, a page at a time. Where you stopped is kept on this device only.
+  const stops = { get: () => { try { return JSON.parse(localStorage.getItem('form-business-read') ?? '{}'); } catch { return {}; } }, set: (v) => { try { localStorage.setItem('form-business-read', JSON.stringify(v)); } catch { /* reading still works */ } } };
+  const books = () => [...new Set((board.reading ?? []).map((r) => r.book))].map((b) => ({ name: b, pages: board.reading.filter((r) => r.book === b) }));
+  const other = () => board.members?.find((m) => m.id !== board.me)?.name;
+  let reading = null, back = 0;
+  const read = (key) => { if (!reading) back = window.scrollY; reading = key; const p = board.reading.find((r) => r.key === key); stops.set({ ...stops.get(), [p.book]: key }); draw(); window.scrollTo(0, 0); };
+  const door = (key, text) => board.reading?.some((r) => r.key === key) && h('button', { type: 'button', className: 'quiet door-to', textContent: text, onclick: () => read(key) });
+
+  function block(b) {
+    if (b.p) return h('p', { textContent: b.p });
+    if (b.h) return h('h3', { textContent: b.h });
+    if (b.s) return h('p', { className: 'soft', textContent: b.s });
+    if (b.rows) return h('dl', { className: 'pairs' }, b.rows.map(([k, v]) => h('div', {}, h('dt', { textContent: k }), h('dd', { textContent: v }))));
+    const [head, ...rows] = b.table;
+    return h('div', { className: 'sheet' }, h('table', {}, h('thead', {}, h('tr', {}, head.map((c) => h('th', { scope: 'col', textContent: c })))), h('tbody', {}, rows.map((r) => h('tr', {}, r.map((c, i) => h(i ? 'td' : 'th', i ? { textContent: c } : { scope: 'row', textContent: c })))))));
+  }
+
+  function thinking(about, note) {
+    const say = h('textarea', { rows: 3, maxLength: 4000, placeholder: about ? 'Something here you’d change, doubt or want to try' : 'Something you noticed, doubt or want to try' }); say.setAttribute('aria-label', 'What you think');
+    const keep = (shared) => () => { if (!say.value.trim()) { say.focus(); return; } busy(() => api.think({ about, body: say.value.trim(), shared }), note); };
+    return h('div', { className: 'think' }, say, h('div', { className: 'actions' }, h('button', { type: 'button', className: 'primary', textContent: 'Keep it to myself', onclick: keep(false) }), h('button', { type: 'button', className: 'quiet', textContent: other() ? `Share it with ${other()}` : 'Share it here', onclick: keep(true) })));
+  }
+
+  function thoughtList(list, note, withPage) {
+    return h('ul', { className: 'thoughts' }, list.map((t) => {
+      const mine = t.made_by === board.me, on = adding === t.id, page = withPage && board.reading?.find((r) => r.key === t.about);
+      const b = h('button', { type: 'button', onclick: () => { adding = on ? null : t.id; draw(); } }, h('span', { textContent: t.body }), h('span', { className: 'soft', textContent: [mine ? (t.shared ? 'You shared this' : 'Only you') : who(t.made_by), page && `on “${page.title.replace(/,$/, '')}”`].filter(Boolean).join(', ') }));
+      b.setAttribute('aria-expanded', on);
+      return h('li', {}, b, on && h('div', { className: 'actions' },
+        page && h('button', { type: 'button', className: 'quiet', textContent: 'Open the page', onclick: () => read(page.key) }),
+        mine && h('button', { type: 'button', className: 'quiet', textContent: t.shared ? 'Make it private' : other() ? `Share it with ${other()}` : 'Share it here', onclick: () => busy(() => api.share(t.id, !t.shared), note) }),
+        h('button', { type: 'button', className: 'quiet', textContent: other() && mine ? `Ask ${other()}` : 'Ask it as a question', onclick: () => busy(async () => { await api.ask(t.body.slice(0, 1000)); adding = null; }, note) }),
+        t.body.length <= 160 && h('button', { type: 'button', className: 'quiet', textContent: 'Put it on the road', onclick: () => busy(async () => { await api.addStep({ title: t.body, on_date: plus(iso(now), 7) }); adding = null; view = 'soon'; allSteps = true; }, note) }),
+        mine && h('button', { type: 'button', className: 'quiet', textContent: 'Delete', onclick: () => busy(async () => { await api.forget(t.id); adding = null; }, note) })));
+    }));
+  }
+
+  function reader() {
+    const p = board.reading.find((r) => r.key === reading), pages = board.reading.filter((r) => r.book === p.book), i = pages.indexOf(p), note = h('p', { className: 'note', role: 'status' });
+    const list = (board.thoughts ?? []).filter((t) => t.about === p.key);
+    return h('article', { className: 'reader' },
+      h('header', {}, h('button', { type: 'button', className: 'quiet', textContent: 'Back to Business', onclick: () => { reading = null; adding = null; draw(); window.scrollTo(0, back); } }), h('span', { className: 'soft', textContent: `${i + 1} of ${pages.length}` })),
+      h('h1', { textContent: p.title }), p.body.map(block),
+      p.place === 'what_if' && h('button', { type: 'button', className: 'quiet door-to', textContent: 'Change the numbers yourself', onclick: () => { reading = null; draw(); document.getElementById('what_if')?.scrollIntoView(); } }),
+      h('div', { className: 'turn' }, i > 0 && h('button', { type: 'button', className: 'quiet', textContent: 'Back a page', onclick: () => read(pages[i - 1].key) }), pages[i + 1] && h('button', { type: 'button', className: 'primary', textContent: `Next: ${pages[i + 1].title}`, onclick: () => read(pages[i + 1].key) })),
+      h('h2', { textContent: 'What do you think?' }), thinking(p.key, note), list.length > 0 && thoughtList(list, note), note);
+  }
+
+  function thoughts() {
+    const note = h('p', { className: 'note', role: 'status' }), list = board.thoughts ?? [];
+    return section('thoughts', 'Thinking out loud', thinking(null, note), list.length > 0 && thoughtList(list, note, true), note);
+  }
+
+  function shelf() {
+    const at = stops.get();
+    return section('reading', 'To read', h('ul', { className: 'shelf' }, books().map((b) => {
+      const on = adding === `book-${b.name}`, here = b.pages.find((x) => x.key === at[b.name]);
+      const open_ = h('button', { type: 'button', className: 'book', onclick: () => { adding = on ? null : `book-${b.name}`; draw(); } }, h('span', { textContent: b.name }), h('span', { className: 'soft', textContent: `${b.pages.length} short pages` })); open_.setAttribute('aria-expanded', on);
+      return h('li', {}, open_, !on && h('button', { type: 'button', className: here ? 'quiet' : 'primary', textContent: here ? `Keep reading: ${here.title.replace(/,$/, '')}` : 'Start reading', onclick: () => read((here ?? b.pages[0]).key) }),
+        on && h('ol', { className: 'pages' }, b.pages.map((x) => h('li', {}, h('button', { type: 'button', textContent: x.title.replace(/,$/, ''), onclick: () => read(x.key) })))));
+    })));
+  }
+
   const ORDER = ['week', 'what_if', 'true', 'questions'];
   function section(key, title, ...kids) {
     const first = board.members?.find((m) => m.id === board.me)?.first_section ?? 'week';
@@ -312,10 +375,12 @@ export async function open(root, api, { signOut, now = new Date() } = {}) {
   }
   function draw() {
     const at = window.scrollY, first = board.members?.find((m) => m.id === board.me)?.first_section ?? 'week';
+    const letter = board.reading?.find((r) => r.key === 'letter' && r.made_by !== board.me);
     const make = { week: thisWeekSection, what_if: whatIf, true: truth, questions };
+    root.classList.toggle('reading', Boolean(reading)); if (reading) { root.replaceChildren(reader()); window.scrollTo(0, at); return; }
     redrawRoad();
-    const paper = h('div', { className: 'paper' }, board.tries?.length > 0 && trying(), [first, ...ORDER.filter((k) => k !== first)].flatMap((k) => [make[k](), k === 'true' && board.doors?.length > 0 && doors(), k === 'questions' && board.maybes && maybes()]), signOut && h('footer', {}, h('button', { type: 'button', className: 'quiet', textContent: 'Sign out', onclick: () => signOut() })));
-    root.replaceChildren(h('div', { className: 'night' }, h('header', { className: 'top' }, h('span', { className: 'logo', role: 'img', ariaLabel: 'FORM' }), h('span', { textContent: 'Business' })), h('h1', { textContent: 'FORM’s road' }), roadHolder), paper);
+    const paper = h('div', { className: 'paper' }, board.tries?.length > 0 && trying(), [first, ...ORDER.filter((k) => k !== first)].flatMap((k) => [make[k](), k === 'true' && board.doors?.length > 0 && doors(), k === 'questions' && board.maybes && maybes()]), board.thoughts !== undefined && thoughts(), board.reading?.length > 0 && shelf(), signOut && h('footer', {}, h('button', { type: 'button', className: 'quiet', textContent: 'Sign out', onclick: () => signOut() })));
+    root.replaceChildren(h('div', { className: 'night' }, h('header', { className: 'top' }, h('span', { className: 'logo', role: 'img', ariaLabel: 'FORM' }), h('span', { textContent: 'Business' })), letter && !stops.get()[letter.book] && h('section', { className: 'hello' }, h('h2', { textContent: `${who(letter.made_by)} wrote you something` }), h('p', { textContent: 'It’s the place to start. Everything else here can wait.' }), h('button', { type: 'button', className: 'primary', textContent: 'Read his letter', onclick: () => read('letter') })), h('h1', { textContent: 'FORM’s road' }), roadHolder), paper);
     window.scrollTo(0, at);
   }
   draw();
