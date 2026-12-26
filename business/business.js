@@ -27,7 +27,7 @@ const FIELDS = [
   ['marketing', 'Spent on finding people, each month', '$'], ['people', 'Paid to people who help, each month', '$']];
 const show = (v, unit) => (unit === '%' ? `${Math.round(v * 100)}%` : unit === '$' ? (v % 1 ? cents : cash).format(v) : String(v));
 
-export async function open(root, api, { signOut, now = new Date() } = {}) {
+export async function open(root, api, { signOut, inApp = false, now = new Date() } = {}) {
   let board, openLine = null, view = 'soon', addingStep = false, allSteps = false, draft = null, openWeek = null, moreFields = false, adding = null;
   const who = (id) => board.members?.find((m) => m.id === id)?.name ?? 'Someone';
   const busy = async (work, note) => {
@@ -357,6 +357,13 @@ export async function open(root, api, { signOut, now = new Date() } = {}) {
     return section('thoughts', 'Thinking out loud', thinking(null, note), list.length > 0 && thoughtList(list, note, true), note);
   }
 
+  // Only inside the app: the same page on a bigger screen.
+  function desk() {
+    const note = h('p', { className: 'note', role: 'status' }), url = 'https://speedandform.com/business';
+    return section('desk', 'On your computer', h('p', { textContent: 'It’s all there too, and a bigger screen is better for the numbers. Go to speedandform.com/business and sign in with Apple, like you do here.' }),
+      h('div', { className: 'actions' }, h('button', { type: 'button', className: 'quiet', textContent: 'Copy the link', onclick: async () => { try { await navigator.clipboard.writeText(url); note.textContent = 'Copied.'; } catch { note.textContent = url; } } })), note);
+  }
+
   function shelf() {
     const at = stops.get();
     return section('reading', 'To read', h('ul', { className: 'shelf' }, books().map((b) => {
@@ -379,7 +386,7 @@ export async function open(root, api, { signOut, now = new Date() } = {}) {
     const make = { week: thisWeekSection, what_if: whatIf, true: truth, questions };
     root.classList.toggle('reading', Boolean(reading)); if (reading) { root.replaceChildren(reader()); window.scrollTo(0, at); return; }
     redrawRoad();
-    const paper = h('div', { className: 'paper' }, board.tries?.length > 0 && trying(), [first, ...ORDER.filter((k) => k !== first)].flatMap((k) => [make[k](), k === 'true' && board.doors?.length > 0 && doors(), k === 'questions' && board.maybes && maybes()]), board.thoughts !== undefined && thoughts(), board.reading?.length > 0 && shelf(), signOut && h('footer', {}, h('button', { type: 'button', className: 'quiet', textContent: 'Sign out', onclick: () => signOut() })));
+    const paper = h('div', { className: 'paper' }, board.tries?.length > 0 && trying(), [first, ...ORDER.filter((k) => k !== first)].flatMap((k) => [make[k](), k === 'true' && board.doors?.length > 0 && doors(), k === 'questions' && board.maybes && maybes()]), board.thoughts !== undefined && thoughts(), board.reading?.length > 0 && shelf(), inApp && desk(), signOut && h('footer', {}, h('button', { type: 'button', className: 'quiet', textContent: 'Sign out', onclick: () => signOut() })));
     root.replaceChildren(h('div', { className: 'night' }, h('header', { className: 'top' }, h('span', { className: 'logo', role: 'img', ariaLabel: 'FORM' }), h('span', { textContent: 'Business' })), letter && !stops.get()[letter.book] && h('section', { className: 'hello' }, h('h2', { textContent: `${who(letter.made_by)} wrote you something` }), h('p', { textContent: 'It’s the place to start. Everything else here can wait.' }), h('button', { type: 'button', className: 'primary', textContent: 'Read his letter', onclick: () => read('letter') })), h('h1', { textContent: 'FORM’s road' }), roadHolder), paper);
     window.scrollTo(0, at);
   }

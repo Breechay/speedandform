@@ -1,5 +1,6 @@
 import { getAccessContext, sendMagicLink, signInWithPassword, signInWithApple, enabledProviders, authErrorMessage, signOut } from '/private/auth.js';
-import { api, app } from './api.js';
+import { inApp } from '/private/app-page.js';
+import { api } from './api.js';
 import { open } from './business.js';
 const root = document.getElementById('business');
 const h = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
@@ -23,7 +24,7 @@ async function door() {
 }
 
 (async () => {
-  if (app) { document.documentElement.classList.add('in-app'); await open(root, api); return; }
+  if (inApp) { await open(root, api, { inApp }); return; }
   const access = await getAccessContext();
   if (access.session) await open(root, api, { signOut }); else await door();
 })().catch((error) => { root.textContent = authErrorMessage(error); });
