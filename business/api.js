@@ -1,5 +1,9 @@
 // Everything the page reads or writes goes through here. The database decides who may; this only asks.
-import { supabase } from '/private/supabase-client.js';
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.1/+esm';
+import { supabase as site, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from '/private/supabase-client.js';
+// Inside the FORM app the app is already signed in: it lends a short-lived token when asked. Nothing is stored here or put in the address.
+export const app = window.webkit?.messageHandlers?.formToken ?? null;
+const supabase = app ? createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, { accessToken: () => app.postMessage('token') }) : site;
 async function done(query) { const { data, error } = await query; if (error) throw error; return data; }
 export const api = {
   board: () => done(supabase.rpc('business_board')),
@@ -18,6 +22,9 @@ export const api = {
   door: (key, fields) => done(supabase.from('business_doors').update(fields).eq('key', key)),
   addMaybe: (row) => done(supabase.from('business_maybes').insert(row)),
   maybe: (id, fields) => done(supabase.from('business_maybes').update(fields).eq('id', id)),
+  think: (row) => done(supabase.from('business_thoughts').insert(row)),
+  share: (id, shared) => done(supabase.from('business_thoughts').update({ shared }).eq('id', id)),
+  forget: (id) => done(supabase.from('business_thoughts').delete().eq('id', id)),
   count: (key, have) => done(supabase.from('business_tries').update({ have }).eq('key', key)),
   money: (row) => done(supabase.from('business_money').insert(row)),
   moneyChange: (id, fields) => done(supabase.from('business_money').update(fields).eq('id', id)),
