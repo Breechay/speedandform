@@ -3,7 +3,7 @@ import { project, membersFor, score, calls } from './model.mjs';
 // Names, guesses and questions are people's words: they are always written as text, never as markup.
 const h = (tag, props = {}, ...kids) => {
   const node = Object.assign(document.createElement(tag), props);
-  node.append(...kids.flat().filter((k) => k !== null && k !== undefined && k !== false)); return node;
+  node.append(...kids.flat(3).filter((k) => k !== null && k !== undefined && k !== false)); return node;
 };
 const s = (tag, attrs = {}, ...kids) => {
   const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
@@ -28,7 +28,7 @@ const FIELDS = [
 const show = (v, unit) => (unit === '%' ? `${Math.round(v * 100)}%` : unit === '$' ? (v % 1 ? cents : cash).format(v) : String(v));
 
 export async function open(root, api, { signOut, now = new Date() } = {}) {
-  let board, openLine = null, draft = null, openWeek = null, moreFields = false, adding = null;
+  let board, openLine = null, view = 'soon', addingStep = false, allSteps = false, draft = null, openWeek = null, moreFields = false, adding = null;
   const who = (id) => board.members?.find((m) => m.id === id)?.name ?? 'Someone';
   const busy = async (work, note) => {
     try { await work(); board = await api.board(); draw(); }
@@ -41,35 +41,74 @@ export async function open(root, api, { signOut, now = new Date() } = {}) {
   const real = monday(now), late = [5, 6, 0].includes(now.getDay()) && !board.weeks?.some((w) => w.week_of === real);
   const thisWeek = late ? plus(real, 7) : real;
 
-  // The road: the furthest line at the top, the next one nearest you.
+  // One road, two distances. Soon: dated steps, the nearest at the foot, what's behind us below today. Far: the lines to cross.
   function road() {
-    const lines = [...(board.lines ?? [])].sort((a, b) => b.position - a.position);
-    const next = [...lines].reverse().find((l) => !l.crossed_on);
-    const list = h('ol', { className: 'stops' }, lines.map((line) => {
-      const isNext = line === next, isOpen = openLine === line.key;
-      const button = h('button', { type: 'button', className: 'stop', onclick: () => { openLine = isOpen ? null : line.key; redrawRoad(); } },
-        isNext && h('span', { className: 'when', textContent: 'Next' }), line.crossed_on && h('span', { className: 'when', textContent: day(line.crossed_on) }), h('span', { className: 'name', textContent: line.title }));
+    const lines = [...(board.lines ?? [])].sort((a, b) => b.position - a.position), nextLine = [...lines].reverse().find((l) => !l.crossed_on);
+    const steps = [...(board.steps ?? [])].sort((a, b) => b.on_date.localeCompare(a.on_date)), ahead = steps.filter((t) => !t.done_on), nextStep = ahead.at(-1);
+    const behind = steps.filter((t) => t.done_on).sort((a, b) => b.done_on.localeCompare(a.done_on));
+    const near = allSteps ? ahead : ahead.slice(root.clientWidth < 640 ? -4 : -7), hidden = ahead.length - near.length;
+    const far = view === 'far' || !steps.length;
+    const place = (key, when, name, cls, open) => {
+      const isOpen = openLine === key, button = h('button', { type: 'button', className: 'stop', onclick: () => { openLine = isOpen ? null : key; redrawRoad(); } },
+        when && h('span', { className: 'when', textContent: when }), h('span', { className: 'name', textContent: name }));
       button.setAttribute('aria-expanded', isOpen);
-      const li = h('li', { className: [isNext && 'next', line.crossed_on && 'crossed', isOpen && 'open'].filter(Boolean).join(' ') }, button);
-      if (isOpen) li.append(detail(line));
-      return li;
-    }), h('li', { className: 'here' }, h('span', { className: 'name', textContent: 'You two, today' })));
+      const li = h('li', { className: [cls, isOpen && 'open'].filter(Boolean).join(' ') }, button);
+      if (isOpen) li.append(open());
+      return { li, cls };
+    };
+    const today = { li: h('li', { className: 'here' }, h('span', { className: 'name', textContent: (board.members?.length ?? 1) > 1 ? 'You two, today' : 'Today' })), cls: 'here' };
+    const items = far
+      ? [...lines.map((l) => place(l.key, l === nextLine ? 'Next' : l.crossed_on && day(l.crossed_on), l.title, [l === nextLine && 'next', l.crossed_on && 'crossed'].filter(Boolean).join(' '), () => detail(l))), today]
+      : [nextLine && place(nextLine.key, 'Where this goes', nextLine.title, 'goal', () => detail(nextLine)),
+        ...near.map((t) => place(t.id, `${t === nextStep ? 'Next, ' : ''}${day(t.on_date, { weekday: 'short', month: 'short', day: 'numeric' })}`, t.title, t === nextStep ? 'next' : '', () => stepDetail(t))),
+        today, ...behind.map((t) => place(t.id, day(t.done_on), t.title, 'crossed', () => stepDetail(t)))].filter(Boolean);
+    const list = h('ol', { className: 'stops' }, items.map((i) => i.li));
     const svg = s('svg', { class: 'curve', 'aria-hidden': 'true' });
     const wrap = h('div', { className: 'road' }, svg, list);
     const draw = () => {
       const box = wrap.getBoundingClientRect(); if (!box.height) return;
       const w = 120, H = box.height, x = (y) => 60 - 24 * Math.sin((y / H) * Math.PI * 1.35 + .35);
-      const at = [...list.children].map((li) => { const r = (li.querySelector('.name')).getBoundingClientRect(); return r.top - box.top + Math.min(r.height, 30) / 2; });
-      let d = ''; for (let y = at[0]; y <= H + 60; y += 6) d += `${d ? 'L' : 'M'}${x(y).toFixed(1)} ${y.toFixed(1)}`;
+      const at = items.map(({ li }) => { const r = li.querySelector('.name').getBoundingClientRect(); return r.top - box.top + Math.min(r.height, 30) / 2; });
+      const run = (from) => { let d = ''; for (let y = from; y <= H + (root.clientWidth < 1040 ? 150 : 60); y += 6) d += `${d ? 'L' : 'M'}${x(y).toFixed(1)} ${y.toFixed(1)}`; return d; };
+      const foot = at[items.indexOf(today)];
       svg.setAttribute('viewBox', `0 0 ${w} ${H}`); svg.setAttribute('width', w); svg.setAttribute('height', H);
-      const foot = at.at(-1);
-      let done = ''; for (let y = foot; y <= H + 60; y += 6) done += `${done ? 'L' : 'M'}${x(y).toFixed(1)} ${y.toFixed(1)}`;
-      svg.replaceChildren(s('path', { d, class: 'bed' }), s('path', { d: done, class: 'done' }),
-        ...lines.map((l, i) => s('circle', { cx: x(at[i]), cy: at[i], r: i === 0 ? 9 : l === next ? 7 : 4.5, class: l.crossed_on ? 'dot crossed' : l === next ? 'dot next' : 'dot' })),
+      svg.replaceChildren(s('path', { d: run(at[0]), class: 'bed' }), s('path', { d: run(foot), class: 'done' }),
+        ...items.flatMap((it, i) => (it === today ? [] : [s('circle', { cx: x(at[i]), cy: at[i], r: i === 0 ? 9 : it.cls === 'next' ? 7 : 4.5, class: it.cls === 'crossed' ? 'dot crossed' : it.cls === 'next' ? 'dot next' : 'dot' })])),
         ...(board.members ?? []).slice(0, 3).flatMap((m, i, all) => { const cx = x(foot) + (i - (all.length - 1) / 2) * 24; const t = s('text', { x: cx, y: foot + 4.5, class: 'letter' }); t.textContent = m.name[0]; return [s('circle', { cx, cy: foot, r: 14, class: 'face' }), t]; }));
     };
     new ResizeObserver(draw).observe(wrap); document.fonts?.ready.then(draw);
-    return wrap;
+    if (!steps.length) return wrap;
+    const pick = h('div', { className: 'distance', role: 'group' }, [['soon', 'The next weeks'], ['far', 'The long road']].map(([k, t]) => { const b = h('button', { type: 'button', textContent: t, onclick: () => { view = k; openLine = null; addingStep = false; redrawRoad(); } }); b.setAttribute('aria-pressed', view === k); return b; }));
+    pick.setAttribute('aria-label', 'How far to look');
+    return h('div', {}, pick, !far && hidden > 0 && h('button', { type: 'button', className: 'quiet further', textContent: `${hidden} more after these`, onclick: () => { allSteps = true; redrawRoad(); } }), wrap, !far && (addingStep ? newStep() : h('button', { type: 'button', className: 'quiet add', textContent: 'Add a step', onclick: () => { addingStep = true; redrawRoad(); } })));
+  }
+  const says = (title, text) => text && [h('h4', { textContent: title }), h('p', { textContent: text })];
+  const whoIs = () => ['Open', ...(board.members ?? []).map((m) => m.name), ...((board.members?.length ?? 0) > 1 ? ['Both'] : []), 'FORM'];
+  function stepDetail(t) {
+    const note = h('p', { className: 'note', role: 'status' });
+    const on = h('input', { type: 'date', value: t.on_date }); on.setAttribute('aria-label', 'The day');
+    on.onchange = () => on.value && on.value !== t.on_date && busy(() => api.step(t.id, { on_date: on.value }), note);
+    const whose = h('select', {}, [...new Set([...whoIs(), t.whose])].map((w) => h('option', { value: w, textContent: w === 'Open' ? 'Nobody yet' : w, selected: w === t.whose }))); whose.setAttribute('aria-label', 'Whose it is');
+    whose.onchange = () => busy(() => api.step(t.id, { whose: whose.value }), note);
+    const what = h('textarea', { rows: 1, maxLength: 2000, value: t.happened ?? '', placeholder: 'What happened?', hidden: true }); what.setAttribute('aria-label', 'What happened');
+    const say = h('textarea', { rows: 1, maxLength: 1000, placeholder: 'Add a note' }); say.setAttribute('aria-label', 'Your note');
+    const keep = h('button', { type: 'button', className: 'quiet', textContent: 'Keep the note', hidden: true, onclick: () => busy(() => api.note(t.id, say.value.trim()), note) }); say.oninput = () => { keep.hidden = !say.value.trim(); };
+    const how = (t.how ?? '').split('\n').filter(Boolean);
+    return h('div', { className: 'detail' },
+      t.why && h('p', { className: 'why', textContent: t.why }), says('What has to be true first', t.needs),
+      how.length > 0 && [h('h4', { textContent: 'How we’d do it' }), h('ol', { className: 'how' }, how.map((x) => h('li', { textContent: x })))], says('How we’ll know', t.proof),
+      h('div', { className: 'pair' }, h('label', {}, h('h4', { textContent: 'Whose' }), whose), h('label', {}, h('h4', { textContent: 'When' }), on)),
+      t.first_date !== t.on_date && h('p', { className: 'was', textContent: `First planned for ${day(t.first_date)}.` }),
+      t.done_on && says('What happened', t.happened),
+      t.notes?.length > 0 && [h('h4', { textContent: 'Notes' }), t.notes.map((n) => h('p', { className: 'said' }, h('b', { textContent: `${who(n.made_by)}  ` }), n.body))],
+      h('div', { className: 'writes' }, say, keep),
+      t.done_on ? h('div', { className: 'crossing' }, h('button', { type: 'button', className: 'quiet', textContent: 'Not done after all', onclick: () => busy(() => api.step(t.id, { done_on: null }), note) }))
+        : h('div', { className: 'writes' }, what, h('div', { className: 'crossing' }, h('button', { type: 'button', className: 'white', textContent: 'It’s done', onclick: (e) => { if (what.hidden) { what.hidden = false; e.target.textContent = 'Save it'; what.focus(); return; } if (!what.value.trim()) { note.textContent = 'One line is enough.'; what.focus(); return; } busy(() => api.step(t.id, { done_on: iso(now), happened: what.value.trim() }), note); } }), h('button', { type: 'button', className: 'quiet', textContent: 'Not doing this', onclick: () => busy(() => api.step(t.id, { dropped: true }), note) }))), note);
+  }
+  function newStep() {
+    const note = h('p', { className: 'note', role: 'status' }), title = h('input', { type: 'text', maxLength: 160, placeholder: 'What needs to happen' }), on = h('input', { type: 'date', min: iso(now), value: plus(iso(now), 7) }), proof = h('input', { type: 'text', maxLength: 600, placeholder: 'How we’ll know it worked' });
+    [[title, 'What needs to happen'], [on, 'The day'], [proof, 'How we’ll know']].forEach(([i, l]) => i.setAttribute('aria-label', l));
+    return h('div', { className: 'writes fresh' }, title, proof, on, h('div', { className: 'crossing' }, h('button', { type: 'button', className: 'white', textContent: 'Put it on the road', onclick: () => { if (!title.value.trim() || !on.value) { note.textContent = 'It needs a few words and a day.'; return; } busy(async () => { await api.addStep({ title: title.value.trim(), on_date: on.value, proof: proof.value.trim() || null }); addingStep = false; }, note); } }), h('button', { type: 'button', className: 'quiet', textContent: 'Never mind', onclick: () => { addingStep = false; redrawRoad(); } })), note);
   }
   function detail(line) {
     const note = h('p', { className: 'note', role: 'status' });
@@ -215,18 +254,68 @@ export async function open(root, api, { signOut, now = new Date() } = {}) {
       return li; })), h('label', { className: 'field' }, h('span', { textContent: 'Ask one' }), ask), h('div', { className: 'actions' }, h('button', { type: 'button', className: 'primary', textContent: 'Ask', onclick: () => ask.value.trim() && busy(() => api.ask(ask.value.trim()), note) })), note);
   }
 
+  // What we're trying now: how far, and the number that decides. Counted by hand until FORM counts it.
+  function trying() {
+    const note = h('p', { className: 'note', role: 'status' });
+    return section('tries', 'What we’re trying', h('ul', { className: 'tries' }, board.tries.map((t) => {
+      const top = Number(t.out_of ?? Math.max(t.need * 2, 1)), have = t.have === null ? null : Number(t.have), need = Number(t.need), on = adding === t.key;
+      const bar = h('i', { className: 'fill' }), mark = h('i', { className: 'mark' }); bar.style.width = `${Math.min((have ?? 0) / top, 1) * 100}%`; mark.style.left = `${(need / top) * 100}%`;
+      const n = h('input', { type: 'number', min: 0, max: t.out_of ?? '', step: t.out_of ? 1 : .5, value: have ?? '' }); n.setAttribute('aria-label', t.title);
+      return h('li', {}, h('div', { className: 'said' }, h('span', { textContent: t.title }), h('b', { textContent: have === null ? 'Not counted yet' : `${have}${t.out_of ? ` of ${t.out_of}` : ` ${t.unit}`}` })),
+        h('div', { className: 'track' }, bar, mark), h('p', { className: 'soft', textContent: t.means }),
+        on ? h('div', { className: 'actions' }, n, h('button', { type: 'button', className: 'primary', textContent: 'Save', onclick: () => n.value !== '' && busy(async () => { await api.count(t.key, Number(n.value)); adding = null; }, note) }))
+          : h('button', { type: 'button', className: 'quiet', textContent: 'Update', onclick: () => { adding = t.key; draw(); } }));
+    })), note);
+  }
+
+  // How people find FORM: how far the ones from each door got. Counted by hand until the page asks.
+  const STAGES = [['came', 'Came'], ['trained', 'Trained'], ['alone', 'Without Brice'], ['paying', 'Paying']];
+  function doors() {
+    const note = h('p', { className: 'note', role: 'status' });
+    return section('doors', 'How people find FORM',
+      h('ul', { className: 'doors' }, h('li', { className: 'heads', ariaHidden: 'true' }, h('span'), STAGES.map(([, t]) => h('span', { textContent: t }))),
+        board.doors.map((d) => {
+          const on = adding === `door-${d.key}`, li = h('li', { className: d.came ? '' : 'none' });
+          const b = h('button', { type: 'button', onclick: () => { adding = on ? null : `door-${d.key}`; draw(); } }, h('span', { textContent: d.name }), STAGES.map(([k, t]) => h('span', { className: d[k] ? 'n' : 'n zero', textContent: d[k], ariaLabel: `${t}: ${d[k]}` })));
+          b.setAttribute('aria-expanded', on); li.append(b);
+          if (on) {
+            const f = STAGES.map(([k, t]) => { const i = h('input', { type: 'number', min: 0, step: 1, value: d[k] }); i.setAttribute('aria-label', t); return [k, t, i]; });
+            li.append(h('div', { className: 'four' }, f.map(([, t, i]) => h('label', {}, h('span', { textContent: t }), i))), h('div', { className: 'actions' }, h('button', { type: 'button', className: 'primary', textContent: 'Save', onclick: () => {
+              const v = Object.fromEntries(f.map(([k, , i]) => [k, Number(i.value || 0)]));
+              if (v.trained > v.came || v.alone > v.trained || v.paying > v.came) { note.textContent = 'Nobody can train or pay before they came. Check the numbers.'; return; }
+              busy(async () => { await api.door(d.key, v); adding = null; }, note); } })));
+          }
+          return li; })), note, h('p', { className: 'soft', textContent: '“Came” means they opened the app. No names here.' }));
+  }
+
+  // Worth a conversation: nothing here is a plan until it goes on the road.
+  function maybes() {
+    const note = h('p', { className: 'note', role: 'status' }), title = h('input', { type: 'text', maxLength: 160, placeholder: 'Who, or what kind of place' }), ask = h('input', { type: 'text', maxLength: 600, placeholder: 'What we’d ask them first' });
+    title.setAttribute('aria-label', 'Who, or what kind of place'); ask.setAttribute('aria-label', 'What we’d ask them first');
+    return section('maybes', 'Worth a conversation', h('ul', { className: 'asked' }, (board.maybes ?? []).map((m) => {
+      const on = adding === m.id, b = h('button', { type: 'button', className: 'question', onclick: () => { adding = on ? null : m.id; draw(); } }, h('span', { textContent: m.title }), h('span', { className: 'soft', textContent: m.look_again ? day(m.look_again, { month: 'short', day: 'numeric' }) : '' })); b.setAttribute('aria-expanded', on);
+      const li = h('li', {}, b);
+      if (on) {
+        const again = h('input', { type: 'date', value: m.look_again ?? '' }); again.setAttribute('aria-label', 'Look again'); again.onchange = () => busy(() => api.maybe(m.id, { look_again: again.value || null }), note);
+        li.append(h('div', { className: 'about' }, m.why && h('p', { textContent: m.why }), m.ask && [h('h4', { textContent: 'What we’d ask first' }), h('p', { textContent: m.ask })], h('label', { className: 'field short' }, h('span', { textContent: 'Look again' }), again),
+          h('div', { className: 'actions' }, h('button', { type: 'button', className: 'primary', textContent: 'Put it on the road', onclick: () => busy(async () => { await api.addStep({ title: m.title, why: m.why, how: m.ask, on_date: again.value && again.value >= iso(now) ? again.value : plus(iso(now), 7) }); await api.maybe(m.id, { closed: 'road' }); adding = null; view = 'soon'; allSteps = true; }, note) }), h('button', { type: 'button', className: 'quiet', textContent: 'Not for us', onclick: () => busy(async () => { await api.maybe(m.id, { closed: 'no' }); adding = null; }, note) }))));
+      }
+      return li; })), adding === 'maybe' ? h('div', { className: 'adding one' }, title, ask, h('div', { className: 'actions' }, h('button', { type: 'button', className: 'primary', textContent: 'Keep it', onclick: () => { if (!title.value.trim()) { note.textContent = 'It needs a name.'; return; } busy(async () => { await api.addMaybe({ title: title.value.trim(), ask: ask.value.trim() || null, look_again: plus(iso(now), 28) }); adding = null; }, note); } })))
+      : h('div', { className: 'actions' }, h('button', { type: 'button', className: 'quiet', textContent: 'Add one', onclick: () => { adding = 'maybe'; draw(); } })), note);
+  }
+
   const ORDER = ['week', 'what_if', 'true', 'questions'];
   function section(key, title, ...kids) {
     const first = board.members?.find((m) => m.id === board.me)?.first_section ?? 'week';
-    const head = h('header', {}, h('h2', { textContent: title }), first !== key && h('button', { type: 'button', className: 'quiet', textContent: 'Put first', onclick: () => busy(() => api.first(board.me, key)) }));
+    const head = h('header', {}, h('h2', { textContent: title }), first !== key && ORDER.includes(key) && h('button', { type: 'button', className: 'quiet', textContent: 'Put first', onclick: () => busy(() => api.first(board.me, key)) }));
     return h('section', { id: key }, head, ...kids);
   }
   function draw() {
     const at = window.scrollY, first = board.members?.find((m) => m.id === board.me)?.first_section ?? 'week';
     const make = { week: thisWeekSection, what_if: whatIf, true: truth, questions };
     redrawRoad();
-    const paper = h('div', { className: 'paper' }, [first, ...ORDER.filter((k) => k !== first)].map((k) => make[k]()), signOut && h('footer', {}, h('button', { type: 'button', className: 'quiet', textContent: 'Sign out', onclick: () => signOut() })));
-    root.replaceChildren(h('div', { className: 'night' }, h('header', { className: 'top' }, h('span', { className: 'logo', role: 'img', ariaLabel: 'FORM' }), h('span', { textContent: 'Business' })), h('h1', { textContent: 'The lines to cross' }), roadHolder), paper);
+    const paper = h('div', { className: 'paper' }, board.tries?.length > 0 && trying(), [first, ...ORDER.filter((k) => k !== first)].flatMap((k) => [make[k](), k === 'true' && board.doors?.length > 0 && doors(), k === 'questions' && board.maybes && maybes()]), signOut && h('footer', {}, h('button', { type: 'button', className: 'quiet', textContent: 'Sign out', onclick: () => signOut() })));
+    root.replaceChildren(h('div', { className: 'night' }, h('header', { className: 'top' }, h('span', { className: 'logo', role: 'img', ariaLabel: 'FORM' }), h('span', { textContent: 'Business' })), h('h1', { textContent: 'FORM’s road' }), roadHolder), paper);
     window.scrollTo(0, at);
   }
   draw();

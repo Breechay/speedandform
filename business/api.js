@@ -12,6 +12,13 @@ export const api = {
     return done(supabase.from('business_guesses').insert({ week_of, guess }));
   },
   line: (key, fields) => done(supabase.from('business_lines').update(fields).eq('key', key)),
+  addStep: (row) => done(supabase.from('business_steps').insert(row)),
+  step: (id, fields) => done(supabase.from('business_steps').update(fields).eq('id', id)),
+  note: (step_id, body) => done(supabase.from('business_step_notes').insert({ step_id, body })),
+  door: (key, fields) => done(supabase.from('business_doors').update(fields).eq('key', key)),
+  addMaybe: (row) => done(supabase.from('business_maybes').insert(row)),
+  maybe: (id, fields) => done(supabase.from('business_maybes').update(fields).eq('id', id)),
+  count: (key, have) => done(supabase.from('business_tries').update({ have }).eq('key', key)),
   money: (row) => done(supabase.from('business_money').insert(row)),
   moneyChange: (id, fields) => done(supabase.from('business_money').update(fields).eq('id', id)),
   saveCase: (name, assumptions) => done(supabase.from('business_cases').insert({ name, assumptions })),
