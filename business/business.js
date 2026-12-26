@@ -268,17 +268,53 @@ export async function open(root, api, { signOut, now = new Date() } = {}) {
     })), note);
   }
 
+  // How people find FORM: how far the ones from each door got. Counted by hand until the page asks.
+  const STAGES = [['came', 'Came'], ['trained', 'Trained'], ['alone', 'Without Brice'], ['paying', 'Paying']];
+  function doors() {
+    const note = h('p', { className: 'note', role: 'status' });
+    return section('doors', 'How people find FORM',
+      h('ul', { className: 'doors' }, h('li', { className: 'heads', ariaHidden: 'true' }, h('span'), STAGES.map(([, t]) => h('span', { textContent: t }))),
+        board.doors.map((d) => {
+          const on = adding === `door-${d.key}`, li = h('li', { className: d.came ? '' : 'none' });
+          const b = h('button', { type: 'button', onclick: () => { adding = on ? null : `door-${d.key}`; draw(); } }, h('span', { textContent: d.name }), STAGES.map(([k, t]) => h('span', { className: d[k] ? 'n' : 'n zero', textContent: d[k], ariaLabel: `${t}: ${d[k]}` })));
+          b.setAttribute('aria-expanded', on); li.append(b);
+          if (on) {
+            const f = STAGES.map(([k, t]) => { const i = h('input', { type: 'number', min: 0, step: 1, value: d[k] }); i.setAttribute('aria-label', t); return [k, t, i]; });
+            li.append(h('div', { className: 'four' }, f.map(([, t, i]) => h('label', {}, h('span', { textContent: t }), i))), h('div', { className: 'actions' }, h('button', { type: 'button', className: 'primary', textContent: 'Save', onclick: () => {
+              const v = Object.fromEntries(f.map(([k, , i]) => [k, Number(i.value || 0)]));
+              if (v.trained > v.came || v.alone > v.trained || v.paying > v.came) { note.textContent = 'Nobody can train or pay before they came. Check the numbers.'; return; }
+              busy(async () => { await api.door(d.key, v); adding = null; }, note); } })));
+          }
+          return li; })), note, h('p', { className: 'soft', textContent: '“Came” means they opened the app. No names here.' }));
+  }
+
+  // Worth a conversation: nothing here is a plan until it goes on the road.
+  function maybes() {
+    const note = h('p', { className: 'note', role: 'status' }), title = h('input', { type: 'text', maxLength: 160, placeholder: 'Who, or what kind of place' }), ask = h('input', { type: 'text', maxLength: 600, placeholder: 'What we’d ask them first' });
+    title.setAttribute('aria-label', 'Who, or what kind of place'); ask.setAttribute('aria-label', 'What we’d ask them first');
+    return section('maybes', 'Worth a conversation', h('ul', { className: 'asked' }, (board.maybes ?? []).map((m) => {
+      const on = adding === m.id, b = h('button', { type: 'button', className: 'question', onclick: () => { adding = on ? null : m.id; draw(); } }, h('span', { textContent: m.title }), h('span', { className: 'soft', textContent: m.look_again ? day(m.look_again, { month: 'short', day: 'numeric' }) : '' })); b.setAttribute('aria-expanded', on);
+      const li = h('li', {}, b);
+      if (on) {
+        const again = h('input', { type: 'date', value: m.look_again ?? '' }); again.setAttribute('aria-label', 'Look again'); again.onchange = () => busy(() => api.maybe(m.id, { look_again: again.value || null }), note);
+        li.append(h('div', { className: 'about' }, m.why && h('p', { textContent: m.why }), m.ask && [h('h4', { textContent: 'What we’d ask first' }), h('p', { textContent: m.ask })], h('label', { className: 'field short' }, h('span', { textContent: 'Look again' }), again),
+          h('div', { className: 'actions' }, h('button', { type: 'button', className: 'primary', textContent: 'Put it on the road', onclick: () => busy(async () => { await api.addStep({ title: m.title, why: m.why, how: m.ask, on_date: again.value && again.value >= iso(now) ? again.value : plus(iso(now), 7) }); await api.maybe(m.id, { closed: 'road' }); adding = null; view = 'soon'; allSteps = true; }, note) }), h('button', { type: 'button', className: 'quiet', textContent: 'Not for us', onclick: () => busy(async () => { await api.maybe(m.id, { closed: 'no' }); adding = null; }, note) }))));
+      }
+      return li; })), adding === 'maybe' ? h('div', { className: 'adding one' }, title, ask, h('div', { className: 'actions' }, h('button', { type: 'button', className: 'primary', textContent: 'Keep it', onclick: () => { if (!title.value.trim()) { note.textContent = 'It needs a name.'; return; } busy(async () => { await api.addMaybe({ title: title.value.trim(), ask: ask.value.trim() || null, look_again: plus(iso(now), 28) }); adding = null; }, note); } })))
+      : h('div', { className: 'actions' }, h('button', { type: 'button', className: 'quiet', textContent: 'Add one', onclick: () => { adding = 'maybe'; draw(); } })), note);
+  }
+
   const ORDER = ['week', 'what_if', 'true', 'questions'];
   function section(key, title, ...kids) {
     const first = board.members?.find((m) => m.id === board.me)?.first_section ?? 'week';
-    const head = h('header', {}, h('h2', { textContent: title }), first !== key && key !== 'tries' && h('button', { type: 'button', className: 'quiet', textContent: 'Put first', onclick: () => busy(() => api.first(board.me, key)) }));
+    const head = h('header', {}, h('h2', { textContent: title }), first !== key && ORDER.includes(key) && h('button', { type: 'button', className: 'quiet', textContent: 'Put first', onclick: () => busy(() => api.first(board.me, key)) }));
     return h('section', { id: key }, head, ...kids);
   }
   function draw() {
     const at = window.scrollY, first = board.members?.find((m) => m.id === board.me)?.first_section ?? 'week';
     const make = { week: thisWeekSection, what_if: whatIf, true: truth, questions };
     redrawRoad();
-    const paper = h('div', { className: 'paper' }, board.tries?.length > 0 && trying(), [first, ...ORDER.filter((k) => k !== first)].map((k) => make[k]()), signOut && h('footer', {}, h('button', { type: 'button', className: 'quiet', textContent: 'Sign out', onclick: () => signOut() })));
+    const paper = h('div', { className: 'paper' }, board.tries?.length > 0 && trying(), [first, ...ORDER.filter((k) => k !== first)].flatMap((k) => [make[k](), k === 'true' && board.doors?.length > 0 && doors(), k === 'questions' && board.maybes && maybes()]), signOut && h('footer', {}, h('button', { type: 'button', className: 'quiet', textContent: 'Sign out', onclick: () => signOut() })));
     root.replaceChildren(h('div', { className: 'night' }, h('header', { className: 'top' }, h('span', { className: 'logo', role: 'img', ariaLabel: 'FORM' }), h('span', { textContent: 'Business' })), h('h1', { textContent: 'FORM’s road' }), roadHolder), paper);
     window.scrollTo(0, at);
   }
