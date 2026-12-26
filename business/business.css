@@ -60,3 +60,12 @@ footer{padding-top:10px}.door{min-height:100vh;display:grid;align-content:center
  .night{position:sticky;top:0;height:100vh;overflow:auto;padding:30px 40px 0 48px;scrollbar-width:thin;scrollbar-color:#2c4a68 transparent}.night h1{font-size:36px;margin:40px 0 20px}
  .paper{margin:26px 0 0;border-radius:30px 0 0 0;padding:22px 64px 60px 60px}.paper section{max-width:700px}}
 @media(prefers-reduced-motion:no-preference){.detail{animation:in .35s ease}@keyframes in{from{opacity:0;transform:translateY(-6px)}}}
+/* On paper, all of it (Brice, Dec 25, 19:02). One sheet: the road and the pages beside it share the same ground. Flat marks, no glow. */
+body,.night{background:var(--paper);color:var(--ink)}.night{padding-bottom:40px}.top{color:var(--soft)}.logo{background:var(--ink)}
+.bed{stroke:#dcd8cc}.done{stroke:var(--blue)}.dot{fill:var(--paper);stroke:#8b98a3}.dot.next{fill:var(--paper);stroke:var(--blue)}.dot.crossed{fill:var(--paper);stroke:var(--paper)}.face{stroke:var(--paper)}
+.stop{color:var(--soft)}.when,.detail h4,.how li:before{color:var(--blue)}.next .stop,.open .stop,.crossed .stop,.goal .stop,.here,.detail .why,.detail .said b{color:var(--ink)!important}.detail,.was{color:var(--soft)}.detail{color:#3a4855}
+.distance button,.night .quiet,.pair select,.pair input,.writes textarea,.writes input,.crossing input{background:var(--fill);color:var(--ink);color-scheme:light}.night .distance [aria-pressed=true]{background:var(--ink)!important;color:#fff}.white{background:var(--ink);color:#fff}
+.writes textarea::placeholder,.writes input::placeholder{color:#6b7883}.night .note{color:var(--blue)}
+.paper{margin-top:0;border-radius:0;padding-top:0}.paper section:first-child{border-top:1px solid var(--rule)}
+.door,.closed{color:var(--ink)}.door input{background:var(--fill);color:var(--ink);color-scheme:light}.door input::placeholder{color:#6b7883}.door .primary{background:var(--ink);color:#fff}.door .quiet{background:var(--fill);color:var(--ink)}.door .note,.closed a{color:var(--blue)}
+@media(min-width:1040px){.night{scrollbar-color:#cfc9ba transparent}.paper{margin:0;border-radius:0;padding-top:66px}.paper section:first-child{border-top:0}}
