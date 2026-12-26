@@ -23,7 +23,7 @@ async function door() {
 }
 
 (async () => {
-  if (app) { document.documentElement.classList.add('in-app'); await open(root, api); return; }
+  if (app) { document.documentElement.classList.add('in-app'); await open(root, api, { inApp: true }); return; }
   const access = await getAccessContext();
   if (access.session) await open(root, api, { signOut }); else await door();
 })().catch((error) => { root.textContent = authErrorMessage(error); });
