@@ -1,4 +1,4 @@
-import { project, membersFor, score, calls } from './model.mjs';
+import { project, memberHours, coversFrom, score, calls } from './model.mjs';
 
 // Names, guesses and questions are people's words: they are always written as text, never as markup.
 const h = (tag, props = {}, ...kids) => {
@@ -20,6 +20,7 @@ const plus = (d, n) => { const x = new Date(`${d}T12:00:00`); x.setDate(x.getDat
 const FIELDS = [
   ['starts', 'People who start, first month', 'n', 0, 300, 5], ['growth', 'Growth each month', '%', 0, .3, .01], ['convert', 'Starts who become members', '%', 0, .25, .01],
   ['keep_first', 'Members who pay a second month', '%', .2, .95, .01], ['keep_later', 'Kept each month after that', '%', .6, .99, .01], ['price_month', 'Price a month', '$', 0, 50, 1],
+  ['member_minutes', 'Minutes with each member, each week', 'n', 0, 30, 1],
   ['price_year', 'Price a year', '$'], ['yearly_share', 'New members who choose the year', '%'], ['renew_year', 'Yearly members who renew', '%'], ['store_fee', 'App store keeps', '%'],
   ['look_price', 'Price of a coach’s look', '$'], ['look_share', 'Members who buy a look each month', '%'], ['look_hours', 'Hours for each look', 'n'],
   ['block_price', 'Price of an 8-week block', '$'], ['clients', 'Coaching clients at one time', 'n'], ['client_hours', 'Hours for each client, each week', 'n'],
@@ -176,40 +177,42 @@ export async function open(root, api, { signOut, now = new Date() } = {}) {
   }
 
   function whatIf() {
-    const cases = board.cases ?? []; if (!cases.length) return section('what_if', 'What if', h('p', { textContent: 'No assumptions saved yet.' }));
+    const cases = [...(board.cases ?? [])].sort((x, y) => project(x.assumptions).at(-1).members - project(y.assumptions).at(-1).members); if (!cases.length) return section('what_if', 'What if', h('p', { textContent: 'No assumptions saved yet.' }));
     draft ??= { from: (cases.find((c) => c.name === 'Middle') ?? cases[0]).name };
     draft.a ??= { ...cases.find((c) => c.name === draft.from).assumptions };
     const saved = cases.find((c) => c.name === draft.from).assumptions;
-    const changed = () => FIELDS.some(([k]) => draft.a[k] !== saved[k]);
+    const changed = () => FIELDS.some(([k]) => (draft.a[k] ?? 0) !== (saved[k] ?? 0));
     const say = h('div', { className: 'say' }), chart = h('div', { className: 'chart' }), note = h('p', { className: 'note', role: 'status' });
     const name = h('input', { type: 'text', maxLength: 40, placeholder: 'Name it' }); name.setAttribute('aria-label', 'Name for these assumptions');
     const keep = h('div', { className: 'actions' }, name, h('button', { type: 'button', className: 'quiet', textContent: 'Save as a new case', onclick: () => {
       const n = name.value.trim(); if (!n) { note.textContent = 'Give it a name first.'; return; }
       busy(async () => { await api.saveCase(n, draft.a); draft = { from: n }; }, note); } }));
     const tell = () => {
-      const p = project(draft.a), end = p.at(-1), app = p.findIndex((r) => r.app >= 0), need = membersFor(draft.a);
-      say.replaceChildren(h('p', { className: 'big', textContent: `${whole.format(end.members)} members after two years.` }),
-        h('p', { textContent: `The app alone would ${end.app >= 0 ? 'leave' : 'lose'} ${cash.format(Math.abs(end.app))} that month. ${app < 0 ? 'It doesn’t cover its own costs in that time.' : `It covers its own costs from month ${app + 1}.`}` }),
-        h('p', { className: 'soft', textContent: `${need ? `${whole.format(need)} members cover the tools. ` : ''}Before tax and salaries. A guess, not a forecast.` }));
+      const p = project(draft.a), end = p.at(-1), covers = coversFrom(draft.a, p), hours = memberHours(draft.a, end.members), moved = FIELDS.filter(([k]) => (draft.a[k] ?? 0) !== (saved[k] ?? 0));
+      say.replaceChildren(...[h('p', { className: 'big', textContent: `${whole.format(end.members)} members after two years.` }),
+        h('p', { textContent: `The app alone would ${end.app >= 0 ? 'leave' : 'lose'} ${cash.format(Math.abs(end.app))} that month. ${covers ? `It covers its own costs from month ${covers.month}, at ${whole.format(covers.members)} members.` : 'It doesn’t cover its own costs in that time.'}` }),
+        h('p', { textContent: hours > 0 ? `At ${show(draft.a.member_minutes, 'n')} minutes each, that’s ${whole.format(hours)} hours a week of a person’s time.` : 'A person’s time with members isn’t counted here yet. Slide it up to see.' }),
+        moved.length > 0 && h('p', { className: 'soft', textContent: `Changed from ${draft.from}: ${moved.map(([k, label, unit]) => `${label.toLowerCase()}, ${show(draft.a[k] ?? 0, unit)} instead of ${show(saved[k] ?? 0, unit)}`).join('; ')}.` }),
+        h('p', { className: 'soft', textContent: 'Before tax and salaries. A guess, not a forecast.' })].filter(Boolean));
       chart.replaceChildren(lines(cases, draft, p)); keep.hidden = !changed();
     };
     const control = ([k, label, unit, min, max, step]) => {
-      const out = h('output', { textContent: show(draft.a[k], unit) });
+      const out = h('output', { textContent: show(draft.a[k] ?? 0, unit) });
       const range = min !== undefined;
-      const input = h('input', range ? { type: 'range', min, max: Math.max(max, draft.a[k]), step } : { type: 'number', step: 'any', min: 0 });
-      input.value = !range && unit === '%' ? +(draft.a[k] * 100).toFixed(2) : draft.a[k];
+      const input = h('input', range ? { type: 'range', min, max: Math.max(max, draft.a[k] ?? 0), step } : { type: 'number', step: 'any', min: 0 });
+      input.value = !range && unit === '%' ? +(draft.a[k] * 100).toFixed(2) : draft.a[k] ?? 0;
       input.oninput = () => { if (input.value === '') return; const v = Number(input.value); draft.a[k] = !range && unit === '%' ? v / 100 : v; out.textContent = show(draft.a[k], unit); tell(); };
       return h('label', { className: range ? 'slide' : 'number' }, h('span', { textContent: label }), out, input);
     };
     const pick = h('div', { className: 'pick', role: 'group' }, cases.map((c) => { const b = h('button', { type: 'button', textContent: c.name, onclick: () => { draft = { from: c.name }; draw(); } }); b.setAttribute('aria-pressed', c.name === draft.from); return b; }));
     pick.setAttribute('aria-label', 'Start from');
-    const more = h('details', { open: moreFields }, h('summary', { textContent: 'Every assumption' }), h('div', { className: 'numbers' }, FIELDS.slice(6).map(control))); more.ontoggle = () => { moreFields = more.open; };
+    const more = h('details', { open: moreFields }, h('summary', { textContent: 'Every assumption' }), h('div', { className: 'numbers' }, FIELDS.slice(7).map(control))); more.ontoggle = () => { moreFields = more.open; };
     tell();
-    return section('what_if', 'What if', pick, say, chart, h('div', { className: 'slides' }, FIELDS.slice(0, 6).map(control)), more, keep, door('m_in', 'Where these guesses come from'), note);
+    return section('what_if', 'What if', pick, say, chart, h('div', { className: 'slides' }, FIELDS.slice(0, 7).map(control)), more, keep, door('m_in', 'Where these guesses come from'), note);
   }
   function lines(cases, now_, mine) {
     const narrow = root.clientWidth < 640, W = narrow ? 346 : 620, H = 210, L = 4, B = 26, R = 92;
-    const all = cases.map((c) => ({ name: c.name, p: c.name === now_.from ? mine : project(c.assumptions), on: c.name === now_.from }));
+    const all = cases.map((c) => ({ name: c.name, p: c.name === now_.from ? mine : project(c.assumptions), on: c.name === now_.from, moved: c.name === now_.from && FIELDS.some(([k]) => (now_.a[k] ?? 0) !== (c.assumptions[k] ?? 0)) }));
     const shown = all.filter((l) => l.on || l.p.at(-1).members < mine.at(-1).members * 6 || all.length < 2);
     const top = Math.max(...shown.map((l) => l.p.at(-1).members), 1) * 1.08;
     const x = (m) => L + ((m - 1) / 23) * (W - L - R), y = (v) => H - B - (v / top) * (H - B - 12);
@@ -217,7 +220,7 @@ export async function open(root, api, { signOut, now = new Date() } = {}) {
     [[1, 'Month 1', 'start'], [12, '12', 'middle'], [24, '24', 'middle']].forEach(([m, t, anchor]) => { const n = s('text', { x: x(m), y: H - 7, 'text-anchor': anchor, class: 'tick' }); n.textContent = t; svg.append(n); });
     let used = [];
     shown.sort((a, b) => a.on - b.on).forEach((l) => svg.append(s('path', { d: l.p.map((r, i) => `${i ? 'L' : 'M'}${x(r.month).toFixed(1)} ${y(r.members).toFixed(1)}`).join(''), class: l.on ? 'line on' : 'line' })));
-    [...shown].sort((a, b) => b.on - a.on).forEach((l) => { let ty = y(l.p.at(-1).members) + 4; while (used.some((u) => Math.abs(u - ty) < 15)) ty -= 15; used.push(ty); const n = s('text', { x: x(24) + 9, y: ty, class: l.on ? 'end on' : 'end' }); n.textContent = `${l.name} ${whole.format(l.p.at(-1).members)}`; svg.append(n); });
+    [...shown].sort((a, b) => b.on - a.on).forEach((l) => { let ty = y(l.p.at(-1).members) + 4; while (used.some((u) => Math.abs(u - ty) < 15)) ty -= 15; used.push(ty); const n = s('text', { x: x(24) + 9, y: ty, class: l.on ? 'end on' : 'end' }); n.textContent = `${l.moved ? 'Yours' : l.name} ${whole.format(l.p.at(-1).members)}`; svg.append(n); });
     const off = all.filter((l) => !shown.includes(l));
     return h('div', {}, svg, off.length > 0 && h('p', { className: 'soft', textContent: off.map((l) => `${l.name} runs off the top, at ${whole.format(l.p.at(-1).members)}.`).join(' ') }));
   }

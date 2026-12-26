@@ -25,11 +25,15 @@ export function project(a, months = MONTHS) {
     total += left;
     rows.push({ month: t + 1, members, cash: paid + looks + coaching, costs, left, total,
       app: left - coaching - looks * (1 - a.store_fee),
-      hours: (a.clients * a.client_hours * 52) / 12 + members * a.look_share * a.look_hours });
+      hours: (a.clients * a.client_hours * 52) / 12 + members * a.look_share * a.look_hours + memberHours(a, members) * 52 / 12 });
   }
   return rows;
 }
 
+// Hours a week a person spends on that many members. A coach's time is the first thing that runs out.
+export const memberHours = (a, members) => (members * (a.member_minutes ?? 0)) / 60;
+// The first month with enough members to cover the costs, the same count the page quotes. Yearly payments made early don't make a month look paid for.
+export function coversFrom(a, rows) { const need = membersFor(a), at = need === null ? -1 : rows.findIndex((r) => r.members >= need); return at < 0 ? null : { month: at + 1, members: need }; }
 // What one member leaves each month, and how many it takes to cover the tools or reach an amount.
 export function perMember(a) {
   return ((1 - a.yearly_share) * a.price_month + (a.yearly_share * a.price_year) / 12) * (1 - a.store_fee) - a.serve_cost;
