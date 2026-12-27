@@ -1,4 +1,4 @@
-import * as m from './model.mjs?v=4';
+import * as m from './model.mjs?v=5';
 const h = (tag, props = {}, ...kids) => { const { cls, on, ...rest } = props; const n = Object.assign(document.createElement(tag), rest); if (cls) n.className = cls; for (const [k, f] of Object.entries(on ?? {})) n.addEventListener(k, f); n.append(...kids.filter((k) => k != null && k !== false)); return n; };
 const icon = (d) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); for (const x of d) { const p = document.createElementNS(s.namespaceURI, 'path'); p.setAttribute('d', x); s.append(p); } return s; };
 const again = ['M19 12a7 7 0 1 1-2.2-5.100', 'M19.300 4v4h-4'], pen = ['M5 19l1-4L16 5l3 3L9 18l-4 1z', 'M14 7l3 3'];
@@ -56,18 +56,26 @@ export async function open(root, api) {
     const change = async (more) => { const next = { ...body(row), ...more }; await api.change(row.id, next); row.body = next; };
     const thought = () => t.value.trim() === (body(row).thought ?? '') ? {} : { thought: t.value.trim(), thought_on: day };
     const tap = (text, what, after) => { const k = h('button', { cls: 'quiet', textContent: text, on: { click: async () => { k.disabled = true; note.textContent = ''; try { await change({ ...thought(), ...what }); after(k); } catch { k.disabled = false; note.textContent = 'Couldn’t save. Try again.'; } } } }); return k; };
-    const d = sheet(h('h2', { textContent: b.text }), h('div', { cls: 'life' }, ...m.steps(b.read).map((x) => h('p', { textContent: x }))), ...part('The other side', b.other), ...part('For FORM', b.yours), source(b),
+    const d = sheet(h('h2', { textContent: b.text }), h('div', { cls: 'life' }, ...m.steps(b.read).map((x) => h('p', { textContent: x }))), ...part('How it works', b.how), ...part('The other side', b.other), ...part('For FORM', b.yours), source(b),
       h('label', {}, 'What it makes you think', t), note,
       h('div', { cls: 'pair foot' }, h('button', { cls: 'keep', textContent: 'Done', on: { click: () => d.close() } }),
-        b.known ? tap('Bring it back', { known: '' }, () => { d.close(); draw(true); }) : tap('I know this now', { known: day }, () => { at.own = 0; d.close(); draw(true); }),
-        !b.known && (b.deeper ? h('p', { cls: 'src', textContent: 'You asked for more' }) : tap('More on this', { deeper: day }, (k) => { k.textContent = 'Asked for more'; }))));
+        b.deeper ? h('p', { cls: 'src', textContent: 'You asked for more' }) : tap('More on this', { deeper: day }, (k) => { k.textContent = 'Asked for more'; }),
+        b.used ? null : tap('I used this', { used: day }, (k) => { k.textContent = 'Kept'; })));
+    if (!b.read_on) change({ read_on: day }).catch(() => {});
     d.addEventListener('close', async () => { const w = thought(); if (w.thought === undefined) return; try { await change(w); } catch { story(row, t.value); } });
   }
+  const slider = (o, on) => { const r = h('input', { type: 'range', ...o }); const fill = () => { r.style.setProperty('--at', `${(r.value - r.min) / (r.max - r.min) * 100}%`); on(r); }; r.addEventListener('input', fill); return [r, fill]; };
   /// One idea at different sizes, moved with a finger.
   function sizes(steps) {
-    const big = h('b', { cls: 'size' }), line = h('p'), r = h('input', { type: 'range', min: 0, max: steps.length - 1, step: 1, value: Math.floor(steps.length / 2), ariaLabel: 'How many people' });
-    const set = () => { const [k, x] = steps[r.value]; big.textContent = k; line.textContent = x; r.setAttribute('aria-valuetext', `${k}. ${x}`); r.style.setProperty('--at', `${r.value / (steps.length - 1) * 100}%`); };
-    r.addEventListener('input', set); set(); return h('div', { cls: 'glass sizes' }, big, line, r);
+    const big = h('b', { cls: 'size' }), line = h('p');
+    const [r, set] = slider({ min: 0, max: steps.length - 1, step: 1, value: Math.floor(steps.length / 2), ariaLabel: 'How many people' }, (x) => { const [k, t] = steps[x.value]; big.textContent = k; line.textContent = t; x.setAttribute('aria-valuetext', `${k}. ${t}`); });
+    set(); return h('div', { cls: 'glass sizes' }, big, line, r);
+  }
+  /// The same, with more than one thing to move.
+  function play(p) {
+    const big = h('b', { cls: 'size' }), line = h('p', { role: 'status' }), at = p.move.map((v) => v.start), show = () => { [big.textContent, line.textContent] = m.plays[p.kind](at, p.price); };
+    const row = (v, i) => { const now = h('span'); const [r, set] = slider({ min: v.min, max: v.max, step: v.step, value: v.start, ariaLabel: v.name }, (x) => { at[i] = Number(x.value); now.textContent = at[i].toLocaleString('en-US') + (v.unit ?? ''); x.setAttribute('aria-valuetext', now.textContent); show(); }); set(); return h('div', { cls: 'dial' }, h('div', {}, v.name, now), r); };
+    return h('div', { cls: 'glass sizes play' }, big, line, ...p.move.map(row));
   }
 
   async function training(b, day) {
@@ -91,7 +99,7 @@ export async function open(root, api) {
     const tools = h('div', { cls: 'tools' }, all.length > 1 && h('button', { ariaLabel: 'Another one', on: { click: () => { at[slot] = i + 1; swap(slot, when, day); } } }, icon(again)), h('button', { ariaLabel: 'Change the words', on: { click: () => edit(row) } }, icon(pen)));
     const src = !b.read && source(b), read = b.read && h('button', { cls: 'quiet', textContent: 'Read it', on: { click: () => story(row) } });
     const words = h('div', { cls: 'words' }, w(h('p', { cls: 'date', textContent: b.label ?? '' })), w(h('h1', { textContent: b.text })), b.more && w(h('p', { cls: 'more', textContent: b.more })), src && w(src), read && w(read));
-    return page(slot, when, row, [words, tools, Array.isArray(b.scale) && b.scale.length > 1 && w(sizes(b.scale)), b.try && w(h('div', { cls: 'glass' }, h('small', { textContent: b.ask ?? 'Try it' }), h('p', { textContent: b.try })))], { photo: b.photo === 'yes' });
+    return page(slot, when, row, [words, tools, Array.isArray(b.scale) && b.scale.length > 1 && w(sizes(b.scale)), m.plays[b.play?.kind] && w(play(b.play)), b.try && w(h('div', { cls: 'glass' }, h('small', { textContent: b.ask ?? 'Try it' }), h('p', { textContent: b.try })))], { photo: b.photo === 'yes' });
   }
   /// A line of his own, kept under its day.
   function written(slot, when, o) {
@@ -145,7 +153,7 @@ export async function open(root, api) {
         w(h('div', { cls: 'pair' },
           life.length && h('button', { cls: 'quiet', textContent: 'Read it as a life', on: { click: () => { const d = sheet(h('h2', { textContent: b.life ?? 'What I hope is said' }), h('div', { cls: 'life' }, ...life.map((r) => h('p', { textContent: r.body.text }))), h('div', { cls: 'foot' }, h('button', { cls: 'quiet', textContent: 'Close', on: { click: () => d.close() } }))); } } }),
           when !== 'morning' && h('button', { cls: 'quiet', textContent: 'What’s next', on: { click: () => roadSheet(day) } }),
-          when === 'midday' && m.learned(rows).length > 0 && h('button', { cls: 'quiet', textContent: 'What you know', on: { click: () => { const d = sheet(h('h2', { textContent: 'What you know' }), h('ul', { cls: 'out' }, ...m.learned(rows).map((r) => h('li', {}, h('button', { on: { click: () => { d.close(); story(r); } } }, h('small', { textContent: r.body.label }), h('b', { textContent: r.body.text }), r.body.thought && h('small', { textContent: r.body.thought })))))); } } }),
+          when === 'midday' && m.opened(rows).length > 0 && h('button', { cls: 'quiet', textContent: 'Ideas so far', on: { click: () => { const d = sheet(h('h2', { textContent: 'Ideas so far' }), h('ul', { cls: 'out' }, ...m.opened(rows).map((r) => h('li', {}, h('button', { on: { click: () => { d.close(); story(r); } } }, h('small', { textContent: r.body.label }), h('b', { textContent: r.body.text }), r.body.thought && h('small', { textContent: r.body.thought })))))); } } }),
           good.length > 2 && h('button', { cls: 'quiet', textContent: 'Good days', on: { click: () => sheet(h('h2', { textContent: 'Good days' }), h('ul', { cls: 'out' }, ...good.map((r) => h('li', { cls: 'season' }, h('small', { textContent: m.dated(r.on_date) }), h('p', { textContent: r.body.text }))))) } }))))]);
     },
   };

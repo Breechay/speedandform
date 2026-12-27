@@ -15,8 +15,9 @@ export function choices(rows, slot, when, day) {
   const dated = mine.filter((r) => r.body.dated && r.on_date === day);
   const rest = mine.filter((r) => !r.body.dated).sort((a, b) => (Number(a.body.order) || 0) - (Number(b.body.order) || 0));
   const turn = rest.length ? count(day) % rest.length : 0;
-  // What he already knows is passed over without moving the others.
-  return [...dated, ...rest.slice(turn), ...rest.slice(0, turn)].filter((r) => !r.body.known);
+  // Something read on an earlier day is passed over, without moving the others, until it's brought back or there's nothing new.
+  const all = [...dated, ...rest.slice(turn), ...rest.slice(0, turn)], fresh = all.filter((r) => !r.body.read_on || r.body.read_on >= day || (r.body.back && r.body.back <= day));
+  return fresh.length ? fresh : all;
 }
 
 const stops = (rows) => rows.filter((r) => r.kind === 'ambition' && !r.body.did && !r.body.let_go && !r.body.goal);
@@ -55,5 +56,23 @@ export function span(from, to) {
 /// The seasons still ahead, the one they're in first.
 export const seasons = (arc, day) => (arc?.phases ?? []).filter((p) => p.to >= day && p.from <= p.to).map((p) => ({ name: p.name.split(' · ').join(', '), when: p.from <= day ? 'Now' : span(p.from, p.to), line: p.from <= day ? '' : p.line ?? '' }));
 export const dated = (day) => new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric' }).format(new Date(day + 'T12:00:00Z'));
-/// What he's told us he knows, or has thought something about: the newest first.
-export const learned = (rows) => rows.filter((r) => r.kind === 'words' && r.part === 'own' && !r.body.off && (r.body.known || r.body.thought)).sort((a, b) => (a.body.known || a.body.thought_on || '') < (b.body.known || b.body.thought_on || '') ? 1 : -1);
+/// The ideas he has opened, the newest first. Opening one isn't knowing it: his own words and what he used are kept beside it.
+const last = (b) => [b.read_on, b.thought_on, b.used].filter(Boolean).sort().at(-1) ?? '';
+export const opened = (rows) => rows.filter((r) => r.kind === 'words' && r.part === 'own' && !r.body.off && last(r.body)).sort((a, b) => last(a.body) < last(b.body) ? 1 : -1);
+
+/// Ideas with numbers he can move. Each answers with one figure and one line. The starting numbers live in the row.
+const say = (x) => Math.round(x).toLocaleString('en-US');
+export const plays = {
+  chain([reached, tried, stayed], price) {
+    const t = reached * tried / 100, n = t * stayed / 100;
+    return [`${say(n)} ${Math.round(n) === 1 ? 'person stays' : 'people stay'}`, `${say(t)} tried it.${price ? ` $${say(Math.round(n) * price)} a year, before costs.` : ''}`];
+  },
+  hours([people, minutes]) {
+    const h = people * minutes / 60, jobs = h / 160;
+    return [`${say(h)} hours a month`, jobs < 1 ? `${say(jobs * 100)}% of a full-time month` : `${(Math.round(jobs * 10) / 10).toLocaleString('en-US')} ${jobs < 1.05 ? 'person' : 'people'} working full time`];
+  },
+  stay([joined, left]) {
+    let n = 0; for (let i = 0; i < 24; i++) n = n * (1 - left / 100) + joined;
+    return [`${say(n)} people after two years`, !joined ? 'Nobody new, so nobody stays' : left ? `It never gets past ${say(joined * 100 / left)}` : 'Nobody leaves, so it keeps growing'];
+  },
+};

@@ -38,9 +38,18 @@ test('the training arc starts from now and says when', () => {
 test('an idea about owning what you make has its own page at midday', () => {
   assert.equal(m.pages('midday')[1], 'own'); assert.ok(!m.pages('night').includes('own')); assert.ok(!m.pages('morning').includes('own'));
 });
-test('what he knows leaves the page and is kept, newest first', () => {
-  const rows = [w('own', { text: 'a', order: '1', known: '2026-12-28' }), w('own', { text: 'b', order: '2' }), w('own', { text: 'c', order: '3', thought: 'yes', thought_on: '2026-12-30' })];
-  assert.deepEqual(m.choices(rows, 'own', 'midday', '2026-12-27').map((r) => r.body.text).sort(), ['b', 'c']); assert.deepEqual(m.learned(rows).map((r) => r.body.text), ['c', 'a']);
-  const all = ['a', 'b', 'c', 'd'].map((t, i) => w('own', { text: t, order: String(i) })), say = (d) => m.choices(all, 'own', 'midday', d)[0].body.text, before = say('2026-12-30');
-  all.find((r) => r.body.text === say('2026-12-28')).body.known = 'yes'; assert.equal(say('2026-12-30'), before);
+test('what was read earlier steps aside without moving the others, and comes back when asked', () => {
+  const all = ['a', 'b', 'c', 'd'].map((t, i) => w('own', { text: t, order: String(i) })), row = (d) => m.choices(all, 'own', 'midday', d)[0], later = row('2026-12-30').body.text, read = row('2026-12-28');
+  read.body.read_on = '2026-12-28'; assert.equal(row('2026-12-28'), read); assert.equal(row('2026-12-30').body.text, later);
+  assert.ok(!m.choices(all, 'own', 'midday', '2026-12-29').includes(read)); read.body.back = '2027-01-01'; assert.equal(row('2027-01-01'), read);
+  all.forEach((r) => { r.body.read_on = '2026-12-01'; delete r.body.back; }); assert.equal(m.choices(all, 'own', 'midday', '2026-12-29').length, 4);
+});
+test('ideas opened are kept, newest first', () => {
+  const rows = [w('own', { text: 'a', read_on: '2026-12-28' }), w('own', { text: 'b' }), w('own', { text: 'c', read_on: '2026-12-27', used: '2026-12-30' })];
+  assert.deepEqual(m.opened(rows).map((r) => r.body.text), ['c', 'a']);
+});
+test('the numbers he moves add up', () => {
+  assert.deepEqual(m.plays.chain([1000, 10, 6], 50), ['6 people stay', '100 tried it. $300 a year, before costs.']); assert.equal(m.plays.chain([100, 10, 10])[0], '1 person stays');
+  assert.deepEqual(m.plays.hours([1000, 10]), ['167 hours a month', '1 person working full time']); assert.equal(m.plays.hours([100, 30])[1], '31% of a full-time month');
+  assert.deepEqual(m.plays.stay([20, 10]), ['184 people after two years', 'It never gets past 200']); assert.equal(m.plays.stay([20, 0])[0], '480 people after two years'); assert.equal(m.plays.stay([0, 10])[1], 'Nobody new, so nobody stays');
 });
