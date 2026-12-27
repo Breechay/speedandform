@@ -5,7 +5,8 @@ export const moment = (d) => { const h = d.getHours(); return h >= 21 || h < 4 ?
 /// The night belongs to the day it closes: at 1 AM it is still yesterday's.
 export const dayOf = (d) => { const e = new Date(d); if (e.getHours() < 4) e.setDate(e.getDate() - 1); return iso(e); };
 export const count = (day) => Math.round(Date.parse(day + 'T00:00:00Z') / 864e5);
-const order = { morning: ['today', 'picture', 'part', 'why', 'think', 'learn', 'road', 'end'], midday: ['today', 'learn', 'picture', 'part', 'think', 'why', 'road', 'end'], night: ['today', 'learn', 'tomorrow', 'end'] };
+// Morning gives a direction, midday a wider view, night closes the day.
+const order = { morning: ['today', 'picture', 'part', 'why', 'road', 'end'], midday: ['today', 'learn', 'picture', 'think', 'why', 'end'], night: ['today', 'good', 'tomorrow', 'end'] };
 export const pages = (when) => order[when];
 
 /// The rows for one page, today's first if today has its own, then a different one each day.
@@ -22,10 +23,11 @@ const stops = (rows) => rows.filter((r) => r.kind === 'ambition' && !r.body.did 
 export const road = (rows) => stops(rows).filter((r) => !r.body.undated && !r.body.far).sort((a, b) => a.on_date < b.on_date ? -1 : 1);
 export const far = (rows) => stops(rows).filter((r) => r.body.undated || r.body.far).sort((a, b) => (Number(a.body.order) || 9) - (Number(b.body.order) || 9));
 
-/// Today's own words; else what the road has today; else the next thing on it.
-export function today(rows, day) {
+/// Today's own words; else, in the morning only, what the road has today or next. Later in the day nothing here asks for anything.
+export function today(rows, day, when = 'morning') {
   const said = choices(rows, 'today', 'day', day).find((r) => r.body.dated);
   if (said) return said;
+  if (when !== 'morning') return null;
   const stop = road(rows).find((r) => r.on_date === day);
   if (stop) return stop;
   return choices(rows, 'today', 'day', day)[0] ?? road(rows)[0] ?? null;
@@ -51,3 +53,4 @@ export function span(from, to) {
 }
 /// The seasons still ahead, the one they're in first.
 export const seasons = (arc, day) => (arc?.phases ?? []).filter((p) => p.to >= day && p.from <= p.to).map((p) => ({ name: p.name.split(' · ').join(', '), when: p.from <= day ? 'Now' : span(p.from, p.to), line: p.from <= day ? '' : p.line ?? '' }));
+export const dated = (day) => new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric' }).format(new Date(day + 'T12:00:00Z'));
