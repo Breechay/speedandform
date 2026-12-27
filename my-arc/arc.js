@@ -50,7 +50,7 @@ export async function open(root, api) {
   }
 
   function page(slot, when, row, kids, opt = {}) {
-    const src = opt.photo ? photo : `/arc/lands/${(when === 'night' ? night : land)[slot] ?? 'desert'}.webp`;
+    const src = opt.photo ? photo : `/my-arc/lands/${(when === 'night' ? night : land)[slot] ?? 'desert'}.webp`;
     const s = h('section', { cls: `page ${opt.photo ? 'photo slow' : when === 'night' ? 'dark' : ''} ${(body(row).text ?? '').length > 44 ? 'long' : ''}` }, h('img', { cls: 'land', src, alt: '' }), ...kids);
     s.dataset.slot = slot; see.observe(s); return s;
   }
