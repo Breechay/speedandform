@@ -90,7 +90,6 @@
 /strength-routine       /strength-routine.html      200
 /strength-activation    /strength-activation.html   200
 /strength-fixes         /strength-fixes.html        200
-/arc                    /arc.html                   200
 /athletes/:slug         /people/template.html       200!
 /athletes/:slug/        /people/template.html       200!
 

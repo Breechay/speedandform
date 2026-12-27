@@ -1,9 +1,9 @@
-import * as m from './model.mjs';
+import * as m from './model.mjs?v=2';
 const h = (tag, props = {}, ...kids) => { const { cls, on, ...rest } = props; const n = Object.assign(document.createElement(tag), rest); if (cls) n.className = cls; for (const [k, f] of Object.entries(on ?? {})) n.addEventListener(k, f); n.append(...kids.filter((k) => k != null && k !== false)); return n; };
 const icon = (d) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); for (const x of d) { const p = document.createElementNS(s.namespaceURI, 'path'); p.setAttribute('d', x); s.append(p); } return s; };
 const again = ['M19 12a7 7 0 1 1-2.2-5.100', 'M19.300 4v4h-4'], pen = ['M5 19l1-4L16 5l3 3L9 18l-4 1z', 'M14 7l3 3'];
 const photo = '/assets/home/20261001/brice-owner-1021.webp';
-const land = { today: 'desert', why: 'coast', think: 'newport', learn: 'norway', road: 'nysummer', end: 'greece' }, night = { today: 'norwayn', learn: 'miamin', tomorrow: 'norwayn', end: 'miamin' };
+const land = { today: 'desert', part: 'norway', why: 'coast', think: 'miami', learn: 'newport', road: 'nysummer', end: 'greece' }, night = { today: 'miamin', learn: 'norwayn', tomorrow: 'miamin', end: 'norwayn' };
 export function plain(root, title, more) { root.replaceChildren(h('section', { cls: 'plain' }, h('h1', { textContent: title }), h('p', { textContent: more }))); }
 
 export async function open(root, api) {
@@ -49,6 +49,13 @@ export async function open(root, api) {
       h('div', { cls: 'foot' }, !b.far && !b.undated && !b.keep && did, h('button', { cls: 'quiet', textContent: 'Close', on: { click: () => d.close() } })));
   }
 
+  async function training(b, day) {
+    b.disabled = true; let arc = null; try { arc = await api.arc(); } catch { /* said below */ } b.disabled = false;
+    const all = m.seasons(arc, day);
+    const d = sheet(h('h2', { textContent: arc?.title ?? 'Training arc' }), h('p', { textContent: all.length ? arc.line ?? '' : 'This needs a connection.' }), h('ul', { cls: 'out' }, ...all.map((s) => h('li', { cls: 'season' }, h('small', { textContent: s.when }), h('b', { textContent: s.name }), s.line && h('p', { textContent: s.line })))),
+      h('div', { cls: 'foot' }, h('button', { cls: 'quiet', textContent: 'Close', on: { click: () => d.close() } })));
+  }
+
   function page(slot, when, row, kids, opt = {}) {
     const src = opt.photo ? photo : `/my-arc/lands/${(when === 'night' ? night : land)[slot] ?? 'desert'}.webp`;
     const s = h('section', { cls: `page ${opt.photo ? 'photo slow' : when === 'night' ? 'dark' : ''} ${(body(row).text ?? '').length > 44 ? 'long' : ''}` }, h('img', { cls: 'land', src, alt: '' }), ...kids);
@@ -82,7 +89,8 @@ export async function open(root, api) {
       const near = m.road(rows), shown = near.slice(0, 4); if (!shown.length) return null; n = 0;
       const item = (r) => h('li', {}, h('button', { on: { click: () => stop(r, day) } }, h('small', { textContent: body(r).undated || body(r).far ? r.part ?? '' : m.said(r.on_date, day) }), h('b', { textContent: body(r).text })));
       const further = h('button', { cls: 'quiet', textContent: 'Further out', on: { click: () => { const d = sheet(h('h2', { textContent: 'Further out' }), h('ul', { cls: 'out' }, ...[...near.slice(4), ...m.far(rows)].map((r) => { const li = item(r); li.firstChild.addEventListener('click', () => d.close(), { capture: true }); return li; }))); } } });
-      return page('road', when, null, [h('div', { cls: 'words' }, w(h('p', { cls: 'date', textContent: '' })), w(h('h1', { textContent: 'What’s next' })), w(further)), w(h('ul', { cls: 'list' }, ...shown.map(item)))]);
+      const arc = h('button', { cls: 'quiet', textContent: 'Training arc', on: { click: () => training(arc, day) } });
+      return page('road', when, null, [h('div', { cls: 'words' }, w(h('p', { cls: 'date', textContent: '' })), w(h('h1', { textContent: 'What’s next' })), w(h('div', { cls: 'pair' }, further, arc))), w(h('ul', { cls: 'list' }, ...shown.map(item)))]);
     },
     tomorrow(when, day) {
       const kept = rows.find((r) => r.kind === 'line' && r.on_date === day); n = 0;
