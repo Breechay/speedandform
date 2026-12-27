@@ -87,3 +87,6 @@ body,.night{background:var(--paper);color:var(--ink)}.night{padding-bottom:40px}
 .night .hello{border-bottom:1px solid var(--rule);padding:14px 0 26px;margin-bottom:30px}.night .hello h2{margin:0}
 
 .steps .line{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:44px;padding:6px 0}
+
+.lab>li{padding:2px 0 22px}.lab .question{padding:14px 0 4px}.lab p{margin:0 0 8px;max-width:34em}.falls{margin:12px 0}.falls li{display:grid;grid-template-columns:8.4em 1fr 2.2em;gap:12px;align-items:center;min-height:30px}.falls .gone{display:block;height:10px;border-radius:5px;background:color-mix(in srgb,var(--blue) 12%,transparent)}.falls i{display:block;height:100%;border-radius:5px;background:var(--blue);min-width:2px}.falls b{font-weight:500;text-align:right}
+.lab .four label,.lab .four input{min-width:0;width:100%}
