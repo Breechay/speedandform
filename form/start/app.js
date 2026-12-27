@@ -8,7 +8,7 @@ const CONFIG = {
   keepUrl: 'https://pbgsjjegycacodiltbhn.supabase.co/functions/v1/form-first-week', // FORM keeps the week and gives its code. Never a health answer
   eventsUrl: 'https://pbgsjjegycacodiltbhn.supabase.co/functions/v1/form-first-week', // counts steps, never answers
   calendar: true,           // the week as a calendar file: the copy that outlives this browser
-  getForm: null,            // where the version that opens a web week is: the TestFlight link for the first ten, later the App Store
+  openWeek: false, getForm: null,            // where the version that opens a web week is: the TestFlight link for the first ten, later the App Store
   appStore: 'https://apps.apple.com/us/app/speed-form/id6761313085',
   interestUrl: 'https://pbgsjjegycacodiltbhn.supabase.co/functions/v1/form-starting-point',
 };
@@ -39,7 +39,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 
 // ---------------------------------------------------------------- state
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-const SOURCES = ['reddit', 'instagram', 'search', 'site', 'track', 'friend'];
+const SOURCES = ['reddit', 'instagram', 'search', 'site', 'track', 'friend', 'instagram_ad', 'search_ad', 'creator'];
 function source() { const f = new URLSearchParams(location.search).get('from'); return SOURCES.includes(f) ? f : 'direct'; }
 const store = {
   get() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { return null; } },
@@ -406,11 +406,14 @@ function keepPanel(state) {
 function codePanel() {
   const c = S.plan.code;
   const tf = (CONFIG.getForm || '').includes('testflight');
-  panel(`<h3>Your week is ready in FORM</h3><p>Take this code with you.</p><button class="code" data-copy aria-label="Copy your code, ${esc(c.split('').join(' '))}">${esc(c.slice(0, 3))} ${esc(c.slice(3))}</button>
-    <ol class="how"><li>${tf ? 'Tap Get FORM. Apple asks you to add TestFlight first, then FORM.' : 'Get FORM.'}</li><li>Open it. Tap \u201cSign in or join\u201d, then \u201cI have a code\u201d.</li><li>Type the code, then sign in with any email.</li></ol>
-    <div class="acts">${CONFIG.getForm ? `<a class="pill" href="${CONFIG.getForm}" data-getform>Get FORM</a>` : ''}<button class="text" data-close>Stay here</button></div>
-    <p class="hint">${phone() === 'ios' ? '' : 'FORM is on iPhone. Open this on yours, or type the code there. '}FORM keeps your week and how careful to be with it. Never why.</p>`);
+  // openWeek waits for the build that reads form://week/<code> (255). Until then they type it.
+  const tap = CONFIG.openWeek && phone() === 'ios';
+  panel(`<h3>Your week is ready in FORM</h3>${tap ? '' : '<p>Take this code with you.</p>'}${tap ? '' : codeButton(c)}
+    <ol class="how"><li>${tf ? 'Tap Get FORM. Apple asks you to add TestFlight first, then FORM.' : 'Get FORM.'}</li>${tap ? '<li>Come back here and tap Open my week.</li><li>Sign in with Apple, or any email.</li>' : '<li>Open it. Tap \u201cSign in or join\u201d, then \u201cI have a code\u201d.</li><li>Type the code, then sign in with any email.</li>'}</ol>
+    <div class="acts">${CONFIG.getForm ? `<a class="pill" href="${CONFIG.getForm}" data-getform>Get FORM</a>` : ''}${tap ? `<a class="pill soft" href="form://week/${esc(c)}">Open my week</a>` : ''}<button class="text" data-close>Stay here</button></div>
+    <p class="hint">${tap ? `If it asks for a code, yours is ${esc(c.slice(0, 3))} ${esc(c.slice(3))}. ` : phone() === 'ios' ? '' : 'FORM is on iPhone. Open this on yours, or type the code there. '}FORM keeps your week and how careful to be with it. Never why.</p>`);
 }
+const codeButton = c => `<button class="code" data-copy aria-label="Copy your code, ${esc(c.split('').join(' '))}">${esc(c.slice(0, 3))} ${esc(c.slice(3))}</button>`;
 // The week as a calendar file. Runs only, with how to do each one. No answers, nothing about health.
 function calendarFile() {
   const first = firstOf(), week = weekNow(), dates = weekDates(first, week.n);

@@ -269,7 +269,7 @@ export async function open(root, api, { signOut, now = new Date() } = {}) {
   }
 
   // How people find FORM: how far the ones from each door got. Counted by hand until the page asks.
-  const FROM = { friend: 'a friend', instagram: 'Instagram', reddit: 'Reddit', track: 'the track', search: 'search', site: 'our site', direct: 'the link alone' };
+  const FROM = { friend: 'a friend', instagram: 'Instagram', reddit: 'Reddit', track: 'the track', search: 'search', site: 'our site', direct: 'the link alone', instagram_ad: 'the Instagram ad', search_ad: 'the Google ad', creator: 'a creator' };
   const STAGES = [['came', 'Came'], ['trained', 'Trained'], ['alone', 'Without Brice'], ['paying', 'Paying']];
   function doors() {
     const note = h('p', { className: 'note', role: 'status' });
@@ -298,6 +298,31 @@ export async function open(root, api, { signOut, now = new Date() } = {}) {
       h('ul', { className: 'doors steps' }, steps.map(([t, n]) => h('li', { className: n ? '' : 'none' }, h('div', { className: 'line' }, h('span', { textContent: t }), h('span', { className: n ? 'n' : 'n zero', textContent: n }))))),
       h('p', { className: 'soft', textContent: j.joined ? `${quiet} of ${j.joined} got here without a word from Brice. He sent ${j.his_messages} ${j.his_messages === 1 ? 'message' : 'messages'}.` : `Counted by FORM from ${day(j.since)}. Places for ten, and we start with five.` }),
       j.doors.length > 0 && h('p', { className: 'soft', textContent: `Came from: ${j.doors.filter((d) => d.came).map((d) => `${FROM[d.source] ?? d.source} ${d.came}`).join(', ')}.` }));
+  }
+
+  // The growth lab: each way we try to reach strangers, kept. FORM counts what they did; we write the money and what we learned.
+  const FAR = [['came', 'Opened the page'], ['made', 'Got a week'], ['kept', 'Kept it'], ['joined', 'Joined'], ['trained', 'Trained'], ['week_two', 'Week two']];
+  function lab() {
+    const note = h('p', { className: 'note', role: 'status' }), money = (c) => (c % 100 ? cents : cash).format(c / 100);
+    return section('lab', 'Growth lab', h('ul', { className: 'lab' }, board.lab.map((x) => {
+      const key = `lab-${x.id}`, on = adding === key, over = x.ends_on && x.ends_on < iso(now);
+      const state = !x.starts_on ? (x.cap_cents ? `Not started. Up to ${money(x.cap_cents)}` : 'Not started. Free') : `${over ? 'Finished' : 'Running'}. ${x.cap_cents ? `${money(x.spent_cents)} of ${money(x.cap_cents)}` : 'Free'}`;
+      const b = h('button', { type: 'button', className: 'question', onclick: () => { adding = on ? null : key; draw(); } }, h('span', { textContent: x.title }), h('span', { className: 'soft', textContent: state })); b.setAttribute('aria-expanded', on);
+      const li = h('li', {}, b, h('p', { className: 'soft', textContent: x.learn }));
+      if (x.starts_on) {
+        const top = Math.max(x.came ?? 0, 1), each = x.spent_cents && x.joined ? `${money(Math.round(x.spent_cents / x.joined))} for each person who joined.` : '';
+        li.append(h('ul', { className: 'falls' }, FAR.map(([k, t]) => { const i = h('i'); i.style.width = `${Math.min((x[k] ?? 0) / top, 1) * 100}%`; return h('li', {}, h('span', { textContent: t }), h('span', { className: 'gone' }, i), h('b', { textContent: x[k] ?? 0 })); })));
+        if (each) li.append(h('p', { textContent: each }));
+      }
+      if (!on && x.surprised) li.append(h('p', { className: 'answer', textContent: x.surprised })); if (!on && x.changed) li.append(h('p', { className: 'answer', textContent: `Changed: ${x.changed}` }));
+      if (on) {
+        const field = (t, props, tag = 'input') => { const f = h(tag, props); return [f, h('label', { className: 'field' }, h('span', { textContent: t }), f)]; };
+        const [a, al] = field('Started', { type: 'date', value: x.starts_on ?? '' }), [z, zl] = field('Ended', { type: 'date', value: x.ends_on ?? '' }), [m, ml] = field('Spent so far, $', { type: 'number', min: 0, step: .01, value: x.spent_cents / 100 });
+        const [q, ql] = field('What surprised us', { rows: 2, maxLength: 2000, value: x.surprised }, 'textarea'), [c, cl] = field('What we changed after', { rows: 2, maxLength: 2000, value: x.changed }, 'textarea');
+        li.append(h('p', { className: 'soft', textContent: `What they see: ${x.shows}.` }), h('p', { className: 'soft', textContent: `Who: ${x.who}.` }), h('div', { className: 'four' }, al, zl, x.cap_cents > 0 && ml), ql, cl,
+          h('div', { className: 'actions' }, h('button', { type: 'button', className: 'primary', textContent: 'Save', onclick: () => busy(async () => { await api.experiment(x.id, { starts_on: a.value || null, ends_on: z.value || null, spent_cents: Math.round(Number(m.value || 0) * 100), surprised: q.value.trim(), changed: c.value.trim() }); adding = null; }, note) })));
+      }
+      return li; })), note);
   }
 
   // Worth a conversation: nothing here is a plan until it goes on the road.
@@ -391,7 +416,7 @@ export async function open(root, api, { signOut, now = new Date() } = {}) {
     const make = { week: thisWeekSection, what_if: whatIf, true: truth, questions };
     root.classList.toggle('reading', Boolean(reading)); if (reading) { root.replaceChildren(reader()); window.scrollTo(0, at); return; }
     redrawRoad();
-    const paper = h('div', { className: 'paper' }, board.tries?.length > 0 && trying(), [first, ...ORDER.filter((k) => k !== first)].flatMap((k) => [make[k](), k === 'true' && [journey(), board.doors?.length > 0 && doors()], k === 'questions' && board.maybes && maybes()]), board.thoughts !== undefined && thoughts(), board.reading?.length > 0 && shelf(), signOut && h('footer', {}, h('button', { type: 'button', className: 'quiet', textContent: 'Sign out', onclick: () => signOut() })));
+    const paper = h('div', { className: 'paper' }, board.tries?.length > 0 && trying(), [first, ...ORDER.filter((k) => k !== first)].flatMap((k) => [make[k](), k === 'true' && [journey(), board.lab?.length > 0 && lab(), board.doors?.length > 0 && doors()], k === 'questions' && board.maybes && maybes()]), board.thoughts !== undefined && thoughts(), board.reading?.length > 0 && shelf(), signOut && h('footer', {}, h('button', { type: 'button', className: 'quiet', textContent: 'Sign out', onclick: () => signOut() })));
     root.replaceChildren(h('div', { className: 'night' }, h('header', { className: 'top' }, h('span', { className: 'logo', role: 'img', ariaLabel: 'FORM' }), h('span', { textContent: 'Business' })), letter && !stops.get()[letter.book] && h('section', { className: 'hello' }, h('h2', { textContent: `${who(letter.made_by)} wrote you something` }), h('p', { textContent: 'It’s the place to start. Everything else here can wait.' }), h('button', { type: 'button', className: 'primary', textContent: 'Read his letter', onclick: () => read('letter') })), h('h1', { textContent: 'FORM’s road' }), roadHolder), paper);
     window.scrollTo(0, at);
   }

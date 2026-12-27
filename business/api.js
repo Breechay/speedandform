@@ -8,8 +8,8 @@ async function done(query) { const { data, error } = await query; if (error) thr
 export const api = {
   // The strangers' count is its own read: if it fails, the rest of the page still opens.
   board: async () => {
-    const [board, journey] = await Promise.all([done(supabase.rpc('business_board')), done(supabase.rpc('business_journey')).catch(() => null)]);
-    return board && { ...board, journey };
+    const [board, journey, lab] = await Promise.all([done(supabase.rpc('business_board')), done(supabase.rpc('business_journey')).catch(() => null), done(supabase.rpc('business_lab')).catch(() => null)]);
+    return board && { ...board, journey, lab };
   },
   week: async (week_of, fields) => {
     const changed = await done(supabase.from('business_weeks').update(fields).eq('week_of', week_of).select('week_of'));
@@ -23,6 +23,7 @@ export const api = {
   addStep: (row) => done(supabase.from('business_steps').insert(row)),
   step: (id, fields) => done(supabase.from('business_steps').update(fields).eq('id', id)),
   note: (step_id, body) => done(supabase.from('business_step_notes').insert({ step_id, body })),
+  experiment: (id, fields) => done(supabase.from('business_experiments').update(fields).eq('id', id)),
   door: (key, fields) => done(supabase.from('business_doors').update(fields).eq('key', key)),
   addMaybe: (row) => done(supabase.from('business_maybes').insert(row)),
   maybe: (id, fields) => done(supabase.from('business_maybes').update(fields).eq('id', id)),

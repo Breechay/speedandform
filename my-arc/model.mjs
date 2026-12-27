@@ -63,6 +63,11 @@ export const opened = (rows) => rows.filter((r) => r.kind === 'words' && r.part 
 /// Ideas with numbers he can move. Each answers with one figure and one line. The starting numbers live in the row.
 const say = (x) => Math.round(x).toLocaleString('en-US');
 export const plays = {
+  /// What one more person costs: a tap, how many of a hundred taps join, how many of a hundred who join pay.
+  cost([tap, join, pay], price) {
+    const each = tap / (join / 100), member = each / (pay / 100), money = (x) => `$${x < 10 ? x.toFixed(2) : say(x)}`;
+    return [`${money(each)} for each person who joins`, `${money(member)} for each member. A year of FORM would bring in ${money(price)}.`];
+  },
   chain([reached, tried, stayed], price) {
     const t = reached * tried / 100, n = t * stayed / 100;
     return [`${say(n)} ${Math.round(n) === 1 ? 'person stays' : 'people stay'}`, `${say(t)} tried it.${price ? ` $${say(Math.round(n) * price)} a year, before costs.` : ''}`];
