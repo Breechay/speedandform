@@ -5,12 +5,12 @@ export const moment = (d) => { const h = d.getHours(); return h >= 21 || h < 4 ?
 /// The night belongs to the day it closes: at 1 AM it is still yesterday's.
 export const dayOf = (d) => { const e = new Date(d); if (e.getHours() < 4) e.setDate(e.getDate() - 1); return iso(e); };
 export const count = (day) => Math.round(Date.parse(day + 'T00:00:00Z') / 864e5);
-const order = { morning: ['today', 'picture', 'why', 'think', 'learn', 'road', 'end'], midday: ['today', 'learn', 'picture', 'think', 'why', 'road', 'end'], night: ['today', 'learn', 'tomorrow', 'end'] };
+const order = { morning: ['today', 'picture', 'part', 'why', 'think', 'learn', 'road', 'end'], midday: ['today', 'learn', 'picture', 'part', 'think', 'why', 'road', 'end'], night: ['today', 'learn', 'tomorrow', 'end'] };
 export const pages = (when) => order[when];
 
 /// The rows for one page, today's first if today has its own, then a different one each day.
 export function choices(rows, slot, when, day) {
-  const mine = rows.filter((r) => r.kind === 'words' && r.part === slot && !r.body.off && (!r.body.when || r.body.when === when) && (when !== 'night' || slot === 'end' || r.body.when === 'night'));
+  const mine = rows.filter((r) => r.kind === 'words' && r.part === slot && !r.body.off && (!r.body.when || r.body.when === when) && (when !== 'night' || r.body.when === 'night'));
   const dated = mine.filter((r) => r.body.dated && r.on_date === day);
   const rest = mine.filter((r) => !r.body.dated).sort((a, b) => (Number(a.body.order) || 0) - (Number(b.body.order) || 0));
   const turn = rest.length ? count(day) % rest.length : 0;
@@ -41,3 +41,13 @@ export function said(day, now) {
   return gap < 7 ? f({ weekday: 'long' }) : f({ month: 'short', day: 'numeric' });
 }
 export const steps = (text) => (text ?? '').split('\n').map((s) => s.trim()).filter(Boolean);
+
+/// "Mar 2027": the months a season of training runs, once if they are the same.
+export function span(from, to) {
+  const f = (d) => new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'short', year: 'numeric' }).format(new Date(d + 'T12:00:00Z'));
+  const a = f(from), b = f(to);
+  if (from.endsWith('-01-01') && to.endsWith('-12-31')) return from.slice(0, 4);
+  return a === b ? a : a.slice(-4) === b.slice(-4) ? `${a.slice(0, 3)} to ${b}` : `${a} to ${b}`;
+}
+/// The seasons still ahead, the one they're in first.
+export const seasons = (arc, day) => (arc?.phases ?? []).filter((p) => p.to >= day && p.from <= p.to).map((p) => ({ name: p.name.split(' · ').join(', '), when: p.from <= day ? 'Now' : span(p.from, p.to), line: p.from <= day ? '' : p.line ?? '' }));

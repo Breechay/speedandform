@@ -1,5 +1,5 @@
-import { api, signedIn } from './api.js';
-import { open, plain } from './arc.js';
+import { api, signedIn } from './api.js?v=2';
+import { open, plain } from './arc.js?v=2';
 const root = document.getElementById('arc');
 (async () => {
   if (!(await signedIn())) { plain(root, 'Open this in FORM.', 'It’s in your coach tabs.'); return; }

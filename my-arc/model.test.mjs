@@ -29,3 +29,8 @@ test('days are said like a person says them', () => {
   assert.equal(m.said('2026-12-27', '2026-12-27'), 'Today'); assert.equal(m.said('2026-12-28', '2026-12-27'), 'Tomorrow');
   assert.equal(m.said('2026-12-31', '2026-12-27'), 'Thursday'); assert.equal(m.said('2027-01-06', '2026-12-27'), 'Jan 6'); assert.equal(m.said('2026-12-26', '2026-12-27'), 'When you can');
 });
+test('the training arc starts from now and says when', () => {
+  const arc = { phases: [{ name: 'Old', from: '2026-01-01', to: '2026-02-01' }, { name: 'Speed', from: '2026-11-30', to: '2027-01-31', line: 'x' }, { name: 'Fast · 305', from: '2027-02-01', to: '2027-03-07', line: 'y' }, { name: 'Ultra', from: '2028-01-01', to: '2028-12-31' }] };
+  assert.deepEqual(m.seasons(arc, '2026-12-27'), [{ name: 'Speed', when: 'Now', line: '' }, { name: 'Fast, 305', when: 'Feb to Mar 2027', line: 'y' }, { name: 'Ultra', when: '2028', line: '' }]);
+  assert.deepEqual(m.seasons(null, '2026-12-27'), []);
+});

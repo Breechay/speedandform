@@ -260,11 +260,6 @@
   status = 200
 
 [[redirects]]
-  from = "/arc"
-  to = "/arc.html"
-  status = 200
-
-[[redirects]]
   from = "/running-form-errors"
   to = "/running-form-errors.html"
   status = 200

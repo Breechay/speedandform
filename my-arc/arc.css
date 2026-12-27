@@ -1,25 +1,25 @@
-:root{--ink:#1c2126;--soft:#50575d;--blue:#2f6496;--paper:#f7f5f1;--ground:#0b1118;--bar:116px}
+:root{--ink:#1c2126;--soft:#50575d;--blue:#2f6496;--paper:#f7f5f1;--ground:#f7f5f1;--bar:116px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{height:100%;background:var(--ground);-webkit-text-size-adjust:100%;scroll-snap-type:y mandatory;scrollbar-width:none}html::-webkit-scrollbar{display:none}
 body{margin:0;font:400 17px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
 h1,h2,p,ol,ul{margin:0;padding:0;font-weight:400}ol,ul{list-style:none}
 button,textarea{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;text-align:left;border-radius:0}button{cursor:pointer}
 :focus-visible{outline:2px solid #7fb0dc;outline-offset:3px;border-radius:8px}
-/* A page is a sheet lying on the night. */
-.page{position:relative;height:100svh;min-height:560px;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;border-radius:34px 34px 0 0;background:var(--paper);isolation:isolate}
+/* It stands under the app's own paper header: by day one with it, by night a sheet lying on it. */
+.page{position:relative;height:100svh;min-height:560px;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:var(--paper);isolation:isolate}
 .land{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%;z-index:-1;transform:scale(1.05);transform-origin:68% 52%;transition:transform 3.2s cubic-bezier(.16,.6,.24,1)}
-.in .land{transform:none}
-.dark{color:#f3f6f9;background:#121c25}.photo{background:#0c0c0d;color:#fff}
-.photo .land{object-position:52% 22%}
+.page:not([data-slot=today],[data-slot=road]) .land{object-position:50% 45%}.in .land{transform:none}
+.dark,.photo{border-radius:34px 34px 0 0}.dark{color:#f3f6f9;background:#121c25}.photo{background:#0c0c0d;color:#fff}
+.page.photo .land{object-position:52% 22%}
 .photo:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(rgba(8,8,9,0) 34%,rgba(8,8,9,.62) 58%,rgba(8,8,9,.92) 84%)}
-.words{position:absolute;left:28px;right:28px;top:30px}
-.photo .words{top:auto;bottom:calc(var(--bar) + 26px)}
+.words{position:absolute;left:28px;right:28px;top:14px}
+.dark .words,.dark .tools,.photo .tools{top:22px}.photo .words{top:auto;bottom:calc(var(--bar) + 26px)}
 .date{font-size:16px;color:var(--soft);min-height:44px;display:flex;align-items:center}.dark .date,.photo .date{color:rgba(255,255,255,.8)}
 h1{font-size:clamp(32px,10.4vw,44px);line-height:1.06;letter-spacing:-.045em;font-weight:300;white-space:pre-line;text-wrap:balance;max-width:9.6em;margin-top:8px}
 .long h1{font-size:clamp(28px,8.6vw,36px);line-height:1.1;letter-spacing:-.04em}
 .more{margin-top:14px;font-size:17px;line-height:1.42;color:var(--soft);max-width:19em;text-wrap:pretty}.dark .more,.photo .more{color:rgba(255,255,255,.84)}
 .src{margin-top:10px;font-size:14px;color:var(--soft)}.src a{color:inherit;display:inline-flex;min-height:44px;align-items:center;text-decoration-color:rgba(80,87,93,.4);text-underline-offset:3px}.dark .src,.dark .src a{color:rgba(255,255,255,.7)}
-.tools{position:absolute;right:16px;top:30px;display:flex;z-index:2}.tools button{width:44px;height:44px;display:grid;place-items:center;opacity:.62}.tools svg{width:21px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.tools{position:absolute;right:16px;top:14px;display:flex;z-index:2}.tools button{width:44px;height:44px;display:grid;place-items:center;opacity:.62}.tools svg{width:21px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .glass{position:absolute;left:12px;right:12px;bottom:var(--bar);padding:16px 20px 17px;border-radius:26px;color:#fff;background:linear-gradient(170deg,rgba(255,255,255,.22),rgba(255,255,255,.06) 60%),rgba(28,42,54,.46);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5)}
 .glass small{display:block;font-size:14px;opacity:.86;margin-bottom:3px}.glass p{font-size:17px;line-height:1.38;text-wrap:pretty}
 button.glass{width:calc(100% - 24px)}
@@ -39,8 +39,9 @@ dialog[open]{animation:up .42s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{trans
 .in-sheet h3{font-size:15px;font-weight:500;color:var(--blue);margin:22px 0 0}.in-sheet h3+p,.in-sheet h3+ol{margin-top:5px}.in-sheet ol li+li{margin-top:7px}.in-sheet .life p+p{margin-top:16px}.in-sheet .life{margin-top:16px;line-height:1.5}
 .in-sheet label{display:block;margin-top:18px;font-size:14px;color:var(--soft)}.in-sheet textarea{display:block;width:100%;margin-top:5px;padding:13px 15px;border-radius:16px;background:#ebe7df;font-size:17px;line-height:1.4;resize:none;outline-offset:0}
 .foot{display:flex;gap:10px;align-items:center;margin-top:24px}.foot .keep{background:var(--ink);color:#fff;min-height:48px;padding:0 24px;border-radius:24px}.foot .quiet{margin:0}
-.plain{height:100svh;display:grid;align-content:center;justify-items:start;gap:8px;padding:0 28px var(--bar);color:#f3f6f9}.plain h1{margin:0}.plain p{opacity:.8}
+.plain{height:100svh;display:grid;align-content:center;justify-items:start;gap:8px;padding:0 28px var(--bar);color:var(--ink)}.plain h1{margin:0}.plain p{opacity:.8}
 @media(prefers-reduced-motion:reduce){.land{transition:none;transform:none}.w,.slow .w{transition:opacity .3s;transition-delay:0s;transform:none}dialog[open]{animation:none}html{scroll-snap-type:y proximity}}
-@media(max-height:640px){.land{object-position:50% 0}.photo .land{object-position:52% 22%}h1,.long h1{font-size:29px}.more{font-size:16px}.me,.list li:nth-child(4){display:none}.words,.tools{top:16px}}
+@media(max-height:640px){.land{object-position:50% 0}.photo .land{object-position:52% 22%}h1,.long h1{font-size:29px}.more{font-size:16px}.me,.list li:nth-child(4){display:none}.words,.tools{top:6px}}
 @media(min-width:561px){.page{max-width:460px;margin:0 auto}}
 .out{margin-top:10px}.out button{display:block;width:100%;padding:12px 0;min-height:58px}.out li+li button{box-shadow:0 -.5px #d8d3c8}.out small{display:block;font-size:14px;color:var(--soft)}.out b{font-weight:500;line-height:1.3;display:block}
+.pair{display:flex;gap:10px;flex-wrap:wrap}.season{padding:12px 0}.season+.season{box-shadow:0 -.5px #d8d3c8}.season p{margin-top:3px;font-size:16px;line-height:1.4;color:var(--soft);text-wrap:pretty}
