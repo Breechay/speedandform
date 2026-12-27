@@ -73,6 +73,7 @@ function sendChanges() {
 // Which step was reached, where they came from, and a random number for this visit. Never an answer, and never that someone was stopped.
 const VISIT = (() => { try { return Array.from(crypto.getRandomValues(new Uint8Array(12)), b => (b % 36).toString(36)).join(''); } catch { return null; } })();
 function track(name, props) {
+  if (new URLSearchParams(location.search).has('walk')) return; // our own test walks are never counted
   if (!CONFIG.eventsUrl || location.hostname !== 'speedandform.com') return; // previews and tests are not people
   const body = { action: 'event', name, source: (S.plan && S.plan.source) || source(), visit: VISIT };
   if (name === 'answered') body.props = { step: props.step };

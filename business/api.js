@@ -6,7 +6,11 @@ export const app = window.webkit?.messageHandlers?.formToken ?? null;
 const supabase = app ? createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, { accessToken: () => app.postMessage('token') }) : site;
 async function done(query) { const { data, error } = await query; if (error) throw error; return data; }
 export const api = {
-  board: () => done(supabase.rpc('business_board')),
+  // The strangers' count is its own read: if it fails, the rest of the page still opens.
+  board: async () => {
+    const [board, journey] = await Promise.all([done(supabase.rpc('business_board')), done(supabase.rpc('business_journey')).catch(() => null)]);
+    return board && { ...board, journey };
+  },
   week: async (week_of, fields) => {
     const changed = await done(supabase.from('business_weeks').update(fields).eq('week_of', week_of).select('week_of'));
     if (!changed.length) await done(supabase.from('business_weeks').insert({ week_of, ...fields }));
