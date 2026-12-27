@@ -1,0 +1,43 @@
+// What shows, and when. No drawing in here. Every word comes from the rows.
+const two = (n) => String(n).padStart(2, '0');
+export const iso = (d) => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+export const moment = (d) => { const h = d.getHours(); return h >= 21 || h < 4 ? 'night' : h >= 11 ? 'midday' : 'morning'; };
+/// The night belongs to the day it closes: at 1 AM it is still yesterday's.
+export const dayOf = (d) => { const e = new Date(d); if (e.getHours() < 4) e.setDate(e.getDate() - 1); return iso(e); };
+export const count = (day) => Math.round(Date.parse(day + 'T00:00:00Z') / 864e5);
+const order = { morning: ['today', 'picture', 'why', 'think', 'learn', 'road', 'end'], midday: ['today', 'learn', 'picture', 'think', 'why', 'road', 'end'], night: ['today', 'learn', 'tomorrow', 'end'] };
+export const pages = (when) => order[when];
+
+/// The rows for one page, today's first if today has its own, then a different one each day.
+export function choices(rows, slot, when, day) {
+  const mine = rows.filter((r) => r.kind === 'words' && r.part === slot && !r.body.off && (!r.body.when || r.body.when === when) && (when !== 'night' || slot === 'end' || r.body.when === 'night'));
+  const dated = mine.filter((r) => r.body.dated && r.on_date === day);
+  const rest = mine.filter((r) => !r.body.dated).sort((a, b) => (Number(a.body.order) || 0) - (Number(b.body.order) || 0));
+  const turn = rest.length ? count(day) % rest.length : 0;
+  return [...dated, ...rest.slice(turn), ...rest.slice(0, turn)];
+}
+
+const stops = (rows) => rows.filter((r) => r.kind === 'ambition' && !r.body.did && !r.body.let_go && !r.body.goal);
+/// Still to do, the nearest first. Something from a day gone by waits quietly at the front; it is never called late.
+export const road = (rows) => stops(rows).filter((r) => !r.body.undated && !r.body.far).sort((a, b) => a.on_date < b.on_date ? -1 : 1);
+export const far = (rows) => stops(rows).filter((r) => r.body.undated || r.body.far).sort((a, b) => (Number(a.body.order) || 9) - (Number(b.body.order) || 9));
+
+/// Today's own words; else what the road has today; else the next thing on it.
+export function today(rows, day) {
+  const said = choices(rows, 'today', 'day', day).find((r) => r.body.dated);
+  if (said) return said;
+  const stop = road(rows).find((r) => r.on_date === day);
+  if (stop) return stop;
+  return choices(rows, 'today', 'day', day)[0] ?? road(rows)[0] ?? null;
+}
+
+export function said(day, now) {
+  const gap = count(day) - count(now);
+  if (gap < 0) return 'When you can';
+  if (gap === 0) return 'Today';
+  if (gap === 1) return 'Tomorrow';
+  const d = new Date(day + 'T12:00:00Z');
+  const f = (o) => new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', ...o }).format(d);
+  return gap < 7 ? f({ weekday: 'long' }) : f({ month: 'short', day: 'numeric' });
+}
+export const steps = (text) => (text ?? '').split('\n').map((s) => s.trim()).filter(Boolean);
