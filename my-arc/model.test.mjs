@@ -35,3 +35,12 @@ test('the training arc starts from now and says when', () => {
   assert.deepEqual(m.seasons(arc, '2026-12-27'), [{ name: 'Speed', when: 'Now', line: '' }, { name: 'Fast, 305', when: 'Feb to Mar 2027', line: 'y' }, { name: 'Ultra', when: '2028', line: '' }]);
   assert.deepEqual(m.seasons(null, '2026-12-27'), []);
 });
+test('an idea about owning what you make has its own page at midday', () => {
+  assert.equal(m.pages('midday')[1], 'own'); assert.ok(!m.pages('night').includes('own')); assert.ok(!m.pages('morning').includes('own'));
+});
+test('what he knows leaves the page and is kept, newest first', () => {
+  const rows = [w('own', { text: 'a', order: '1', known: '2026-12-28' }), w('own', { text: 'b', order: '2' }), w('own', { text: 'c', order: '3', thought: 'yes', thought_on: '2026-12-30' })];
+  assert.deepEqual(m.choices(rows, 'own', 'midday', '2026-12-27').map((r) => r.body.text).sort(), ['b', 'c']); assert.deepEqual(m.learned(rows).map((r) => r.body.text), ['c', 'a']);
+  const all = ['a', 'b', 'c', 'd'].map((t, i) => w('own', { text: t, order: String(i) })), say = (d) => m.choices(all, 'own', 'midday', d)[0].body.text, before = say('2026-12-30');
+  all.find((r) => r.body.text === say('2026-12-28')).body.known = 'yes'; assert.equal(say('2026-12-30'), before);
+});

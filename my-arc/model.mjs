@@ -6,7 +6,7 @@ export const moment = (d) => { const h = d.getHours(); return h >= 21 || h < 4 ?
 export const dayOf = (d) => { const e = new Date(d); if (e.getHours() < 4) e.setDate(e.getDate() - 1); return iso(e); };
 export const count = (day) => Math.round(Date.parse(day + 'T00:00:00Z') / 864e5);
 // Morning gives a direction, midday a wider view, night closes the day.
-const order = { morning: ['today', 'picture', 'part', 'why', 'road', 'end'], midday: ['today', 'learn', 'picture', 'think', 'why', 'end'], night: ['today', 'good', 'tomorrow', 'end'] };
+const order = { morning: ['today', 'picture', 'part', 'why', 'road', 'end'], midday: ['today', 'own', 'picture', 'learn', 'think', 'end'], night: ['today', 'good', 'tomorrow', 'end'] };
 export const pages = (when) => order[when];
 
 /// The rows for one page, today's first if today has its own, then a different one each day.
@@ -15,7 +15,8 @@ export function choices(rows, slot, when, day) {
   const dated = mine.filter((r) => r.body.dated && r.on_date === day);
   const rest = mine.filter((r) => !r.body.dated).sort((a, b) => (Number(a.body.order) || 0) - (Number(b.body.order) || 0));
   const turn = rest.length ? count(day) % rest.length : 0;
-  return [...dated, ...rest.slice(turn), ...rest.slice(0, turn)];
+  // What he already knows is passed over without moving the others.
+  return [...dated, ...rest.slice(turn), ...rest.slice(0, turn)].filter((r) => !r.body.known);
 }
 
 const stops = (rows) => rows.filter((r) => r.kind === 'ambition' && !r.body.did && !r.body.let_go && !r.body.goal);
@@ -54,3 +55,5 @@ export function span(from, to) {
 /// The seasons still ahead, the one they're in first.
 export const seasons = (arc, day) => (arc?.phases ?? []).filter((p) => p.to >= day && p.from <= p.to).map((p) => ({ name: p.name.split(' · ').join(', '), when: p.from <= day ? 'Now' : span(p.from, p.to), line: p.from <= day ? '' : p.line ?? '' }));
 export const dated = (day) => new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric' }).format(new Date(day + 'T12:00:00Z'));
+/// What he's told us he knows, or has thought something about: the newest first.
+export const learned = (rows) => rows.filter((r) => r.kind === 'words' && r.part === 'own' && !r.body.off && (r.body.known || r.body.thought)).sort((a, b) => (a.body.known || a.body.thought_on || '') < (b.body.known || b.body.thought_on || '') ? 1 : -1);
