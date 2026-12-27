@@ -15,6 +15,7 @@ test('a day with its own words says them, and only that day', () => {
   const rows = [w('today', { text: 'own', dated: 'yes' }, '2026-12-27'), a('next', '2026-12-28')];
   assert.equal(m.today(rows, '2026-12-27').body.text, 'own'); assert.equal(m.today(rows, '2026-12-28').body.text, 'next');
   assert.equal(m.today(rows, '2026-12-26').body.text, 'next'); assert.equal(m.today([], '2026-12-26'), null);
+  assert.equal(m.today(rows, '2026-12-28', 'midday'), null); assert.equal(m.today(rows, '2026-12-27', 'midday').body.text, 'own');
 });
 test('night shows only what was written for the night', () => {
   const rows = [w('learn', { text: 'day' }), w('learn', { text: 'night', when: 'night' })];

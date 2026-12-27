@@ -7,7 +7,7 @@ const supabase = app ? createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, { ac
 const table = () => supabase.from('coach_life_entries');
 async function done(query) { const { data, error } = await query; if (error) throw error; return data; }
 export const api = {
-  rows: () => done(table().select('id,on_date,kind,part,body,created_at').in('kind', ['words', 'ambition', 'line']).order('on_date').limit(600)),
+  rows: () => done(table().select('id,on_date,kind,part,body,created_at').in('kind', ['words', 'ambition', 'line', 'review']).order('on_date').limit(600)),
   arc: async () => done(supabase.rpc('form_arc_v1', { p_athlete: (await done(supabase.rpc('coaching_access_identity')))?.athlete_id })),
   change: async (id, body) => { if (!(await done(table().update({ body }).eq('id', id).select('id'))).length) throw new Error('nothing changed'); },
   add: async (row) => (await done(table().insert(row).select('id,on_date,kind,part,body,created_at')))[0],
