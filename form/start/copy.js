@@ -64,7 +64,7 @@ export const feel = i => (i.kind === 'runwalk' ? 'Jog a little, walk a little.' 
 export function detail(i) {
   if (i.kind === 'runwalk') {
     return i.pattern === '1:2'
-      ? `Walk 5 min to start. Then 1 min of gentle jogging, 2 min of walking, and again. Finish with 5 min of walking. The ${num(i.amount.v)} minutes include the walking. If jogging isn't comfortable, walk the whole thing: it still counts.`
+      ? `Walk 5 min to start. Then 1 min of gentle jogging, 2 min of walking, and again. Finish with 5 min of walking. The ${num(i.amount.v)} minutes include the walking. Keep the jog as slow as you like. Slow is the point.`
       : `Walk to warm up. Use the run/walk pattern that feels comfortable, with a walk break whenever you want one. The ${num(i.amount.v)} minutes include the walking. Jog longer only when it feels easy.`;
   }
   if (i.kind === 'own') return 'Your own session. FORM counts it and keeps the days around it easy.';
@@ -84,6 +84,7 @@ export function detail(i) {
 export function why(w) {
   switch (w.code) {
     case 'cap_longest': return `No run is longer than your longest lately, ${num(w.v)} ${w.u}.`;
+    case 'space_between': return 'Your three days are in a row. Two runs give you a day between them.';
     case 'added_day': return 'The same distance as your usual week, over two days instead of one.';
     case 'third_run_later': return 'Two runs for a month. A short third joins in week five.';
     case 'patchy_month': return `You ran ${w.weeks === 1 ? 'one' : 'two'} of the last four weeks, so this starts a little under your usual.`;
@@ -234,3 +235,4 @@ export function weekNote(w) {
 }
 
 export const disclaimer = "FORM is not medical advice. If you are pregnant, recently had a baby or surgery, or manage a health condition, check with your doctor first.";
+
