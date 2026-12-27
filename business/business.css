@@ -85,3 +85,5 @@ body,.night{background:var(--paper);color:var(--ink)}.night{padding-bottom:40px}
 @media(min-width:640px){.pairs div{display:grid;grid-template-columns:170px 1fr;gap:18px}.pairs dd{margin:0}.reader{padding-top:34px}.reader h1{font-size:40px}}
 .sheet td{white-space:nowrap}.reader h1,.reader h3{text-wrap:balance}.in-app .night{padding-top:max(14px,env(safe-area-inset-top))}.in-app .night h1{margin-top:8px}
 .night .hello{border-bottom:1px solid var(--rule);padding:14px 0 26px;margin-bottom:30px}.night .hello h2{margin:0}
+
+.steps .line{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:44px;padding:6px 0}
