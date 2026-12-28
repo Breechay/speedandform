@@ -1,3 +1,4 @@
+import { independencePanel } from './independence.mjs';
 import { project, membersFor, score, calls } from './model.mjs';
 
 // Names, guesses and questions are people's words: they are always written as text, never as markup.
@@ -293,10 +294,9 @@ export async function open(root, api, { signOut, now = new Date() } = {}) {
   function journey() {
     const j = board.journey; if (!j) return null;
     const steps = [['Opened the page', j.came], ['Got a first week', j.made], ['Kept it', j.kept], ['Joined in the app', j.joined], ['Trained once', j.trained], ['Trained in week two', j.week_two]];
-    const quiet = Math.max(0, j.joined - j.heard_from_brice);
     return section('journey', 'Strangers, on their own',
       h('ul', { className: 'doors steps' }, steps.map(([t, n]) => h('li', { className: n ? '' : 'none' }, h('div', { className: 'line' }, h('span', { textContent: t }), h('span', { className: n ? 'n' : 'n zero', textContent: n }))))),
-      h('p', { className: 'soft', textContent: j.joined ? `${quiet} of ${j.joined} got here without a word from Brice. He sent ${j.his_messages} ${j.his_messages === 1 ? 'message' : 'messages'}.` : `Counted by FORM from ${day(j.since)}. Places for ten, and we start with five.` }),
+      h('p', { className: 'soft', textContent: j.joined ? `${j.heard_from_brice} of ${j.joined} heard from Brice. He sent ${j.his_messages} ${j.his_messages === 1 ? 'message' : 'messages'}.` : `Counted by FORM from ${day(j.since)}. Places for ten, and we start with five.` }),
       j.doors.length > 0 && h('p', { className: 'soft', textContent: `Came from: ${j.doors.filter((d) => d.came).map((d) => `${FROM[d.source] ?? d.source} ${d.came}`).join(', ')}.` }));
   }
 
@@ -416,7 +416,7 @@ export async function open(root, api, { signOut, now = new Date() } = {}) {
     const make = { week: thisWeekSection, what_if: whatIf, true: truth, questions };
     root.classList.toggle('reading', Boolean(reading)); if (reading) { root.replaceChildren(reader()); window.scrollTo(0, at); return; }
     redrawRoad();
-    const paper = h('div', { className: 'paper' }, board.tries?.length > 0 && trying(), [first, ...ORDER.filter((k) => k !== first)].flatMap((k) => [make[k](), k === 'true' && [journey(), board.lab?.length > 0 && lab(), board.doors?.length > 0 && doors()], k === 'questions' && board.maybes && maybes()]), board.thoughts !== undefined && thoughts(), board.reading?.length > 0 && shelf(), signOut && h('footer', {}, h('button', { type: 'button', className: 'quiet', textContent: 'Sign out', onclick: () => signOut() })));
+    const paper = h('div', { className: 'paper' }, board.tries?.length > 0 && trying(), [first, ...ORDER.filter((k) => k !== first)].flatMap((k) => [make[k](), k === 'true' && [journey(), independencePanel(h, section, board.independence), board.lab?.length > 0 && lab(), board.doors?.length > 0 && doors()], k === 'questions' && board.maybes && maybes()]), board.thoughts !== undefined && thoughts(), board.reading?.length > 0 && shelf(), signOut && h('footer', {}, h('button', { type: 'button', className: 'quiet', textContent: 'Sign out', onclick: () => signOut() })));
     root.replaceChildren(h('div', { className: 'night' }, h('header', { className: 'top' }, h('span', { className: 'logo', role: 'img', ariaLabel: 'FORM' }), h('span', { textContent: 'Business' })), letter && !stops.get()[letter.book] && h('section', { className: 'hello' }, h('h2', { textContent: `${who(letter.made_by)} wrote you something` }), h('p', { textContent: 'It’s the place to start. Everything else here can wait.' }), h('button', { type: 'button', className: 'primary', textContent: 'Read his letter', onclick: () => read('letter') })), h('h1', { textContent: 'FORM’s road' }), roadHolder), paper);
     window.scrollTo(0, at);
   }
