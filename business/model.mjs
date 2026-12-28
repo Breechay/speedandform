@@ -53,3 +53,15 @@ export function calls(rows) {
   const count = (key) => { const asked = weeks.filter((w) => typeof w[key] === 'boolean'); return { yes: asked.filter((w) => w[key]).length, of: asked.length }; };
   return { expected: count('as_expected'), good: count('good_decision'), learned: weeks.filter((w) => w.learned?.trim()).length };
 }
+
+// How it's coming together: what is ahead, by day, nearest first, and which day the eye lands on.
+// Steps that are done or dropped are left out; a step whose day has passed stays, so nothing quietly disappears.
+export function together(steps, today, days = 28) {
+  const ahead = (steps ?? []).filter((t) => !t.done_on && !t.dropped).sort((a, b) => a.on_date.localeCompare(b.on_date) || a.title.localeCompare(b.title));
+  const until = new Date(`${today}T12:00:00`); until.setDate(until.getDate() + days);
+  const last = `${until.getFullYear()}-${String(until.getMonth() + 1).padStart(2, '0')}-${String(until.getDate()).padStart(2, '0')}`;
+  const byDay = new Map(); ahead.filter((t) => t.on_date <= last).forEach((t) => byDay.set(t.on_date, [...(byDay.get(t.on_date) ?? []), t]));
+  const list = [...byDay].map(([on, items]) => ({ on, late: on < today, items }));
+  const land = list.find((d) => !d.late)?.on ?? null;
+  return { days: list, land };
+}

@@ -1,4 +1,4 @@
-import { project, membersFor, score, calls } from './model.mjs';
+import { project, membersFor, score, calls, together } from './model.mjs';
 
 // Names, guesses and questions are people's words: they are always written as text, never as markup.
 const h = (tag, props = {}, ...kids) => {
@@ -325,6 +325,21 @@ export async function open(root, api, { signOut, now = new Date() } = {}) {
       return li; })), note);
   }
 
+  // How it's coming together: the next four weeks of the road by day, then each way of reaching strangers and where it stands.
+  // It reads what the page already holds. Whose step it is shows in blue when it is the reader's own.
+  function coming() {
+    const t = together(board.steps, iso(now)), me = who(board.me);
+    if (!t.days.length && !board.lab?.length) return null;
+    const mine = (w) => w === 'Both' || (me !== 'Someone' && w === me);
+    const days = t.days.map((d) => h('li', { className: d.on === t.land ? 'land' : d.late ? 'late' : '' },
+      h('div', { className: 'when' }, h('b', { textContent: day(d.on, { month: 'short', day: 'numeric' }) }), h('span', { textContent: d.late ? 'Was due' : day(d.on, { weekday: 'short' }) })),
+      h('ul', {}, d.items.map((x) => h('li', {}, h('span', { className: mine(x.whose) ? 'whose mine' : 'whose', textContent: mine(x.whose) && x.whose !== 'Both' ? 'Yours' : x.whose }), h('p', { textContent: x.title }), d.on === t.land && x.proof && h('p', { className: 'soft', textContent: x.proof }))))));
+    const ads = (board.lab ?? []).map((x) => { const over = x.ends_on && x.ends_on < iso(now);
+      return h('li', {}, h('span', { textContent: x.title }), h('span', { className: 'soft', textContent: !x.starts_on ? 'Not started' : over ? `Finished ${day(x.ends_on, { month: 'short', day: 'numeric' })}` : `Running since ${day(x.starts_on, { month: 'short', day: 'numeric' })}` })); });
+    return section('coming', 'How it’s coming together', days.length > 0 && h('ul', { className: 'coming' }, days),
+      ads.length > 0 && h('h4', { className: 'sub', textContent: 'Reaching strangers' }), ads.length > 0 && h('ul', { className: 'ads' }, ads));
+  }
+
   // Worth a conversation: nothing here is a plan until it goes on the road.
   function maybes() {
     const note = h('p', { className: 'note', role: 'status' }), title = h('input', { type: 'text', maxLength: 160, placeholder: 'Who, or what kind of place' }), ask = h('input', { type: 'text', maxLength: 600, placeholder: 'What we’d ask them first' });
@@ -416,7 +431,7 @@ export async function open(root, api, { signOut, now = new Date() } = {}) {
     const make = { week: thisWeekSection, what_if: whatIf, true: truth, questions };
     root.classList.toggle('reading', Boolean(reading)); if (reading) { root.replaceChildren(reader()); window.scrollTo(0, at); return; }
     redrawRoad();
-    const paper = h('div', { className: 'paper' }, board.tries?.length > 0 && trying(), [first, ...ORDER.filter((k) => k !== first)].flatMap((k) => [make[k](), k === 'true' && [journey(), board.lab?.length > 0 && lab(), board.doors?.length > 0 && doors()], k === 'questions' && board.maybes && maybes()]), board.thoughts !== undefined && thoughts(), board.reading?.length > 0 && shelf(), signOut && h('footer', {}, h('button', { type: 'button', className: 'quiet', textContent: 'Sign out', onclick: () => signOut() })));
+    const paper = h('div', { className: 'paper' }, coming(), board.tries?.length > 0 && trying(), [first, ...ORDER.filter((k) => k !== first)].flatMap((k) => [make[k](), k === 'true' && [journey(), board.lab?.length > 0 && lab(), board.doors?.length > 0 && doors()], k === 'questions' && board.maybes && maybes()]), board.thoughts !== undefined && thoughts(), board.reading?.length > 0 && shelf(), signOut && h('footer', {}, h('button', { type: 'button', className: 'quiet', textContent: 'Sign out', onclick: () => signOut() })));
     root.replaceChildren(h('div', { className: 'night' }, h('header', { className: 'top' }, h('span', { className: 'logo', role: 'img', ariaLabel: 'FORM' }), h('span', { textContent: 'Business' })), letter && !stops.get()[letter.book] && h('section', { className: 'hello' }, h('h2', { textContent: `${who(letter.made_by)} wrote you something` }), h('p', { textContent: 'It’s the place to start. Everything else here can wait.' }), h('button', { type: 'button', className: 'primary', textContent: 'Read his letter', onclick: () => read('letter') })), h('h1', { textContent: 'FORM’s road' }), roadHolder), paper);
     window.scrollTo(0, at);
   }
