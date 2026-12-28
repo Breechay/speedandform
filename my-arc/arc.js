@@ -109,7 +109,13 @@ export async function open(root, api) {
       const text = t.value.trim(); if (text.length < 2) return; keep.disabled = true; note.textContent = '';
       try { if (held) { await api.change(held.id, { ...held.body, text }); held.body.text = text; } else { held = await api.add(o.row(text)); rows.push(held); } note.textContent = o.said; t.blur(); } catch { note.textContent = 'Couldn’t save. Your words are still here.'; } keep.disabled = false;
     } } });
-    return page(slot, when, null, [h('div', { cls: 'words' }, w(h('p', { cls: 'date', textContent: o.label })), w(h('h1', { textContent: o.title })), w(h('p', { cls: 'more', textContent: o.more }))), w(h('div', { cls: 'glass' }, t, h('div', { cls: 'row' }, note, keep)))]);
+    // While he writes, the entry and Keep come up under the title, the land recedes and everything else steps aside.
+    // Keep is pressed without the field losing its place, so the page doesn't move under the finger.
+    keep.addEventListener('pointerdown', (e) => e.preventDefault());
+    const s = page(slot, when, null, [h('div', { cls: 'words' }, w(h('p', { cls: 'date', textContent: o.label })), w(h('h1', { textContent: o.title })), w(h('p', { cls: 'more', textContent: o.more }))), w(h('div', { cls: 'glass entry' }, t, h('div', { cls: 'row' }, note, keep)))]);
+    t.addEventListener('focus', () => { s.classList.add('writing'); document.documentElement.classList.add('writing'); window.webkit?.messageHandlers?.formWriting?.postMessage('on'); });
+    t.addEventListener('blur', () => { s.classList.remove('writing'); document.documentElement.classList.remove('writing'); window.webkit?.messageHandlers?.formWriting?.postMessage('off'); });
+    return s;
   }
   function swap(slot, when, day) { const old = root.querySelector(`[data-slot="${slot}"]`), next = said(slot, when, day); old.replaceWith(next); next.classList.add('in'); if (!matchMedia('(prefers-reduced-motion:reduce)').matches) { next.classList.remove('in'); requestAnimationFrame(() => requestAnimationFrame(() => next.classList.add('in'))); } }
 

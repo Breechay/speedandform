@@ -53,3 +53,8 @@ dialog[open]{animation:up .42s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{trans
 .play p{min-height:0}.dial{margin-top:8px}.dial>div{display:flex;justify-content:space-between;gap:12px;font-size:15px}.dial>div span{font-weight:500}.sizes .dial input{height:36px;margin:0}
 .play{background:linear-gradient(170deg,rgba(255,255,255,.16),rgba(255,255,255,.04) 60%),rgba(28,42,54,.62)}
 @media(max-height:680px){.page[data-slot=own]:has(.play){height:700px}}
+
+/* Writing: the land recedes, the entry comes forward under the title, and nothing else is in the way. */
+.entry{transition:bottom .5s cubic-bezier(.16,.6,.24,1),top .5s cubic-bezier(.16,.6,.24,1)}.land{transition:transform 3.2s cubic-bezier(.16,.6,.24,1),filter .6s,opacity .6s}
+.writing .land{filter:blur(6px) brightness(.62);transform:scale(1.04)}.writing .more,.writing .date{display:none}.writing .words{top:10px}.writing h1{font-size:24px}
+.writing .entry{bottom:auto;top:54px;padding:14px 18px 14px}.writing .write{min-height:72px;max-height:22svh}html.writing{scroll-snap-type:none;overflow:hidden}
