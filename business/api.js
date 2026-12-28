@@ -8,8 +8,8 @@ async function done(query) { const { data, error } = await query; if (error) thr
 export const api = {
   // The strangers' count is its own read: if it fails, the rest of the page still opens.
   board: async () => {
-    const [board, journey, lab] = await Promise.all([done(supabase.rpc('business_board')), done(supabase.rpc('business_journey')).catch(() => null), done(supabase.rpc('business_lab')).catch(() => null)]);
-    return board && { ...board, journey, lab };
+    const [board, journey, lab, independence] = await Promise.all([done(supabase.rpc('business_board')), done(supabase.rpc('business_journey')).catch(() => null), done(supabase.rpc('business_lab')).catch(() => null), done(supabase.rpc('business_independence')).catch(() => null)]);
+    return board && { ...board, journey, lab, independence };
   },
   week: async (week_of, fields) => {
     const changed = await done(supabase.from('business_weeks').update(fields).eq('week_of', week_of).select('week_of'));
