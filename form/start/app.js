@@ -123,9 +123,9 @@ const screens = {
       <h2>What stopped you</h2>${group('awayReason', [['life', 'Life'], ['injury', 'An injury']], 'two center')}
       ${S.private.awayReason === 'injury' ? `<h2>Has a doctor or physio cleared you to run</h2>${group('cleared', [['yes', 'Yes'], ['no', 'Not yet'], ['plan', "I'm on their plan"]], 'center')}` : ''}` : ''}
     <h2>Could you jog for 20 minutes without stopping?</h2>${group('canJog20', [['yes', 'Yes'], ['unsure', 'Not sure'], ['no', 'No']], 'center')}`, 'topped')}`,
-  days: () => `<h1 tabindex="-1">Which days can you run?</h1><p class="sub">Tap your days. Tap the best one twice for your long run.</p>${standing('day')}`,
+  days: () => `<h1 tabindex="-1">Which days can you run?</h1><p class="sub">Tap your days. Tap one twice for your longest.</p>${standing('day')}`,
   lifts: () => { const any = S.a.liftDays.length > 0, legs = S.lastLift === 'legs' || (!S.lastLift && S.a.legDays.length > 0);
-    return `<h1 tabindex="-1">Do you lift?</h1><p class="sub">Once for lifting, twice for legs, three times for a class.</p>
+    return `<h1 tabindex="-1">Do you lift?</h1><p class="sub">Tap the days you lift. Tap again for legs, again for a class.</p>
     <div class="figure ${any ? 'lit' : ''}"><img src="./art/lift.webp" alt="" class="${legs ? '' : 'show'}"><img src="./art/legs.webp" alt="" class="${legs ? 'show' : ''}"></div>${standing('lift')}`; },
   race: () => {
     const km = S.a.unit === 'km', list = [['', 'None', 0], ['5k', '5K', km ? 5 : 3.1], ['10k', '10K', km ? 10 : 6.2], ['half', 'Half', km ? 21.1 : 13.1], ['marathon', 'Full', km ? 42.2 : 26.2]];
@@ -405,7 +405,8 @@ function openRun(day) {
   const week = weekNow(), item = week.days.find(d => d.day === day).items.find(i => i.kind === 'run' || i.kind === 'runwalk' || i.kind === 'own');
   const first = firstOf(), done = (S.plan.done[week.n] || {})[day];
   const dates = weekDates(first, week.n), reached = !dates || dates[DAYS.indexOf(day)] <= today();
-  panel(`<h3>${esc(C.title(item))}</h3><p>${esc(C.detail(item))}</p>
+  const steps = C.steps(item);
+  panel(`<h3>${esc(C.title(item))}</h3>${steps ? `<ul class="steps">${steps.map(s => `<li>${esc(s)}</li>`).join('')}</ul><p>${esc(C.walkIt)}</p>` : `<p>${esc(C.detail(item))}</p>`}
     <div class="acts">${S.plan.kept && reached && !done ? `<button class="pill" data-done="${day}">I did it</button>` : ''}${!done ? `<button class="pill soft" data-move="${day}">Move it</button>` : ''}
     ${!done && first.ownWorkout && item.kind === 'run' && item.role === 'easy' ? `<button class="text" data-own="${day}">Make it my own workout</button>` : ''}
     ${!done ? `<button class="text" data-leave="${day}">Leave it out</button>` : ''}<button class="text" data-close>Close</button></div>`);
@@ -431,14 +432,14 @@ async function codePanel() {
   const c = S.plan.code;
   if (IN_APP) return panel(`<h3>Your week is ready</h3>
     <div class="acts"><a class="pill" href="form://week/${esc(c)}">Open my week</a><button class="text" data-close>Look at it first</button></div>
-    <p class="hint">Next you sign in with Apple, or any email. FORM keeps your week and how careful to be with it. Never why.</p>`);
+    <p class="hint">Next you sign in with Apple, or any email. We keep your week, never your health answers.</p>`);
   const tf = (CONFIG.getForm || '').includes('testflight');
   // openWeek waits for the build that reads form://week/<code> (255). Until then they type it.
   const tap = CONFIG.openWeek && phone() === 'ios';
   panel(`<h3>Your week is ready in FORM</h3>${tap ? '' : '<p>Take this code with you.</p>'}${tap ? '' : codeButton(c)}
     <ol class="how"><li>${tf ? 'Tap Get FORM. Apple asks you to add TestFlight first, then FORM.' : 'Get FORM.'}</li>${tap ? '<li>Come back here and tap Open my week.</li><li>Sign in with Apple, or any email.</li>' : '<li>Open it. Tap \u201cSign in or join\u201d, then \u201cI have a code\u201d.</li><li>Type the code, then sign in with any email.</li>'}</ol>
     <div class="acts">${CONFIG.getForm ? `<a class="pill" href="${CONFIG.getForm}" data-getform>Get FORM</a>` : ''}${tap ? `<a class="pill soft" href="form://week/${esc(c)}">Open my week</a>` : ''}<button class="text" data-close>Stay here</button></div>
-    <p class="hint">${tap ? `If it asks for a code, yours is ${esc(c.slice(0, 3))} ${esc(c.slice(3))}. ` : phone() === 'ios' ? '' : 'FORM is on iPhone. Open this on yours, or type the code there. '}FORM keeps your week and how careful to be with it. Never why.</p>`);
+    <p class="hint">${tap ? `If it asks for a code, yours is ${esc(c.slice(0, 3))} ${esc(c.slice(3))}. ` : phone() === 'ios' ? '' : 'FORM is on iPhone. Open this on yours, or type the code there. '}We keep your week, never your health answers.</p>`);
 }
 const codeButton = c => `<button class="code" data-copy aria-label="Copy your code, ${esc(c.split('').join(' '))}">${esc(c.slice(0, 3))} ${esc(c.slice(3))}</button>`;
 // The week as a calendar file. Runs only, with how to do each one. No answers, nothing about health.

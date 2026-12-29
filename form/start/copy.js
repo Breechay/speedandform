@@ -61,10 +61,15 @@ export const reach = (v, u, race) => `Your long run grows to ${num(v)} ${u === '
 export const feel = i => (i.kind === 'runwalk' ? 'Jog a little, walk a little.' : i.kind === 'own' ? 'Your own session.' : i.role === 'long' ? 'Easy all the way. Walk when you need to.' : 'Easy enough to talk the whole way.');
 
 // ---- how to do it. Shown when a row is opened, and always in the first two weeks.
+// A run/walk as three short lines. The count is the one the bars draw: a jog every three minutes between the two walks.
+const times = n => (n === 1 ? 'Once' : `${SMALL[n] ? SMALL[n][0].toUpperCase() + SMALL[n].slice(1) : n} times`);
+export const steps = i => (i.kind === 'runwalk' && i.pattern === '1:2'
+  ? ['Walk 5 minutes', `${times(Math.ceil((i.amount.v - 10) / 3))}: jog 1 minute, walk 2`, 'Walk 5 minutes'] : null);
+export const walkIt = "If jogging isn't comfortable, walk it all. It still counts";
 export function detail(i) {
   if (i.kind === 'runwalk') {
     return i.pattern === '1:2'
-      ? `Walk 5 min to start. Then 1 min of gentle jogging, 2 min of walking, and again. Finish with 5 min of walking. The ${num(i.amount.v)} minutes include the walking. If jogging isn't comfortable, walk the whole thing: it still counts.`
+      ? `Walk 5 min. ${steps(i)[1].replace(/minute/, 'min')}. Walk 5 min. ${walkIt}.`
       : `Walk to warm up. Use the run/walk pattern that feels comfortable, with a walk break whenever you want one. The ${num(i.amount.v)} minutes include the walking. Jog longer only when it feels easy.`;
   }
   if (i.kind === 'own') return 'Your own session. FORM counts it and keeps the days around it easy.';
@@ -220,7 +225,7 @@ export function raceLine(o) {
     : `${head} That is a big gap. A shorter race that day, or a later one, would suit you better.`;
 }
 export const raceDistance = { '5k': { mi: 3.1, km: 5 }, '10k': { mi: 6.2, km: 10 }, half: { mi: 13.1, km: 21.1 }, marathon: { mi: 26.2, km: 42.2 } };
-export const teachMove = 'Slide any run along. FORM shows what each day costs.';
+export const teachMove = 'Drag a run to move it to another day';
 
 // ---- a held or changed week, in the week's header
 export function weekNote(w) {
