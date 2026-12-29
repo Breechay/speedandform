@@ -51,6 +51,7 @@ test('ideas opened are kept, newest first', () => {
 test('the numbers he moves add up', () => {
   assert.deepEqual(m.plays.cost([1, 5, 10], 99), ['$20 for each person who joins', '$200 for each member. A year of FORM would bring in $99.']); assert.equal(m.plays.cost([.5, 20, 10], 99)[0], '$2.50 for each person who joins');
   assert.deepEqual(m.plays.chain([1000, 10, 6], 50), ['6 people stay', '100 tried it. $300 a year, before costs.']); assert.equal(m.plays.chain([100, 10, 10])[0], '1 person stays');
+  assert.deepEqual(m.plays.price([99, 200], 99), ['$19,800 a year, before costs', 'Move the price, then the people']); assert.equal(m.plays.price([49, 200], 99)[1], 'At $99 it would take 99 people to bring in the same');
   assert.deepEqual(m.plays.hours([1000, 10]), ['167 hours a month', '1 person working full time']); assert.equal(m.plays.hours([100, 30])[1], '31% of a full-time month');
   assert.deepEqual(m.plays.stay([20, 10]), ['184 people after two years', 'It never gets past 200']); assert.equal(m.plays.stay([20, 0])[0], '480 people after two years'); assert.equal(m.plays.stay([0, 10])[1], 'Nobody new, so nobody stays');
 });
