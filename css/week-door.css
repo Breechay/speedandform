@@ -1,0 +1,7 @@
+/* The way from a guide to a first week. One per page, after the answer, never before it. */
+.week-door{box-sizing:border-box;max-width:680px;margin:56px auto 64px;padding:32px 24px 34px;border-radius:24px;background:#1d3b4f;color:#fff}
+.week-door h2{font-weight:500!important;margin:0 0 10px;padding:0;border:0;color:#fff;font:500 28px/1.15 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;letter-spacing:-.02em}
+.week-door p{margin:0 0 22px;max-width:30em;color:#d3e0e8;font:400 16px/1.45 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+.week-door a{display:inline-block;padding:14px 22px;border-radius:999px;background:#fff;color:#1d3b4f;font:500 16px/1.2 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;text-decoration:none}
+.week-door a:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media(max-width:728px){.week-door{margin-left:16px;margin-right:16px}}
