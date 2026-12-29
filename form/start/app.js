@@ -79,7 +79,8 @@ async function flush() {
 }
 addEventListener('online', () => { flush(); });
 // Kept on this phone, and FORM has never had it: it can be tried again whenever they come back.
-const unsent = () => !!(CONFIG.keepUrl && S.plan && S.plan.kept && (!S.plan.token || S.plan.renew));
+let keeping = false; // FORM has been asked and hasn't answered: not a failure, and not to be asked twice
+const unsent = () => !!(!keeping && CONFIG.keepUrl && S.plan && S.plan.kept && (!S.plan.token || S.plan.renew));
 // Which step was reached, where they came from, and a random number for this visit. Never an answer, and never that someone was stopped.
 const VISIT = (() => { try { return Array.from(crypto.getRandomValues(new Uint8Array(12)), b => (b % 36).toString(36)).join(''); } catch { return null; } })();
 function track(name, props) {
@@ -318,7 +319,7 @@ function weekScreen(o = {}) {
   const after = first.grows || pv.raceWeek
     ? `<h2>${rw ? 'To race day' : 'The weeks after'}</h2><p class="reach">${esc(C.reach(peak, week.unit, pv.race))}</p><div class="chart"><div class="bars" style="--gap:${season.length > 20 ? 2 : season.length > 10 ? 3 : 6}px">${bars}</div>${usualLine}</div>${pv.race ? `<p class="note">${esc(C.raceLine(pv.race))}</p>` : ''}`
     : `<h2>The weeks after</h2><p class="note">${first.profile === 'high' ? 'FORM holds your week where you have it until it has seen you run.' : S.plan.answers.hold ? 'Your week stays at this size.' : E.runsOf(week).some(q => q.strides) ? 'Your week holds at this size.' : 'Your week holds at this size, and strides arrive when it has gone well.'}</p>${first.profile === 'high' || S.plan.answers.hold ? '' : '<button class="text" data-build>Build it up instead</button>'}`;
-  const action = mv ? '' : !S.plan.kept ? `<button class="pill" data-keep>Keep this week ${I.go}</button>` : unsent() ? `<p class="note">${S.plan.token ? 'FORM still has the week from before your change.' : 'This week is only in this browser. FORM couldn\'t be reached.'}</p><button class="pill" data-retry>Try again</button>` : APP && S.plan.code && phone() !== 'android' ? `<button class="pill" data-code>Open it in FORM</button>` : CONFIG.calendar && weekDates(first, n) ? `<button class="pill" data-cal>Add to my calendar</button>` : '';
+  const action = mv ? '' : !S.plan.kept ? `<button class="pill" data-keep>Keep this week ${I.go}</button>` : unsent() ? `<p class="note">${S.plan.token ? 'FORM still has the week from before your change.' : 'This week is only in this browser. FORM couldn\'t be reached.'}</p><button class="pill" data-retry>Try again</button>` : APP && S.plan.code && phone() !== 'android' ? `<button class="pill" data-code>${IN_APP ? 'Open my week' : 'Open it in FORM'}</button>` : CONFIG.calendar && weekDates(first, n) ? `<button class="pill" data-cal>Add to my calendar</button>` : '';
   return `${head}
     ${tl}
     <div class="say" id="say">${sayHTML()}</div>
@@ -456,18 +457,23 @@ function toCalendar() {
   const a = document.createElement('a'); a.href = url; a.download = `FORM week ${weekNow().n}.ics`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 async function keep() {
+  if (keeping) return;
   S.plan.kept = true;
   const ok = save();
   if (!CONFIG.keepUrl) track('week_kept', {}); // the server counts it when it keeps the week
   if (!ok) return panel(`<h3>This browser won't save</h3><p>Private browsing is on, so the week can't be kept here. Take a screenshot, or open this page in a normal tab.</p><div class="acts"><button class="pill" data-close>Got it</button></div>`);
+  keeping = !!CONFIG.keepUrl;
   again();
   if (!CONFIG.keepUrl) return keepPanel('kept');
   keepPanel('saving');
+  let state = 'offline';
   try {
     const r = await fetch(CONFIG.keepUrl, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'keep', visit: VISIT, platform: phone(), version: S.plan.version, answers: S.plan.answers, ops: S.plan.ops, source: S.plan.source }) });
     if (!r.ok) throw new Error(String(r.status));
-    const j = await r.json(); S.plan.token = j.token; S.plan.code = j.code; delete S.plan.renew; S.plan.sent = JSON.stringify(S.plan.ops); save(); keepPanel('kept');
-  } catch { keepPanel('offline'); }
+    const j = await r.json(); S.plan.token = j.token; S.plan.code = j.code; delete S.plan.renew; S.plan.sent = JSON.stringify(S.plan.ops); save(); state = 'kept';
+  } catch { /* offline */ } finally { keeping = false; }
+  if (S.plan) again(); // the page behind the panel says what FORM answered
+  keepPanel(state);
 }
 function androidPanel(msg = '') {
   panel(`<h3>When Android is ready</h3><p>Leave an email and Brice will write once, when it is.</p><div class="num" style="margin-top:16px"><input id="aemail" type="email" autocomplete="email" placeholder="you@example.com" style="width:100%" aria-label="Email"></div><p class="hint">${esc(msg)}</p><div class="acts"><button class="pill" data-android-send>Send</button><button class="text" data-close>Not now</button></div>`);

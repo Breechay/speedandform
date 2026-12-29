@@ -19,7 +19,7 @@ with sync_playwright() as pw:
     b = pw.chromium.launch()
     class Case:
         def __init__(s):
-            s.up = True; s.sent = []; s.ctx = b.new_context(viewport=dict(width=390, height=844), device_scale_factor=2, service_workers='block', timezone_id='America/New_York', locale='en-US')
+            s.up = True; s.hold = False; s.held = []; s.sent = []; s.ctx = b.new_context(viewport=dict(width=390, height=844), device_scale_factor=2, service_workers='block', timezone_id='America/New_York', locale='en-US')
             s.p = s.ctx.new_page(); s.errs = []; s.p.on('pageerror', lambda e: s.errs.append(str(e)))
             s.ctx.route(lambda u: '127.0.0.1' not in u, s.net); s.day(28)
             s.p.goto(URL); s.p.evaluate("""async a => { const E = await import('./engine.js'); const f = E.firstWeek(a); if (!f.ok) throw new Error(f.stop);
@@ -29,7 +29,9 @@ with sync_playwright() as pw:
             try: body = json.loads(r.request.post_data)
             except Exception: body = {}
             if not s.up: return r.abort()
-            s.sent.append(body); r.fulfill(status=200, headers={'access-control-allow-origin': '*'}, content_type='application/json', body=json.dumps(dict(token='t%d' % len(s.sent), code='ABC234')))
+            s.sent.append(body)
+            reply = functools.partial(r.fulfill, status=200, headers={'access-control-allow-origin': '*'}, content_type='application/json', body=json.dumps(dict(token='t%d' % len(s.sent), code='ABC234')))
+            s.held.append(reply) if s.hold else reply()
         def day(s, d, m=12, y=2026): s.p.clock.set_fixed_time(datetime.datetime(y, m, d, 15, tzinfo=datetime.timezone.utc))
         def load(s): s.p.goto(URL); s.p.wait_for_selector('.tiles')
         def plan(s): return s.p.evaluate("JSON.parse(localStorage.getItem('form.firstweek.v1')).plan")
@@ -76,6 +78,22 @@ with sync_playwright() as pw:
     c = Case(); c.keep(); c.day(30); c.load(); ok('6 what comes next is not yesterday', c.p.get_attribute('.sheet', 'data-open') == 'Thu', c.p.get_attribute('.sheet', 'data-open')); c.shot('wed')
     c.tap('[data-open=Tue]'); ok('6 yesterday can still be logged', c.p.locator('[data-done=Tue]').count() == 1); c.close()
     c.tile('Thu'); c.p.wait_for_timeout(60); c.tile('Mon'); c.p.wait_for_timeout(60); ok('6 a run cannot move into a day gone by', c.runs() == ['Tue','Thu','Sun'], c.runs())
+    # 7: what the page says after FORM answers, without a reload
+    foot = lambda c: c.p.inner_text('.foot')
+    keeps = lambda c: [x for x in c.sent if x.get('action') == 'keep']
+    c = Case(); c.keep()
+    ok("7 a kept week never says FORM couldn't be reached", "couldn't" not in foot(c) and not c.p.locator('[data-retry]').count(), foot(c))
+    ok('7 and it can still be opened', c.p.locator('.foot [data-code]').count() == 1, foot(c)); c.shot('kept-foot')
+    c = Case(); c.hold = True; c.keep()
+    ok('7 closing before FORM answers offers no second keep', not c.p.locator('[data-retry], [data-keep]').count() and "couldn't" not in foot(c), foot(c))
+    for reply in c.held: reply()
+    c.p.wait_for_timeout(200); c.close()
+    ok('7 one keep, and the answer shows on the page', len(keeps(c)) == 1 and c.p.locator('.foot [data-code]').count() == 1, (len(keeps(c)), foot(c)))
+    c = Case(); c.p.goto(URL.replace('?walk', '?app')); c.p.wait_for_selector('.tiles'); c.keep()
+    ok('7 inside FORM, Open my week stays on the page', c.p.locator('.foot [data-code]').count() == 1 and 'Open my week' in foot(c), foot(c))
+    c = Case(); c.up = False; c.keep()
+    w = c.p.locator('.foot .note').bounding_box()['width'] if c.p.locator('.foot .note').count() else 0
+    ok('7 the note under an unsent week is a line, not a column', w > 300, w); c.shot('unsent-foot')
     ok('no page errors', not c.errs, c.errs)
     b.close()
 print('failed:', len(fails)); sys.exit(1 if fails else 0)
