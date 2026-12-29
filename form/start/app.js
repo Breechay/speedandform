@@ -13,7 +13,9 @@ const CONFIG = {
   interestUrl: 'https://pbgsjjegycacodiltbhn.supabase.co/functions/v1/form-starting-point',
 };
 // The code is shown once there is somewhere to use it, or on a test walk (?walk).
-const APP = !!CONFIG.getForm || new URLSearchParams(location.search).has('walk');
+// Opened from inside FORM (?app): the week goes straight back to it. Nothing about where to get the app.
+const IN_APP = new URLSearchParams(location.search).has('app');
+const APP = IN_APP || !!CONFIG.getForm || new URLSearchParams(location.search).has('walk');
 const KEY = 'form.firstweek.v1';
 const DAYS = E.DAYS;
 const app = document.getElementById('app');
@@ -426,6 +428,9 @@ async function codePanel() {
     if (!(await flush())) return panel('<h3>Your last change hasn\'t reached FORM</h3><p>It\'s safe here. The code would open the week from before it.</p><div class="acts"><button class="pill" data-code>Try again</button><button class="text" data-close>Not now</button></div>');
   }
   const c = S.plan.code;
+  if (IN_APP) return panel(`<h3>Your week is ready</h3>
+    <div class="acts"><a class="pill" href="form://week/${esc(c)}">Open my week</a><button class="text" data-close>Look at it first</button></div>
+    <p class="hint">Next you sign in with Apple, or any email. FORM keeps your week and how careful to be with it. Never why.</p>`);
   const tf = (CONFIG.getForm || '').includes('testflight');
   // openWeek waits for the build that reads form://week/<code> (255). Until then they type it.
   const tap = CONFIG.openWeek && phone() === 'ios';
