@@ -205,6 +205,7 @@ export function moved(toDay, notes) {
 }
 export const alsoOffer = also => `FORM would also move ${dayName(also.from)}'s run to ${dayName(also.to)}, so the week still has room in it.`;
 export const pick = "FORM's pick";
+export const askDay = (from, to) => `<h3>Is ${dayName(to)} free this week?</h3><p>You'd run two days in a row.</p><div class="acts"><button class="pill" data-sure="${to}">Yes, move it</button><button class="text" data-cancel>Keep it on ${dayName(from)}</button><button class="text" data-leave="${from}">Leave it out this week</button></div>`;
 
 // ---- the race
 export function raceLine(o) {

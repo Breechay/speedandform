@@ -65,11 +65,19 @@ function sendChanges() {
   const p = S.plan;
   if (!CONFIG.keepUrl || !p || !p.token || p.sent === JSON.stringify(p.ops)) return;
   clearTimeout(changeTimer);
-  changeTimer = setTimeout(async () => {
+  changeTimer = setTimeout(flush, 900);
+}
+const behind = () => { const p = S.plan; return !!(CONFIG.keepUrl && p && p.kept && p.token && p.sent !== JSON.stringify(p.ops)); };
+async function flush() {
+    const p = S.plan; if (!behind()) return true;
+    clearTimeout(changeTimer);
     const ops = JSON.stringify(p.ops);
     try { const r = await fetch(CONFIG.keepUrl, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'update', token: p.token, ops: p.ops }) }); if (r.ok) { p.sent = ops; store.set({ v: 1, step: S.step, a: S.a, plan: S.plan }); } } catch { /* later */ }
-  }, 900);
+    return !behind();
 }
+addEventListener('online', () => { flush(); });
+// Kept on this phone, and FORM has never had it: it can be tried again whenever they come back.
+const unsent = () => !!(CONFIG.keepUrl && S.plan && S.plan.kept && (!S.plan.token || S.plan.renew));
 // Which step was reached, where they came from, and a random number for this visit. Never an answer, and never that someone was stopped.
 const VISIT = (() => { try { return Array.from(crypto.getRandomValues(new Uint8Array(12)), b => (b % 36).toString(36)).join(''); } catch { return null; } })();
 function track(name, props) {
@@ -234,12 +242,21 @@ const NOTE_ORDER = ['long_after_legs', 'after_legs', 'back_to_back_new', 'back_t
 const SHORT = { long_after_legs: 'After legs', after_legs: 'After legs', back_to_back_new: 'Back to back', back_to_back: 'Back to back', not_your_day: 'Not your day', run_first: 'Run first', class_day: 'Class day', day_before_long: 'Before long', clear: 'Clear', taken: '', past: '' };
 const worst = notes => NOTE_ORDER.find(n => notes.includes(n)) || notes[0];
 
+// a day they never gave, or one beside another run, is never FORM's pick
+const clean = o => !o.notes.some(x => x === 'not_your_day' || x.startsWith('back_to_back'));
+// the days a run can go to now: a day already gone is not one of them
+function optsFor(day) {
+  const dates = weekDates(firstOf(), weekNow().n);
+  const opts = E.moveOptions(firstOf(), weekNow(), day).map(o => (dates && dates[DAYS.indexOf(o.day)] < today() ? { ...o, ok: false, notes: ['past'], cost: 99 } : o)).map(o => ({ ...o, best: false }));
+  const open = opts.filter(o => o.ok); if (open.length) open.reduce((a, b) => (b.cost < a.cost ? b : a)).best = true;
+  return opts;
+}
 let ui = { move: null, lit: null, toast: null, undo: null };
 function tileModels(week) {
   const mv = ui.move;
   return weekTiles(week, mv ? {
-    cls: day => (day === mv.from ? 'held' : (() => { const x = mv.opts.find(q => q.day === day); return !x ? '' : x.ok ? `target${x.best ? ' best' : ''}` : 'no'; })()),
-    note: day => { if (day === mv.from) return 'Moving'; const x = mv.opts.find(q => q.day === day); return x ? (x.best ? C.pick : SHORT[worst(x.notes)] || ' ') : ' '; },
+    cls: day => (day === mv.from ? 'held' : (() => { const x = mv.opts.find(q => q.day === day); return !x ? '' : x.ok ? `target${x.best && clean(x) ? ' best' : ''}` : 'no'; })()),
+    note: day => { if (day === mv.from) return 'Moving'; const x = mv.opts.find(q => q.day === day); return x ? (x.best && clean(x) ? C.pick : SHORT[worst(x.notes)] || ' ') : ' '; },
   } : { cls: day => (ui.lit ? (ui.lit.includes(day) ? 'lit' : 'dimmed') : '') });
 }
 const sayHTML = () => (ui.move
@@ -269,7 +286,7 @@ function weekScreen(o = {}) {
   const tl = tiles(tileModels(week), { cls: o.fresh === true ? 'rise' : '' });
   const isRunItem = i => i.kind === 'run' || i.kind === 'runwalk' || i.kind === 'own';
   const longest = E.longOf(week) || 1;
-  const nextDay = mv ? null : (week.days.find(d => !d.past && d.items.some(isRunItem) && !done[d.day]) || {}).day;
+  const nextDay = mv ? null : (week.days.find(d => !d.past && (!dates || dates[DAYS.indexOf(d.day)] >= today()) && d.items.some(isRunItem) && !done[d.day]) || {}).day;
   const rows = week.days.map(d => {
     const run = d.items.find(isRunItem), race = d.items.find(i => i.kind === 'race'), others = d.items.filter(i => !isRunItem(i) && i.kind !== 'race');
     const iso = dates && dates[DAYS.indexOf(d.day)], day = `<span class="d">${d.day}</span>`;
@@ -298,8 +315,8 @@ function weekScreen(o = {}) {
   const review = S.plan.kept && (over || allDone) ? `<div class="toast"><span>${allDone ? 'Every run done.' : 'This week has finished.'} How did it feel?</span></div><div class="felt">${[['easy', 'Easy'], ['right', 'About right'], ['hard', 'Hard']].map(([v, l]) => `<button class="opt" data-felt="${v}">${l}</button>`).join('')}</div><button class="text" data-hurt>Something hurts</button>` : '';
   const after = first.grows || pv.raceWeek
     ? `<h2>${rw ? 'To race day' : 'The weeks after'}</h2><p class="reach">${esc(C.reach(peak, week.unit, pv.race))}</p><div class="chart"><div class="bars" style="--gap:${season.length > 20 ? 2 : season.length > 10 ? 3 : 6}px">${bars}</div>${usualLine}</div>${pv.race ? `<p class="note">${esc(C.raceLine(pv.race))}</p>` : ''}`
-    : `<h2>The weeks after</h2><p class="note">${first.profile === 'high' ? 'FORM holds your week where you have it until it has seen you run.' : S.plan.answers.hold ? 'Your week stays at this size.' : 'Your week holds at this size, and strides arrive when it has gone well.'}</p>${first.profile === 'high' || S.plan.answers.hold ? '' : '<button class="text" data-build>Build it up instead</button>'}`;
-  const action = mv ? '' : !S.plan.kept ? `<button class="pill" data-keep>Keep this week ${I.go}</button>` : APP && S.plan.code && phone() !== 'android' ? `<button class="pill" data-code>Open it in FORM</button>` : CONFIG.calendar && weekDates(first, n) ? `<button class="pill" data-cal>Add to my calendar</button>` : '';
+    : `<h2>The weeks after</h2><p class="note">${first.profile === 'high' ? 'FORM holds your week where you have it until it has seen you run.' : S.plan.answers.hold ? 'Your week stays at this size.' : E.runsOf(week).some(q => q.strides) ? 'Your week holds at this size.' : 'Your week holds at this size, and strides arrive when it has gone well.'}</p>${first.profile === 'high' || S.plan.answers.hold ? '' : '<button class="text" data-build>Build it up instead</button>'}`;
+  const action = mv ? '' : !S.plan.kept ? `<button class="pill" data-keep>Keep this week ${I.go}</button>` : unsent() ? `<p class="note">${S.plan.token ? 'FORM still has the week from before your change.' : 'This week is only in this browser. FORM couldn\'t be reached.'}</p><button class="pill" data-retry>Try again</button>` : APP && S.plan.code && phone() !== 'android' ? `<button class="pill" data-code>Open it in FORM</button>` : CONFIG.calendar && weekDates(first, n) ? `<button class="pill" data-cal>Add to my calendar</button>` : '';
   return `${head}
     ${tl}
     <div class="say" id="say">${sayHTML()}</div>
@@ -398,12 +415,16 @@ function keepPanel(state) {
     : `<h3>Your week is kept</h3><p>${state === 'offline' ? `FORM couldn't be reached, so it is saved ${where} only.` : `Saved ${where}, on this page.`}</p>`;
   const lasts = S.plan.token ? '' : `<p>${cal ? 'Browsers can forget a page after a week away. Your calendar won\'t.' : 'Browsers can forget a page after a week away, so look in once a week.'}</p>`;
   const main = cal ? '<button class="pill" data-cal>Add to my calendar</button>' : '<button class="pill" data-close>Got it</button>';
-  if (S.plan.code && APP && p !== 'android' && state !== 'saving') return codePanel();
+  if (S.plan.code && APP && p !== 'android' && state === 'kept') return codePanel();
   const next = `<div class="acts">${main}${cal ? '<button class="text" data-close>Done</button>' : ''}${p === 'android' ? '<button class="text" data-android>Tell me when Android is ready</button>' : ''}</div>`;
   panel(state === 'saving' ? head : head + lasts + next + (state === 'offline' ? '<div class="acts"><button class="text" data-retry>Try again</button></div>' : ''));
 }
 // Their week, in the app. The words in quotes are the app's own: FORMCoachCode.swift, FORMArrivalAccountScreens.swift.
-function codePanel() {
+async function codePanel() {
+  if (behind()) { // the code opens FORM's copy, so the copy has to be this week first
+    panel('<h3>Sending your last change</h3><p>One moment.</p>');
+    if (!(await flush())) return panel('<h3>Your last change hasn\'t reached FORM</h3><p>It\'s safe here. The code would open the week from before it.</p><div class="acts"><button class="pill" data-code>Try again</button><button class="text" data-close>Not now</button></div>');
+  }
   const c = S.plan.code;
   const tf = (CONFIG.getForm || '').includes('testflight');
   // openWeek waits for the build that reads form://week/<code> (255). Until then they type it.
@@ -440,7 +461,7 @@ async function keep() {
   try {
     const r = await fetch(CONFIG.keepUrl, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'keep', visit: VISIT, platform: phone(), version: S.plan.version, answers: S.plan.answers, ops: S.plan.ops, source: S.plan.source }) });
     if (!r.ok) throw new Error(String(r.status));
-    const j = await r.json(); S.plan.token = j.token; S.plan.code = j.code; S.plan.sent = JSON.stringify(S.plan.ops); save(); keepPanel('kept');
+    const j = await r.json(); S.plan.token = j.token; S.plan.code = j.code; delete S.plan.renew; S.plan.sent = JSON.stringify(S.plan.ops); save(); keepPanel('kept');
   } catch { keepPanel('offline'); }
 }
 function androidPanel(msg = '') {
@@ -458,14 +479,19 @@ async function androidSend() {
 
 // ---------------------------------------------------------------- moving a run: tap or drag
 function startMove(day) {
-  const opts = E.moveOptions(firstOf(), weekNow(), day);
+  if (isDone(day)) return openRun(day);
+  const opts = optsFor(day);
   if (!opts.length) return;
   ui = { ...ui, move: { from: day, opts }, lit: null, why: null, toast: null, undo: null };
   closePanel(); paint();
   app.querySelectorAll('.why button').forEach(b => b.setAttribute('aria-pressed', 'false'));
 }
+const isDone = day => !!(S.plan.done[weekNow().n] || {})[day];
 function drop(to, o = {}) {
-  const mv = ui.move; if (!mv) return;
+  const mv = ui.move; if (!mv || isDone(mv.from)) return;
+  const pick = mv.opts.find(x => x.day === to); if (!pick || !pick.ok) return;
+  // a day they never gave, beside another run: they say it's free, FORM never assumes it
+  if (!o.sure && !o.last && pick.notes.includes('not_your_day') && pick.notes.some(x => x.startsWith('back_to_back'))) return panel(C.askDay(mv.from, to));
   const first = firstOf(), before = weekNow();
   const r = E.applyMove(first, before, mv.from, to);
   if (!r.ok) return;
@@ -479,7 +505,7 @@ function drop(to, o = {}) {
   if (o.last && o.first) ui.toast = `${C.dayName(o.first)} and ${C.dayName(to)}: both runs moved.`;
   save(); track('run_moved', { best: r.best });
   again();
-  if (r.also && !o.last) panel(`<h3>One more?</h3><p>${esc(C.alsoOffer(r.also))}</p><div class="acts"><button class="pill" data-also="${r.also.from}:${r.also.to}">Do it</button><button class="text" data-close>Leave it</button></div>`);
+  if (r.also && !o.last && !isDone(r.also.from)) panel(`<h3>One more?</h3><p>${esc(C.alsoOffer(r.also))}</p><div class="acts"><button class="pill" data-also="${r.also.from}:${r.also.to}">Do it</button><button class="text" data-close>Leave it</button></div>`);
 }
 function undo() {
   if (!ui.undo) return;
@@ -603,13 +629,14 @@ document.addEventListener('click', e => {
     }
     return;
   }
-  if ('cancel' in d) { ui.move = null; return paint(); }
+  if ('cancel' in d) { ui.move = null; closePanel(); return paint(); }
   if ('undo' in d) return undo();
   if (d.open) return openRun(d.open);
   if (d.move) return startMove(d.move);
   if (d.leave) { const w = weekNow(); S.plan.weeks[S.plan.weeks.length - 1] = E.leaveOut(w, d.leave); if (w.n === 1) S.plan.ops.push({ op: 'leave', day: d.leave }); ui = { move: null, lit: null, toast: `${C.dayName(d.leave)}'s run is out. The rest of the week stands.`, undo: { week: w, ops: w.n === 1 ? S.plan.ops.length - 1 : null } }; save(); closePanel(); return again(); }
   if (d.own) { const w = weekNow(); S.plan.weeks[S.plan.weeks.length - 1] = E.ownWorkout(firstOf(), w, d.own); if (w.n === 1) S.plan.ops.push({ op: 'own', day: d.own }); save(); closePanel(); return again(); }
-  if (d.also) { const [from, to] = d.also.split(':'); closePanel(); const firstTo = ui.lit && ui.lit[0]; ui = { ...ui, back: ui.undo, move: { from, opts: E.moveOptions(firstOf(), weekNow(), from) } }; return drop(to, { last: true, first: firstTo }); } // one follow-up, never a chain
+  if (d.sure) { closePanel(); return drop(d.sure, { sure: true }); }
+  if (d.also) { const [from, to] = d.also.split(':'); closePanel(); const firstTo = ui.lit && ui.lit[0]; ui = { ...ui, back: ui.undo, move: { from, opts: optsFor(from) } }; return drop(to, { last: true, first: firstTo }); } // one follow-up, never a chain
   if (d.why != null) { const first = firstOf(), w = first.why[Number(d.why)], week = weekNow(), runs = E.runsOf(week); const on = ui.why === Number(d.why);
     const days = !w ? [] : w.code === 'cap_longest' ? runs.filter(r => r.role === 'long').map(r => r.day) : w.code === 'run_first' ? [w.day] : w.code.startsWith('strides') ? (runs.some(r => r.strides) ? runs.filter(r => r.strides) : runs.filter(r => r.role === 'easy')).map(r => r.day) : w.code === 'added_day' || w.code === 'own_workout' ? runs.filter(r => r.role === 'easy').map(r => r.day) : runs.map(r => r.day);
     ui = { ...ui, move: null, why: on ? null : Number(d.why), lit: on ? null : days };
@@ -629,7 +656,9 @@ document.addEventListener('click', e => {
     if (!r.ok) { S.stop = { code: r.stop, race: first._n.race }; return render(); }
     S.plan.weeks.push(r.week); ui = { move: null, lit: null, toast: null, undo: null }; save(); if (r.week.n === 2) track('week_two'); if (r.week.n === 6) track('week_six'); return render({ fresh: true });
   }
-  if ('build' in d) { S.plan.answers.goal = 'farther'; const f = E.firstWeek(S.plan.answers); if (f.ok) { S.plan.ops = []; S.plan.weeks = [f.week]; S.plan.done = {}; } const had = S.plan.token; delete S.plan.token; delete S.plan.code; save(); render({ fresh: true }); return had ? keep() : undefined; } // other answers: a new code
+  if ('build' in d) { // the weeks ahead grow; this week, its moves and what's done stay as they are
+    S.plan.answers.goal = 'farther'; const had = !!S.plan.token; if (had) S.plan.renew = true; save(); again();
+    return had ? keep() : undefined; } // other answers: a new code
   if ('change' in d) { // every answer reopens prefilled; the checks are asked again because they were never stored
     if (S.plan && S.plan.kept) return panel(`<h3>Change your answers?</h3><p>FORM will write a new first week from them. The one you kept is replaced.</p><div class="acts"><button class="pill" data-change-yes>Change them</button><button class="text" data-close>Keep my week</button></div>`);
     return startOver();
@@ -640,4 +669,5 @@ function startOver() { S.plan = null; S.stop = null; S.started = true; S.step = 
 addEventListener('keydown', e => { if (e.key === 'Escape') { if (document.querySelector('.panel')) closePanel(); else if (ui.move) { ui.move = null; paint(); } } });
 
 track('opened', {});
+flush();
 render({ first: true, back: !!(S.plan && saved && S.plan.kept) });
