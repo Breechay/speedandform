@@ -264,12 +264,12 @@ test('native app sign-in handoff follows the October paper-room contract',()=>{
 
 test('native coaching email uses the house sender and scanner-safe one-time handoff',()=>{
  const source=readFileSync(new URL('../supabase/functions/coaching-email-signin/index.ts',import.meta.url),'utf8');
- assert.match(source,/Speed & Form <access@send\.speedandform\.com>/);
- assert.match(source,/Your Speed & Form sign-in link/);
+ const email=readFileSync(new URL('../supabase/functions/coaching-email-signin/email.ts',import.meta.url),'utf8');
+ assert.match(email,/FORM <access@send\.speedandform\.com>/);
+ assert.match(email,/is your FORM code/);
  assert.match(source,/reply_to: REPLY_TO/);
- assert.match(source,/sf-emblem-ink\.png/);
- assert.match(source,/#e8e3d9/);
- assert.match(source,/#161916/);
+ assert.match(email,/prefers-color-scheme:dark/);
+ assert.doesNotMatch(email,/sf-emblem|#e8e3d9|Courier|PRIVATE ACCESS/);
  assert.match(source,/HANDOFF_BASE.*auth\/app-signin/);
  assert.match(source,/encodeURIComponent\(actionLink\)/);
  assert.match(source,/coaching_magic_link_admit/);
