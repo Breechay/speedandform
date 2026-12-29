@@ -68,6 +68,11 @@ export const plays = {
     const each = tap / (join / 100), member = each / (pay / 100), money = (x) => `$${x < 10 ? x.toFixed(2) : say(x)}`;
     return [`${money(each)} for each person who joins`, `${money(member)} for each member. A year of FORM would bring in ${money(price)}.`];
   },
+  /// A price and how many say yes to it, beside what the usual price would need.
+  price([each, people], usual) {
+    const total = each * people, need = Math.ceil(total / usual);
+    return [`$${say(total)} a year, before costs`, each === usual ? 'Move the price, then the people' : `At $${say(usual)} it would take ${say(need)} ${need === 1 ? 'person' : 'people'} to bring in the same`];
+  },
   chain([reached, tried, stayed], price) {
     const t = reached * tried / 100, n = t * stayed / 100;
     return [`${say(n)} ${Math.round(n) === 1 ? 'person stays' : 'people stay'}`, `${say(t)} tried it.${price ? ` $${say(Math.round(n) * price)} a year, before costs.` : ''}`];
