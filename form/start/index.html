@@ -141,6 +141,7 @@ input[type=date],.num input{min-height:54px;padding:10px 16px;border-radius:15px
 .note{font-size:17px;letter-spacing:var(--t1);line-height:1.36;color:var(--soft);margin-top:16px;text-wrap:pretty}
 /* actions */
 .foot{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:auto;padding:16px 0 calc(26px + env(safe-area-inset-bottom))}
+.foot:has(.note){flex-wrap:wrap}.foot .note{order:-1;flex:1 0 100%;margin:0}
 .pill{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:54px;padding:0 26px;border-radius:27px;background:var(--pill);color:var(--onpill);font-size:17px;letter-spacing:var(--t1);font-weight:500;text-decoration:none;transition:transform .2s var(--ease),opacity .2s;white-space:nowrap}
 .pill svg{width:20px;height:20px}.pill:active{transform:scale(.98)}.pill[disabled]{opacity:.3;pointer-events:none}.pill.soft{background:#ffffff1f;color:#fff}
 .text{color:var(--soft);font-size:17px;letter-spacing:var(--t1);min-height:44px;display:inline-flex;align-items:center;text-decoration:none;white-space:nowrap}.foot .text{color:#fff}
