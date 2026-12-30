@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en" data-form-reading="20261006"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,follow">
+<title>How to run a faster 5K | Speed &amp; Form</title>
+<meta name="description" content="Use your last 5K to work out even splits, spot where you lost time and choose one change for your next run.">
+<link rel="canonical" href="https://speedandform.com/library/how-to-run-a-faster-5k/">
+<link rel="stylesheet" href="/css/half-marathon-library.css?v=20261006">
+<link rel="stylesheet" href="/css/cream-reading.css?v=20261006">
+<link rel="stylesheet" href="/css/sf-brand.css?v=20261001">
+<link rel="icon" type="image/svg+xml" href="/assets/brand/kit/favicon/form-curve.svg">
+<link rel="stylesheet" href="/css/sf-menu.css?v=20261019-signed">
+<style>.hm-fit :is(input,select){display:block;width:100%;box-sizing:border-box;font:inherit;font-size:18px;color:inherit;background:transparent;border:1px solid currentColor;border-radius:10px;padding:12px;margin:12px 0 20px}.hm-fit output{display:block;font-size:clamp(22px,2vw,32px);letter-spacing:-.035em;margin-bottom:16px}.hm-fit label{line-height:1.5}</style>
+</head><body><a class="hm-skip" href="#main">Skip to content</a><header class="hm-wrap hm-header"><a class="hm-brand sf-brand" href="/" aria-label="Speed and Form home"></a><nav class="hm-nav sf-menu-host" aria-label="Main"><a href="/library">Library</a><a href="/plans/">Plans</a><a class="sf-menu-toggle" href="#site-menu" aria-controls="site-menu" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18M3 12h18M3 18h18"/></svg></a></nav></header><main id="main" class="hm-wrap">
+<section class="hm-hero"><div><h1>How to run a faster 5K</h1><p class="hm-dek">Where did the race get hard? If it was the second kilometer, you might find your next few seconds in the first one.</p></div>
+<aside class="hm-fit"><label for="time">Your recent 5K time, minutes and seconds</label><input id="time" value="25:00" maxlength="6" autocomplete="off"><output for="time" aria-live="polite">5:00 per km · 8:03 per mile</output><p id="detail">At 2 km, 10:00. At 4 km, 20:00.</p><p>These are even splits for that finish time. Hills, wind and heat can change the effort.</p></aside></section>
+<section class="hm-section"><h2>Where did you lose time?</h2><div class="hm-choices">
+<div class="hm-choice"><h3>You went out fast.</h3><p>Say you ran 25 minutes. Your first kilometer took 4:35 and your last took 5:25. On a similar flat course, try opening closer to 5:00. See what you have left when you pass 4 km.</p></div>
+<div class="hm-choice"><h3>You slowed on the hill.</h3><p>Look at the course before you blame your fitness. Let the pace drop on the climb. Give yourself a few breaths over the top before you pick it up again.</p></div>
+<div class="hm-choice"><h3>You ran even splits.</h3><p>If you already run regularly and finish your easy days feeling fresh, try the session below. Keep the rest of your week familiar.</p></div>
+<div class="hm-choice"><h3>You finished with plenty left.</h3><p>Next time, keep the same opening kilometer. At 3 km, gradually pick up the effort. Notice whether you can keep it going through the last kilometer.</p></div>
+<div class="hm-choice"><h3>A session to try</h3><p>On a usual running day, jog easily for 10 minutes. Run a minute at the effort you remember from the middle of your 5K. Jog easily for two minutes. Repeat that pair four times in total, then jog easily for five minutes.</p></div>
+<div class="hm-choice"><h3>What to write down</h3><p>Could you run the fourth minute as smoothly as the first? If you faded, start a little easier next time. If you needed a sprint at the end to catch up, leave the watch alone for this session.</p></div>
+</div></section>
+<section class="hm-section"><h2>Further reading</h2><div class="hm-actions"><a class="hm-button" href="/easy-run-standards">How easy should a run feel?</a>
+<a href="/cues/quick-feet/">How fast should your feet move?</a></div></section>
+<script>
+const field=document.querySelector('#time'),out=document.querySelector('output'),detail=document.querySelector('#detail');
+function update(){
+const match=/^(\d{1,3}):([0-5]\d)$/.exec(field.value.trim());
+const t=match && Number(match[1])*60+Number(match[2]);
+if(!t){out.textContent='Enter a time like 27:30.';detail.textContent='';return}
+function clock(n){const s=Math.round(n);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+out.textContent=clock(t/5)+' per km · '+clock(t*1.609344/5)+' per mile';
+detail.textContent='At 2 km, '+clock(t*2/5)+'. At 4 km, '+clock(t*4/5)+'.';
+}
+field.addEventListener('input',update);
+update();
+</script>
+</main><footer class="hm-wrap hm-footer"><a class="hm-brand sf-brand" href="/" aria-label="Speed and Form home"></a><nav aria-label="Footer"><a href="/library">Library</a><a href="/contact">Contact Brice</a><a href="/privacy.html#website">Privacy</a></nav></footer><!-- Shared site menu -->
+<div class="sf-menu" id="site-menu" role="dialog" aria-modal="true" aria-label="Menu">
+  <a class="sf-menu-scrim" href="#" tabindex="-1" aria-hidden="true"></a>
+  <div class="sf-menu-panel">
+    <div class="sf-menu-top"><a class="sf-menu-close" href="#" aria-label="Close menu">Close</a><a class="sf-menu-home" href="/" aria-label="FORM homepage"><img src="/assets/brand/kit/logo/form-logo-bone.svg" alt="" width="102" height="18"></a></div>
+
+    <!-- Photographic entrance -->
+    <a class="sf-menu-hero" href="/athletes/" aria-label="Athletes">
+      <img src="/media/library/bw-group-portrait-1200.webp" alt="" loading="eager" width="1200" height="800">
+      <div class="sf-menu-hero-overlay">
+        
+        <p class="sf-menu-hero-title">Athletes</p>
+      </div>
+    </a>
+
+    <!-- Runs and photographs: distinct destinations from the Athletes hero -->
+    <section class="sf-menu-group sf-menu-visual" aria-label="Runs and photos">
+      
+      <div class="sf-menu-cards">
+        <a class="sf-menu-card" href="/runs/">
+          <img src="/media/library/raw-curve-dawn-600.webp" alt="" loading="lazy">
+          <span>Runs</span>
+          
+        </a>
+        <a class="sf-menu-card" href="/photos/">
+          <img src="/media/library/night-pair-track-600.webp" alt="" loading="lazy">
+          <span>Photos</span>
+          
+        </a>
+      </div>
+    </section>
+
+    <section class="sf-menu-group sf-menu-lead" aria-label="Coaching">
+      
+      <ul>
+        <li><a class="sf-menu-first" href="/coaching/miami/" aria-label="Run Development"><span>Run Development</span></a></li>
+      </ul>
+    </section>
+    <section class="sf-menu-group" aria-label="Training">
+      
+      <ul>
+        <li><a href="/form/" aria-label="Running app"><span>Running app</span></a></li>
+        <li><a href="/forge-sculpt/" aria-label="Strength app"><span>Strength app</span></a></li>
+        <li><a href="/plans/" aria-label="Training plans"><span>Training plans</span></a></li>
+        <li><a href="/thursday" aria-label="Thursday sprints"><span>Thursday sprints</span></a></li>
+      </ul>
+    </section>
+    <section class="sf-menu-group" aria-label="Library">
+      
+      <ul>
+        <li><a href="/library"><span>Training library</span></a></li>
+        <li><a href="/cues/"><span>Form cues</span></a></li>
+        <li><a href="/the-athletic-life/"><span>The Athletic Life</span></a></li>
+      </ul>
+    </section>
+    <div class="sf-menu-foot">
+      <a href="/contact">Contact</a>
+      <a href="mailto:brice@speedandform.com">brice@speedandform.com</a>
+      <a href="https://www.instagram.com/form.practice/" target="_blank" rel="noopener noreferrer">@form.practice ↗︎</a>
+    </div>
+  </div>
+</div>
+<!-- /Shared site menu -->
+<script defer src="/js/sf-menu.js?v=20261019-signed"></script>
+</body></html>
