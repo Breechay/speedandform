@@ -281,7 +281,7 @@ function weekScreen(o = {}) {
   const first = firstOf();
   if (!first.ok) { S.plan = null; S.step = 0; save(); return screens.goal(); }
   const week = weekNow(), n = week.n, dates = weekDates(first, n);
-  const pv = E.preview(S.plan.answers, 6);
+  const pv = E.previewFrom(first, 6); // first is firstOf(): the kept rules and moves, not today's
   const over = dates && today() > dates[6];
   const runs = E.runsOf(week), done = S.plan.done[n] || {};
   const allDone = runs.length > 0 && runs.every(r => done[r.day]);
@@ -301,7 +301,7 @@ function weekScreen(o = {}) {
   }).join('');
   const whys = n === 1 ? first.why.map((w, i) => `<li><button data-why="${i}" aria-pressed="${ui.why === i}">${esc(C.why(w))}</button></li>`).join('') : '';
   const rw = pv.raceWeek, span = rw ? Math.min(rw, 40) : 8;
-  const season = span > pv.weeks.length ? E.preview(S.plan.answers, span).weeks : pv.weeks;
+  const season = span > pv.weeks.length ? E.previewFrom(first, span).weeks : pv.weeks;
   const unit = week.unit === 'min' ? 'minutes' : week.unit === 'km' ? 'km' : 'miles';
   const raceLen = pv.race && week.unit !== 'min' ? C.raceDistance[pv.race.distance][week.unit] : 0;
   const peak = Math.max(...season.filter(w => !w.raceWeek).map(E.longOf), 1), top = Math.max(peak, raceLen);
