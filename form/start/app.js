@@ -41,7 +41,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 
 // ---------------------------------------------------------------- state
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-const SOURCES = ['reddit', 'instagram', 'search', 'site', 'track', 'friend', 'instagram_ad', 'search_ad', 'creator'];
+const SOURCES = ['reddit', 'instagram', 'search', 'site', 'track', 'friend', 'instagram_ad', 'search_ad', 'creator', 'test']; // test: our own walks, never counted as people
 function source() { const f = new URLSearchParams(location.search).get('from'); return SOURCES.includes(f) ? f : 'direct'; }
 const store = {
   get() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { return null; } },
@@ -92,7 +92,7 @@ function track(name, props) {
 }
 
 // ---------------------------------------------------------------- the questions
-const GOALS = [['first', 'run my first miles'], ['farther', 'run farther'], ['faster', 'run faster'], ['race', 'race'], ['lift', 'run and lift'], ['stronger', 'get stronger'], ['exploring', 'just look around']];
+const GOALS = [['first', 'run my first miles'], ['farther', 'run farther'], ['faster', 'run faster'], ['race', 'race'], ['lift', 'run and lift'], ['exploring', 'just look around']];
 const runner = () => S.a.runsPerWeek > 0;
 const steps = () => ['goal', 'runs', runner() ? 'lately' : 'before', 'days', 'lifts', 'race', 'checks'];
 const opt = (group, value, label, pressed, icon = '') => `<button class="opt" data-set="${group}" data-v="${esc(value)}" aria-pressed="${pressed}">${icon}${esc(label)}</button>`;
