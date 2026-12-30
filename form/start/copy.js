@@ -65,7 +65,7 @@ export const feel = i => (i.kind === 'runwalk' ? 'Jog a little, walk a little.' 
 const times = n => (n === 1 ? 'Once' : `${SMALL[n] ? SMALL[n][0].toUpperCase() + SMALL[n].slice(1) : n} times`);
 export const steps = i => (i.kind === 'runwalk' && i.pattern === '1:2'
   ? ['Walk 5 minutes', `${times(Math.ceil((i.amount.v - 10) / 3))}: jog 1 minute, walk 2`, 'Walk 5 minutes'] : null);
-export const walkIt = "If jogging isn't comfortable, walk it all. It still counts";
+export const walkIt = 'Keep the jog as slow as you like. Slow is the point';
 export function detail(i) {
   if (i.kind === 'runwalk') {
     return i.pattern === '1:2'
@@ -96,6 +96,7 @@ export function why(w) {
     case 'run_first': return `On ${dayName(w.day)}, run first. It warms you up to lift.`;
     case 'own_workout': return "FORM hasn't seen you run, so it won't write your hard days. Tap an easy run to make it your own workout.";
     case 'holds': return 'Your week holds at this size. Tell FORM when you want to build.';
+    case 'space_between': return 'Your three days are in a row. Two runs give you a day between them.';
     case 'strides_week2': return 'Strides come in week two, once this one has gone well.';
     case 'strides_now': return 'Strides are four short pickups after an easy run: quick and relaxed, never a sprint.';
     case 'runwalk_start': return 'Jog a minute, walk two. Time on your feet is the whole job this week.';
