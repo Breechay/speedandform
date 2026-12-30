@@ -1,180 +1,68 @@
 <!DOCTYPE html>
-<html lang="en" >
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FORM | Running and Strength Training App for iPhone</title>
-<link rel="canonical" href="https://speedandform.com/form/">
-<link rel="icon" type="image/x-icon" href="/favicon.ico">
-<link rel="apple-touch-icon" href="/form/bend.png">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FORM, a training app for running and strength</title>
+<meta name="claude:search" content="A preview of FORM's front page. A phone stays in view while you scroll: a first week, the easy run after leg day, José’s finished run rep by rep, and his road to his marathon. It ends with Brice and one button, Build my first week.">
+<meta name="description" content="A running and strength app. Seven questions, and FORM writes your first week of running around your lifting and the days you have.">
+<style>
+@font-face{font-family:Tight;src:url('/assets/site/fonts/inter-tight-latin-variable.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@property --g1{syntax:'<color>';inherits:true;initial-value:#1c2935}@property --g2{syntax:'<color>';inherits:true;initial-value:#0c131a}
+@property --ink{syntax:'<color>';inherits:true;initial-value:#fff}@property --sub{syntax:'<color>';inherits:true;initial-value:#a9bccd}@property --go{syntax:'<color>';inherits:true;initial-value:#6fa6d6}
+:root{--f:Tight,-apple-system,"Helvetica Neue",Arial,sans-serif;--ease:cubic-bezier(.3,.7,.2,1);transition:--g1 .9s var(--ease),--g2 .9s var(--ease),--ink .7s,--sub .7s,--go .7s}
+@supports (font:-apple-system-body){:root{--f:-apple-system,BlinkMacSystemFont,Tight,sans-serif}}
+*{box-sizing:border-box;margin:0}html{-webkit-text-size-adjust:100%;background:var(--g2)}
+body{background:var(--g2);color:var(--ink);font:400 18px/1.45 var(--f);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--go);outline-offset:4px;border-radius:8px}
+.top{position:absolute;z-index:5;left:0;right:0;top:0;height:76px;padding:0 26px;display:flex;align-items:center;justify-content:space-between;max-width:1180px;margin:auto}
+.top svg{width:104px;height:auto;display:block}.top a:last-child{font-size:16px;color:var(--sub);padding:12px 0}
+.story{position:relative;height:calc(var(--n)*100svh)}
+.stage{position:sticky;top:0;height:100svh;overflow:hidden;background:radial-gradient(120% 70% at 60% 42%,var(--g1),var(--g2) 78%)}
+.in{position:relative;height:100%;max-width:1180px;margin:auto}
+.say{position:absolute;left:26px;right:26px;top:92px;opacity:0;transform:translateY(14px);transition:opacity .45s,transform .7s var(--ease);pointer-events:none}
+.say.on{opacity:1;transform:none;pointer-events:auto;transition-delay:.12s}
+h1,h2{font-weight:300;letter-spacing:-.045em;line-height:1.02;font-size:clamp(38px,10.6vw,46px);text-wrap:balance;max-width:9.5em}
+.say p{color:var(--sub);margin-top:12px;max-width:20.5em;text-wrap:balance}
 
+.phone{--w:min(79vw,350px,calc((100svh - 228px)*.66));position:absolute;left:50%;top:232px;width:var(--w);height:calc(var(--w)*2.164);transform:translateX(-50%);border-radius:calc(var(--w)*.125);overflow:hidden;background:var(--g2);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 15%,transparent),0 40px 80px -30px color-mix(in srgb,var(--g2) 60%,#000)}
+.phone img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.phone iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;opacity:0;transition:opacity .6s}.phone.up iframe{opacity:1}
+.stage:after{content:"";position:absolute;left:0;right:0;bottom:0;height:118px;background:linear-gradient(180deg,transparent,var(--g2) 88%);pointer-events:none}
+.go{display:inline-flex;align-items:center;height:56px;padding:0 22px 0 26px;gap:12px;border-radius:28px;background:#6fa6d6;color:#0c131a;font-weight:500;font-size:17px;letter-spacing:-.01em;white-space:nowrap}
+.go i{display:grid;place-items:center}.go svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dock{position:fixed;z-index:9;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));display:flex;justify-content:center;pointer-events:none;transition:opacity .4s,transform .5s var(--ease)}.dock a{pointer-events:auto;box-shadow:0 16px 40px -14px #0009}.dock.off{opacity:0;transform:translateY(20px);visibility:hidden}
+.looks{display:flex;gap:6px;margin:14px -26px 0;padding:6px 20px;overflow-x:auto;scrollbar-width:none}.looks::-webkit-scrollbar{display:none}
+.looks button{flex:none;width:68px;font-size:13px;color:var(--sub);text-align:center}.looks img{display:block;width:58px;height:58px;margin:0 auto 7px;border-radius:50%;box-shadow:0 0 0 1px #ffffff2b}.looks button[aria-pressed=true]{color:var(--ink)}.looks button[aria-pressed=true] img{box-shadow:0 0 0 3px var(--g1),0 0 0 5px var(--go)}
+.end{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;isolation:isolate;background:#0b1118}
+.end>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 46%;z-index:-2}.end:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#0b111800 38%,#0b1118d9 78%,#0b1118)}
+.end div{width:100%;max-width:1180px;margin:0 auto;padding:0 26px 34px}.end h2{max-width:8em}.end p{margin:16px 0 26px;max-width:20em;color:#dfe8f0;text-wrap:balance}
 
-<meta name="theme-color" content="#F4F1EB">
-<script type="application/ld+json" id="form-product-schema">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://speedandform.com/form/#page","url":"https://speedandform.com/form/","name":"FORM | Running and Strength Training App for iPhone","description":"See your running and strength plan, review intervals and follow your training week.","mainEntity":{"@id":"https://speedandform.com/form/#app"}},{"@type":"SoftwareApplication","@id":"https://speedandform.com/form/#app","name":"FORM: Running & Strength","applicationCategory":"HealthApplication","operatingSystem":"iOS 17.0 or later; iPadOS 17.0 or later","url":"https://speedandform.com/form/","downloadUrl":"https://apps.apple.com/us/app/speed-form/id6761313085","author":{"@type":"Person","name":"Brice Ikouebe","url":"https://speedandform.com/"},"image":"https://speedandform.com/form/bend.png"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Speed & Form","item":"https://speedandform.com/"},{"@type":"ListItem","position":2,"name":"FORM: Running & Strength","item":"https://speedandform.com/form/"}]}]}</script>
-<link rel="stylesheet" href="/form/coaches/coach.css">
-<script src="/js/form-landing.js?v=20260917-p5a" defer></script>
-<link rel="stylesheet" href="/css/sf-brand.css?v=20261001">
-<meta name="description" content="Plan your running and strength training, see today’s workout and review your progress with FORM for iPhone.">
-<!-- House share metadata: October 6 -->
-<meta property="og:type" content="website">
-<meta property="og:title" content="FORM | Running and Strength Training App for iPhone">
-<meta property="og:description" content="Plan your running and strength training, see today’s workout and review your progress with FORM for iPhone.">
-<meta property="og:url" content="https://speedandform.com/form/">
-<meta property="og:site_name" content="Speed &amp; Form">
-<meta property="og:locale" content="en_US">
-<meta property="og:image" content="https://speedandform.com/form/share.jpg">
-<meta property="og:image:secure_url" content="https://speedandform.com/form/share.jpg">
-<meta property="og:image:type" content="image/jpeg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="FORM. A clear week. Your next step.">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="FORM | Running and Strength Training App for iPhone">
-<meta name="twitter:description" content="Plan your running and strength training, see today’s workout and review your progress with FORM for iPhone.">
-<meta name="twitter:image" content="https://speedandform.com/form/share.jpg">
-<meta name="twitter:image:alt" content="FORM. A clear week. Your next step.">
-<!-- /House share metadata -->
-<link rel="icon" type="image/svg+xml" href="/assets/brand/kit/favicon/form-curve.svg">
-<link rel="stylesheet" href="/form/athlete.css">
-<script defer src="/form/athlete.js"></script>
-<script defer src="/form/depth.js"></script>
-<link rel="stylesheet" href="/css/sf-menu.css?v=20261019-signed">
+footer{background:#0b1118;color:#9db2c4;font-size:15px}footer div{max-width:1180px;margin:auto;padding:26px 26px calc(40px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:6px 24px}footer a{padding:10px 0}footer p{flex-basis:100%;margin-top:8px;color:#7f95a8}
+@media (min-width:860px){.top{height:96px;padding:0 48px}.say{left:48px;right:auto;width:46%;top:50%;translate:0 -50%}h1,h2{font-size:clamp(56px,6vw,80px)}.say p{font-size:21px;margin-top:22px}.phone{--w:min(380px,calc((100svh - 150px)*.462));left:auto;right:9%;top:calc(50% + 26px);transform:translateY(-50%)}.phone iframe{pointer-events:auto}.stage:after{display:none}.looks{flex-wrap:wrap;margin:28px 0 0;padding:6px 0;max-width:330px}.end div,footer div{padding-left:48px;padding-right:48px}.dock{justify-content:flex-start;left:max(48px,calc((100vw - 1180px)/2 + 48px));bottom:44px}}
+@media (max-height:720px) and (max-width:859px){.say{top:78px}.phone{top:222px}}
+@media (prefers-reduced-motion:reduce){:root,.say,.dock,.phone iframe{transition:none!important}}
+</style>
+<noscript><style>.story{height:100svh}#still{content:url('/form/live/still-0.jpg')}</style></noscript>
 </head>
-<body id="top">
-<a class="skip" href="#main">Skip to content</a>
-<header><div class="wrap"><a class="logo" href="/" aria-label="Speed and Form home"><svg viewBox="0 0 136 24" aria-hidden="true" style="width:102px;height:18px"><g fill="currentColor" fill-rule="evenodd"><path transform="scale(.0826446281) translate(-270 -367)" d="M 270 567 H 347.5 C 516.7 567 490.2 367 706.6 367 H 754 V 457 H 705.9 C 527.5 457 555.5 657 353.9 657 H 270 Z"/><path d="M49 2H65V5.85H53.6V10.5H63.35V14.3H53.6V22H49Z"/><path d="M77 1.6C83.3 1.6 87.55 5.8 87.55 12S83.3 22.4 77 22.4 66.45 18.2 66.45 12 70.7 1.6 77 1.6ZM77 5.6C73.35 5.6 71.2 8.1 71.2 12S73.35 18.4 77 18.4 82.8 15.9 82.8 12 80.65 5.6 77 5.6Z"/><path d="M90.4 2H99.5C104.55 2 107.45 4.45 107.45 8.65 107.45 11.6 105.9 13.65 103.3 14.65L108.5 22H103.05L98.55 15.35H95V22H90.4ZM95 5.8V11.6H99.25C101.55 11.6 102.8 10.55 102.8 8.7S101.55 5.8 99.25 5.8Z"/><path d="M111 22V2H117L123.4 15.45 129.7 2H135.6V22H131.2V8.9L125 22H121.65L115.4 8.9V22Z"/></g></svg></a>
-<nav aria-label="FORM" class="sf-menu-host"><a href="/form/coaches/">For coaches</a><a class="sf-menu-toggle" href="#site-menu" aria-controls="site-menu" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18M3 12h18M3 18h18"/></svg></a></nav></div></header>
-<main id="main">
-<section class="wrap welcome" aria-labelledby="hero-title">
-<div class="welcome-copy"><p class="role">Running &amp; strength</p><h1 id="hero-title">Run farther.<br>Get stronger.</h1>
-<p>How fast should I run today? When can I lift? See how both fit on the way to your next race.</p></div>
-<div class="opening-art" aria-hidden="true"><strong>FORM</strong><img src="/form/intro.webp" width="820" height="1230" alt="" fetchpriority="high"></div>
-<div class="opening-links" id="download"><a class="primary" data-sf-event="hero_appstore_click" href="https://apps.apple.com/us/app/speed-form/id6761313085">View in the App Store <span>↗</span></a><a class="more" href="/form/try/">Try a real week <span>→</span></a></div>
+<body>
+<header class="top"><a href="/" aria-label="FORM"><svg viewBox="0 0 138 26" aria-hidden="true"><g fill="currentColor" fill-rule="evenodd"><path transform="scale(.0826446281) translate(-270 -367)" d="M 270 567 H 347.5 C 516.7 567 490.2 367 706.6 367 H 754 V 457 H 705.9 C 527.5 457 555.5 657 353.9 657 H 270 Z"/><path d="M49 2H65V5.85H53.6V10.5H63.35V14.3H53.6V22H49Z"/><path d="M77 1.6C83.3 1.6 87.55 5.8 87.55 12S83.3 22.4 77 22.4 66.45 18.2 66.45 12 70.7 1.6 77 1.6ZM77 5.6C73.35 5.6 71.2 8.1 71.2 12S73.35 18.4 77 18.4 82.8 15.9 82.8 12 80.65 5.6 77 5.6Z"/><path d="M90.4 2H99.5C104.55 2 107.45 4.45 107.45 8.65 107.45 11.6 105.9 13.65 103.3 14.65L108.5 22H103.05L98.55 15.35H95V22H90.4ZM95 5.8V11.6H99.25C101.55 11.6 102.8 10.55 102.8 8.7S101.55 5.8 99.25 5.8Z"/><path d="M111 22V2H117L123.4 15.45 129.7 2H135.6V22H131.2V8.9L125 22H121.65L115.4 8.9V22Z"/></g></svg></a><a href="https://apps.apple.com/us/app/speed-form/id6761313085">Have an account?</a></header>
+<main>
+<section class="story" id="story" style="--n:6">
+ <div class="stage"><div class="in">
+  <div class="say on"><h1>Your first week, written for you.</h1><p>A running and strength app for iPhone.</p><p class="sr">The app shows a first week: a small light marked You, then legs on Monday, two easy miles on Tuesday, lifting on Wednesday and a three-mile long run on Saturday.</p></div>
+  <div class="say"><h2>Legs on Monday. Easy on Tuesday.</h2><p>FORM plans your runs around your lifting.</p><p class="sr">Tuesday, January 5: two easy miles. The app says: day after legs, keep it very easy.</p></div>
+  <div class="say" data-part="lift"><h2>Know what to lift.</h2><p>How much, how many, and which muscles do the work.</p><p class="sr">The app shows a front squat at 175 pounds, up 20 pounds in two weeks, with the muscles it works.</p></div>
+  <div class="say"><h2>See what you did.</h2><p>José’s five reps, side by side.</p><p class="sr">The app shows December 22, five times six minutes: 6:42, 6:41, 6:39, 6:41 and 6:34 a mile.</p></div>
+  <div class="say"><h2>Watch it add up.</h2><p>José ran four miles in August. His marathon is still ahead.</p><p class="sr">The app walks José’s road from four miles on August 24, past his 1:35:50 half marathon on December 5, to the Donna Marathon on February 7.</p></div>
+  <div class="say" data-part="yours"><h2>Make it yours.</h2><div class="looks" id="looks" role="group" aria-label="Worlds"></div></div>
+  <div class="phone" id="phone" aria-hidden="true"><img id="still" src="/form/live/still-f.jpg" alt=""><iframe id="live" src="/form/live/live.html?v=3" title="FORM on a phone" tabindex="-1"></iframe></div>
+ </div></div>
 </section>
-<span id="how"></span><section class="wrap split chapter route" id="race">
-<div><h3>Half marathon · Example week 8 of 12</h3><h2>Six more minutes than two weeks ago.</h2>
-<p>Progress can be easy to miss when you only look at pace. You went from three rounds of six minutes to three rounds of eight.</p>
-<p>Tap a week on the road. Your runner stays where you are today.</p></div>
-<div class="device">
-<div id="view0" class="screen">
-<h3>The road to 13.1</h3>
-<div class="road" data-stop="1"><svg viewBox="0 0 390 390" aria-hidden="true"><defs><path id="route" d="M-30 350C135 350 193 287 195 182S244 46 420 46"/></defs>
-<g fill="none"><use href="#route" stroke="#deded9" stroke-width="53"/><use href="#route" stroke="#ebe9e4" stroke-width="50"/><use href="#route" stroke="#9eb6c5"/><use class="journey" href="#route" stroke="#396587" stroke-width="2.6" stroke-linecap="round"/></g>
-<g fill="#f4f1eb" stroke="#3d698c" stroke-width="3"><circle cx="93" cy="330" r="4.5"/><circle cx="293" cy="56" r="4.5"/></g></svg>
-<img src="/form/coaches/emily.webp" width="690" height="1035" alt="You are in week eight" loading="lazy">
-<button class="thu" data-stop="0" aria-pressed="false"><b>Week 6</b>3 × 6 min</button>
-<button class="here" data-stop="1" aria-pressed="true"><b>You · Week 8</b>3 × 8 min</button>
-<button class="mon" data-stop="2" aria-pressed="false"><b>Week 12</b>Race day</button></div>
-<div class="step" aria-live="polite">This week · 24 minutes of intervals. Open Week for the workout or Body for meals around training.</div></div>
-<div id="view1" class="screen" hidden><h3>Week 8 <small>Friday · Today</small></h3>
-<div class="days"><span>Mon<b>7</b></span><span>Tue<b>8</b></span><span>Wed<b>9</b></span><span>Thu<b>10</b></span><span>Fri<b>11</b></span><span>Sat<b>12</b></span><span>Sun<b>13</b></span></div>
-<details open><summary><img src="/form/coaches/emily.webp" alt="">Thu · 3 × 8 min</summary>
-<div class="reps">6:24 · 6:19 · 6:18 /mi<div aria-hidden="true"><i></i><i></i><i></i></div></div>
-15 min easy, 1 min jog between reps, 10 min easy to finish. 51 min total.<br><b>Last Thursday</b> · 3 × 7 min</details>
-<details><summary><img src="/form/coaches/emily.webp" alt="">Fri · Easy run</summary>25 minutes at a conversational pace after Thursday’s intervals.</details>
-<details><summary>Sat · Rest</summary>Work shift ends at 2 PM. Long run moved to Sunday.</details>
-<details><summary><img src="/form/coaches/emily.webp" alt="">Sun · Long run</summary>80 minutes at a pace where you can talk.</details></div>
-<div id="view2" class="screen" hidden><h3>Team</h3><img src="/form/coaches/team.webp" loading="lazy" alt="Two teammates running together"><strong>Thursday track</strong>Flamingo Park · Miami Beach<a class="textlink" href="/thursday">Find the group ↗</a></div>
-<div id="view3" class="screen" hidden><h3>Body</h3>
-<div class="switch" role="group" aria-label="Example meal plans"><button aria-pressed="true">Sunday run</button><button aria-pressed="false">Tuesday lift</button></div>
-<div class="menu"><img loading="lazy" src="/form/coaches/breakfast.webp" alt="Mango yogurt bowl"><b>7:00 AM · Long run</b>80 minutes easy, finishing at 8:20.<b>8:45 AM · Breakfast</b>Greek yogurt, mango, oats and pumpkin seeds.</div>
-<div class="menu" hidden><b>11:30 AM · Snack</b>Yogurt and fruit before the gym.<b>1:00 PM · Lower body</b>Five exercises, starting with goblet squats.<b>2:30 PM · Lunch</b>Chicken, rice, beans and plantain after the lift.</div></div>
-<div id="view4" class="screen" hidden><h3>Tuesday · Lower body</h3><img src="/form/coaches/squat.webp" loading="lazy" alt="Two positions of the goblet squat"><strong>Goblet squat</strong><b>3 sets of 8</b>Keep the weight close to your chest.<p>Moved from Monday so you have a rest day after Sunday’s long run.</p></div>
-<div class="dock" role="group" aria-label="Explore FORM tabs" hidden><button aria-controls="view0" aria-pressed="true"><svg viewBox="270 367 484 290" aria-hidden="true"><path fill="currentColor" d="M270 567H347.5C516.7 567 490.2 367 706.6 367H754V457H705.9C527.5 457 555.5 657 353.9 657H270Z"/></svg>FORM</button><button aria-controls="view1" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="4"/><path d="M7.5 3v4m9-4v4M3 10h18M7 14h3m4 0h3M7 17h3"/></svg>Week</button><button aria-controls="view2" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.6"/><path d="M2 20a7 7 0 0 1 14 0M15 5a3.5 3.5 0 0 1 0 6.8M17.5 14q4.5 1 4.5 6"/></svg>Team</button><button aria-controls="view3" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.5" r="2.5"/><path d="m4 9 8 1 8-1m-8 1v5l-4 7m4-7 4 7"/></svg>Body</button><button aria-controls="view4" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="3.5" height="14" rx="1.3"/><rect x="15.5" y="5" width="3.5" height="14" rx="1.3"/><path d="M2 9v6m20-6v6M9 12h6"/></svg>Strength</button></div></div></section>
-<section class="wrap split chapter" id="week">
-<div><h3>Week</h3><h2>Working Saturday?<br>Run Sunday.</h2><p>That puts squats the very next morning. You message your coach and move the lift to Tuesday. Now there’s a rest day between them.</p></div>
-<div class="plan"><h3>Your updated plan</h3><dl>
-<dt>Sat</dt><dd>Work shift <small>Run moved</small></dd>
-<dt>Sun</dt><dd>Long run <small>7 AM</small></dd>
-<dt>Mon</dt><dd>Rest</dd>
-<dt>Tue</dt><dd>Lower body <small>1 PM</small></dd></dl></div></section>
-<span id="record"></span><span id="demo"></span><span id="instruments"></span><section class="night" id="session-details"><div class="wrap split chapter">
-<div><h3>Thursday · Run recap</h3><h2>Your fastest rep felt the hardest.</h2><p>Your watch caught the pace. It missed the shift you spent on your feet. Log that next to your splits while it’s fresh.</p></div>
-<div><div class="labels">3 × 8 min <span>Pace per mile</span></div><ol class="splits"><li>6:24</li><li>6:19</li><li>6:18</li></ol>
-<h3>Your note</h3><blockquote>“I’d been on my feet all day. That last one was way harder than it looks.”</blockquote></div></div></section>
-<section class="food" id="body"><div class="wrap split chapter"><div><h3>Body</h3><h2>Back from your run.<br>What’s for breakfast?</h2>
-<p>On Sunday you get home hungry. With a meal plan in Body, you can see how much yogurt, mango and oats go in your bowl.</p>
-<p>Tuesday’s lift falls right at lunchtime. Here’s how your meals fit around it.</p>
-<div class="labels"><b>11:30 AM</b> Yogurt and fruit</div><div class="labels"><b>1:00 PM</b> Lower body</div><div class="labels"><b>2:30 PM</b> Chicken, rice, beans and plantain</div></div>
-<div class="meal"><img src="/form/coaches/breakfast.webp" alt="A bowl of yogurt with mango, oats and pumpkin seeds" width="1080" height="720" loading="lazy"></div></div></section>
-<section class="wrap split chapter lift" id="strength">
-<div><h3>Next Tuesday · Strength</h3><h2>What am I lifting today?</h2><p>Was it eight reps or twelve? Where do you hold the weight? Check the drawing and your coach’s cue between sets.</p></div>
-<div><img loading="lazy" src="/form/coaches/squat.webp" width="1040" height="693" alt="Goblet squat, standing and at the bottom of the movement"><div class="labels"><b>Goblet squat</b>3 sets of 8</div><p>Keep the weight close to your chest.</p></div></section>
-<section class="wrap split chapter club" id="practice">
-<div><h3>Team · Miami Beach</h3><h2>Same track.<br>Your own pace.</h2><p>Meet at Flamingo Park on Thursday. You can warm up with the group and still run the session your coach wrote for you.</p><a class="textlink" href="/thursday">Join Thursday track ↗</a></div>
-<img src="/form/coaches/team.webp" alt="Two teammates running together" loading="lazy" width="880" height="807">
-</section>
-<span id="ways"></span><section class="wrap split chapter questions" id="faq"><div><h2>How do you want to train?</h2><a data-sf-event="close_appstore_click" href="https://apps.apple.com/us/app/speed-form/id6761313085" class="primary">View in the App Store <span>↗</span></a></div>
-<div><details open><summary>Do I need a coach?</summary><p>No. <a href="/plans/">Compare training plans</a> to follow on your own, or <a href="/coaching/miami/">work with Brice</a> if you want a coach to adjust your week.</p></details>
-<details><summary>Where do I find my plan?</summary><p>If you’re coached, sign in and open Week. If you’re missing a plan, <a href="/form/support/">contact app support</a>.</p></details>
-<details><summary>Which training options will I see?</summary><p>Your plan sets the schedule. Some plans include strength sessions and meals.</p></details>
-<details><summary>Does FORM work on my device?</summary><p>Check iPhone and iPad compatibility in the <a href="https://apps.apple.com/us/app/speed-form/id6761313085">App Store</a>.</p></details></div></section>
-<section class="wrap split chapter coaches"><h2>Coach runners who lift?</h2><div><p>See how the same Saturday shift looks from your side of the conversation.</p><a class="textlink" href="/form/coaches/">FORM for coaches →</a></div></section>
+<section class="end" id="end"><img src="/form/start/art/road-large.webp" alt="Runners crossing a bridge in Miami at sunrise" loading="lazy"><div><h2>Start with one week.</h2><p>I’m Brice. I coach runners in Miami. FORM writes your week the way I would. You train, you log it, and it writes the next one.</p><a class="go" href="/first-week" data-start>Build my first week<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></a></div></section>
 </main>
-<footer class="wrap"><a href="/">Speed &amp; Form</a><a href="/form/support/">Support</a><a href="/form/privacy/">Privacy</a><a href="/form/terms/">Terms</a><a href="/form/coaches/">For coaches</a></footer>
-<!-- Shared site menu -->
-<div class="sf-menu" id="site-menu" role="dialog" aria-modal="true" aria-label="Menu">
-  <a class="sf-menu-scrim" href="#" tabindex="-1" aria-hidden="true"></a>
-  <div class="sf-menu-panel">
-    <div class="sf-menu-top"><a class="sf-menu-close" href="#" aria-label="Close menu">Close</a><a class="sf-menu-home" href="/" aria-label="FORM homepage"><img src="/assets/brand/kit/logo/form-logo-bone.svg" alt="" width="102" height="18"></a></div>
-
-    <!-- Photographic entrance -->
-    <a class="sf-menu-hero" href="/athletes/" aria-label="Athletes">
-      <img src="/media/library/bw-group-portrait-1200.webp" alt="" loading="eager" width="1200" height="800">
-      <div class="sf-menu-hero-overlay">
-        
-        <p class="sf-menu-hero-title">Athletes</p>
-      </div>
-    </a>
-
-    <!-- Runs and photographs: distinct destinations from the Athletes hero -->
-    <section class="sf-menu-group sf-menu-visual" aria-label="Runs and photos">
-      
-      <div class="sf-menu-cards">
-        <a class="sf-menu-card" href="/runs/">
-          <img src="/media/library/raw-curve-dawn-600.webp" alt="" loading="lazy">
-          <span>Runs</span>
-          
-        </a>
-        <a class="sf-menu-card" href="/photos/">
-          <img src="/media/library/night-pair-track-600.webp" alt="" loading="lazy">
-          <span>Photos</span>
-          
-        </a>
-      </div>
-    </section>
-
-    <section class="sf-menu-group sf-menu-lead" aria-label="Coaching">
-      
-      <ul>
-        <li><a class="sf-menu-first" href="/coaching/miami/" aria-label="Run Development"><span>Run Development</span></a></li>
-      </ul>
-    </section>
-    <section class="sf-menu-group" aria-label="Training">
-      
-      <ul>
-        <li><a href="/form/" aria-label="Running app"><span>Running app</span></a></li>
-        <li><a href="/form/coaches/"><span>FORM for coaches</span></a></li>
-        <li><a href="/forge-sculpt/" aria-label="Strength app"><span>Strength app</span></a></li>
-        <li><a href="/plans/" aria-label="Training plans"><span>Training plans</span></a></li>
-        <li><a href="/thursday" aria-label="Thursday sprints"><span>Thursday sprints</span></a></li>
-      </ul>
-    </section>
-    <section class="sf-menu-group" aria-label="Library">
-      
-      <ul>
-        <li><a href="/library"><span>Training library</span></a></li>
-        <li><a href="/cues/"><span>Form cues</span></a></li>
-        <li><a href="/the-athletic-life/"><span>The Athletic Life</span></a></li>
-      </ul>
-    </section>
-    <div class="sf-menu-foot">
-      <a href="/contact">Contact</a>
-      <a href="mailto:brice@speedandform.com">brice@speedandform.com</a>
-      <a href="https://www.instagram.com/form.practice/" target="_blank" rel="noopener noreferrer">@form.practice ↗︎</a>
-    </div>
-  </div>
-</div>
-<!-- /Shared site menu -->
-<script defer src="/js/sf-menu.js?v=20261019-signed"></script>
+<footer><div><a href="https://speedandform.com/coaching/miami/">Coaching with Brice</a><a href="https://speedandform.com/form/coaches/">For coaches</a><a href="https://speedandform.com/form/support/">Support</a><a href="https://speedandform.com/form/privacy/">Privacy</a><a href="https://speedandform.com/form/terms/">Terms</a><p>For iPhone. The first week here is one FORM wrote for someone who runs twice a week. José trains with FORM and Brice, and the finished runs are his.</p></div></footer>
+<div class="dock" id="dock"><a class="go" href="/first-week" data-start>Build my first week<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></a></div>
+<script src="/form/live/page.js?v=4"></script>
 </body></html>

@@ -147,8 +147,10 @@ function longCeiling(n, unit) {
 export function stridesFrom(n, prof, gently) {
   if (prof.mode === 'runwalk' || holdsStill(n)) return 99;
   if (gently || prof.track === 'minutes') return 5;
-  const settled = n.consistent >= 3 && (n.exp === 'under1y' || n.exp === 'over1y');
-  if (prof.kind === 'high' || (prof.kind === 'regular' && settled)) return 1;
+  if (n.legacyReplay) {
+    const settled = n.consistent >= 3 && (n.exp === 'under1y' || n.exp === 'over1y');
+    if (prof.kind === 'high' || (prof.kind === 'regular' && settled)) return 1;
+  }
   return 2;
 }
 
@@ -178,6 +180,7 @@ function longIn(n, set) {
 // spaced: people new to running get a day between runs, or fewer runs.
 export function place(n, count, spaced, days = n.days) {
   const avail = days.slice();
+  if (count === 2 && tightWindow(n) && avail.length === 3) spaced = true;
   count = Math.max(1, Math.min(count, avail.length));
   if (spaced) while (count > 1 && !combos(avail, count).some(c => minGap(c) >= 2)) count--;
   const wantLong = n.longDay && avail.includes(n.longDay) ? [n.longDay] : ['Sat', 'Sun'].filter(d => avail.includes(d));
@@ -197,6 +200,12 @@ export function place(n, count, spaced, days = n.days) {
       - (c.includes(DAYS[(di(long) + 1) % 7]) ? 2 : 0)
       - 0.01 * c.reduce((s, d) => s + di(d), 0);
     if (!best || score > best.score) best = { score, days: c };
+  }
+  if (best.days.length === 3 && tightWindow(n)) {
+    const middle = middleOfWindow(n);
+    const ends = best.days.filter(d => d !== middle);
+    const long = longIn(n, ends);
+    return { long, easy: [ends.find(d => d !== long), middle], count: 3 };
   }
   const long = longIn(n, best.days);
   const easy = best.days.filter(d => d !== long).sort((x, y) => di(x) - di(y));
@@ -279,11 +288,21 @@ function build(n, prof, k, unit, W, count, cap, o, days) {
     }
     break;
   }
+  // Drop one easy run rather than folding its miles into the other days.
+  // Only the full, three-day availability window qualifies, never a partial start.
+  if (p.count === 3 && twoOnly(n, prof)) {
+    p = place(n, 2, true, days);
+    sizes = [Math.min(...sizes)];
+  }
+  const middle = p.count === 3 ? middleOfWindow(n) : null;
   const sd = o.strides ? strideDays(n, p, prof.kind === 'high' ? 2 : 1) : [];
   // the bigger easy runs go to the days with nothing else on them
   const busy = d => (n.lifts.includes(d) || n.legs.includes(dayBefore(d)) ? 2 : 0) + (sd.includes(d) ? 1 : 0);
-  const order = p.easy.slice().sort((x, y) => busy(x) - busy(y));
+  const order = middle ? p.easy : p.easy.slice().sort((x, y) => busy(x) - busy(y));
   sizes.sort((x, y) => y - x);
+  // Break a rounded tie by trimming the middle. Never increase either endpoint.
+  if (middle && sizes[1] === sizes[0] && sizes[1] > B.MIN_RUN[unit])
+    sizes[1] = r2(Math.max(B.MIN_RUN[unit], sizes[1] - gridEasy(sizes[1], unit)));
   const by = {};
   order.forEach((d, i) => { by[d] = { kind: 'run', role: 'easy', amount: { v: sizes[i], u: unit }, strides: sd.includes(d) ? B.STRIDES : 0 }; });
   by[p.long] = { kind: 'run', role: 'long', amount: { v: L, u: unit }, strides: 0 };
@@ -329,7 +348,8 @@ function calendar(n, prof, gently) {
   const left = n.days.filter(d => di(d) > t);
   if ((prof.track === 'minutes' || n.notRunYet) && left.length) {
     const now = weekOne(n, prof, gently, left);
-    if (now.runs === full.runs) {
+    const crowded = tightWindow(n) && now.runs === 2 && minGap(runsOf(now).map(r => r.day)) < 2;
+    if (!crowded && now.runs === full.runs) {
       now.days = now.days.map(d => (di(d.day) <= t ? { ...d, past: true } : d));
       return { week: now, weekStart: monday, startsThisWeek: true };
     }
@@ -338,8 +358,12 @@ function calendar(n, prof, gently) {
 }
 
 // ---------------------------------------------------------------- first week
-export function firstWeek(answers) {
+export function firstWeek(answers) { return generate(answers, false); }
+
+// Only an existing saved week may use the pre-C228 rules.
+function generate(answers, legacyReplay) {
   const n = normalize(answers);
+  if (legacyReplay) n.legacyReplay = true;
   const stop = stopFor(n);
   if (stop) return { version: VERSION, ok: false, stop, unit: n.u, race: n.race };
   const prof = profileOf(n), gently = gentlyOf(n);
@@ -357,7 +381,17 @@ export function firstWeek(answers) {
 }
 // Up to three reasons a person can use, most important first.
 // Does a third run join later? Two runs a week, steady, building, a free day, and time for it before a race steps back.
+function middleOfWindow(n) {
+  return !n.legacyReplay && n.days.length === 3 && n.days.find(mid =>
+    n.days.filter(day => gap(day, mid) === 1).length === 2);
+}
+
+const tightWindow = n => Boolean(middleOfWindow(n));
+const twoOnly = (n, prof) => tightWindow(n) &&
+  (prof.mode === 'runwalk' || n.weekly < BOUNDS.REGULAR_WEEK[n.u]);
+
 function thirdRun(n, prof, gently) {
+  if (twoOnly(n, prof)) return false;
   return prof.track === 'distance' && !gently && n.consistent >= 3 && growOf(n, prof) && n.runs === 2 && n.days.length > 2;
 }
 const inTime = n => !n.race || daysBetween(n.today, n.race.date) > 7 * (BOUNDS.THIRD_RUN_WEEK + BOUNDS.TAPER_WEEKS[n.race.distance] + 2);
@@ -366,6 +400,7 @@ function why(n, prof, gently, week, from) {
   if (prof.mode === 'runwalk') out.push({ code: 'runwalk_start' });
   else if (prof.track === 'minutes') out.push({ code: 'steady_start' });
   else out.push({ code: 'cap_longest', v: n.longest, u: n.u });
+  if (week.runs === 2 && twoOnly(n, prof)) out.push({ code: 'space_between' });
   if (week.added) out.push({ code: 'added_day' });
   else if (week.runs === 2 && thirdRun(n, prof, gently) && inTime(n)) out.push({ code: 'third_run_later' });
   if (n.runs && n.consistent <= 2) out.push({ code: 'patchy_month', weeks: n.consistent });
@@ -414,7 +449,7 @@ function relay(first, w) {
   if (p.count !== all.length) return w;
   const sd = strideDays(n, p, easy.filter(i => i.strides).length);
   const busy = d => (n.lifts.includes(d) || n.legs.includes(dayBefore(d)) ? 2 : 0) + (sd.includes(d) ? 1 : 0);
-  const order = p.easy.slice().sort((x, y) => busy(x) - busy(y));
+  const order = p.count === 3 && tightWindow(n) ? p.easy : p.easy.slice().sort((x, y) => busy(x) - busy(y));
   const by = {};
   order.forEach((d, i) => { const { day, ...item } = easy[i]; by[d] = { ...item, strides: sd.includes(d) ? BOUNDS.STRIDES : 0 }; });
   const { day, ...l } = long;
@@ -500,7 +535,11 @@ function raceWeek(first, weeks, k) {
 }
 
 export function preview(answers, count = 6) {
-  const first = firstWeek(answers);
+  return previewFrom(firstWeek(answers), count);
+}
+
+// A saved chart starts from the same restored rules and moves as the visible week.
+export function previewFrom(first, count = 6) {
   if (!first.ok) return first;
   const weeks = [first.week];
   while (weeks.length < count) { const r = nextWeek(first, weeks, null); if (!r.ok) break; weeks.push(r.week); }
@@ -607,6 +646,7 @@ export function ownWorkout(first, week, day) {
 export function keepable(answers) {
   const n = normalize(answers);
   return {
+    weekRules: 'C228',
     unit: n.u, goal: n.goal, runsPerWeek: n.runs, weeklyDistance: n.weekly, longest30: n.longest, weeksConsistent: n.consistent,
     experience: n.exp, canJog20: n.canJog20, away: n.away, days: n.days, longDay: n.longDay, liftDays: n.lifts, legDays: n.legs,
     fixed: n.fixed, race: n.race, today: n.today, ranThisWeek: n.notRunYet ? false : undefined, gently: gentlyOf(n), hold: holdsStill(n) || undefined,
@@ -617,7 +657,8 @@ export function keepable(answers) {
 // The server rebuilds the week from kept answers and the person's own changes, in order.
 // ops: [{ op: 'move', from, to } | { op: 'leave', day } | { op: 'own', day }]
 export function rebuild(kept, ops = []) {
-  const first = firstWeek(kept);
+  if (kept?.weekRules != null && kept.weekRules !== 'C228') return { ok: false, stop: 'unknown_rules' };
+  const first = generate(kept, kept?.weekRules == null);
   if (!first.ok) return first;
   let week = first.week;
   for (const o of (Array.isArray(ops) ? ops : []).slice(0, 40)) {
@@ -628,3 +669,4 @@ export function rebuild(kept, ops = []) {
   }
   return { ...first, week };
 }
+

@@ -41,6 +41,8 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const SOURCES = ['reddit', 'instagram', 'search', 'site', 'track', 'friend', 'instagram_ad', 'search_ad', 'creator'];
 function source() { const f = new URLSearchParams(location.search).get('from'); return SOURCES.includes(f) ? f : 'direct'; }
+// which of our pictures they tapped, from our own link. A short word, nothing an ad company adds
+function piece() { const a = new URLSearchParams(location.search).get('ad') || ''; return /^[a-z0-9_]{2,24}$/.test(a) ? a : undefined; }
 const store = {
   get() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { return null; } },
   set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); return true; } catch { return false; } },
@@ -75,7 +77,7 @@ const VISIT = (() => { try { return Array.from(crypto.getRandomValues(new Uint8A
 function track(name, props) {
   if (new URLSearchParams(location.search).has('walk')) return; // our own test walks are never counted
   if (!CONFIG.eventsUrl || location.hostname !== 'speedandform.com') return; // previews and tests are not people
-  const body = { action: 'event', name, source: (S.plan && S.plan.source) || source(), visit: VISIT };
+  const body = { action: 'event', name, source: (S.plan && S.plan.source) || source(), ad: (S.plan && S.plan.ad) || piece(), visit: VISIT };
   if (name === 'answered') body.props = { step: props.step };
   try { fetch(CONFIG.eventsUrl, { method: 'POST', body: JSON.stringify(body), keepalive: true, credentials: 'omit', referrerPolicy: 'no-referrer' }).catch(() => {}); } catch { /* counting must never break the page */ }
 }
@@ -202,7 +204,7 @@ function makeWeek() {
   const first = E.firstWeek(ans);
   if (!first.ok) { S.stop = { code: first.stop, race: first.race }; S.private = {}; save(); return render(); } // never sent: the page promises the checks stay here, and a stop would hint at them
   S.stop = null;
-  S.plan = { answers: E.keepable(ans), ops: [], weeks: [first.week], done: {}, kept: false, madeAt: today(), source: source(), version: E.VERSION };
+  S.plan = { answers: E.keepable(ans), ops: [], weeks: [first.week], done: {}, kept: false, madeAt: today(), source: source(), ad: piece(), version: E.VERSION };
   S.private = {}; // the health answers have done their job
   save(); track('week_made', {});
   reveal(first);
@@ -261,7 +263,7 @@ function weekScreen(o = {}) {
   const first = firstOf();
   if (!first.ok) { S.plan = null; S.step = 0; save(); return screens.goal(); }
   const week = weekNow(), n = week.n, dates = weekDates(first, n);
-  const pv = E.preview(S.plan.answers, 6);
+  const pv = E.previewFrom(first, 6);
   const over = dates && today() > dates[6];
   const runs = E.runsOf(week), done = S.plan.done[n] || {};
   const allDone = runs.length > 0 && runs.every(r => done[r.day]);
@@ -281,7 +283,7 @@ function weekScreen(o = {}) {
   }).join('');
   const whys = n === 1 ? first.why.map((w, i) => `<li><button data-why="${i}" aria-pressed="${ui.why === i}">${esc(C.why(w))}</button></li>`).join('') : '';
   const rw = pv.raceWeek, span = rw ? Math.min(rw, 40) : 8;
-  const season = span > pv.weeks.length ? E.preview(S.plan.answers, span).weeks : pv.weeks;
+  const season = span > pv.weeks.length ? E.previewFrom(first, span).weeks : pv.weeks;
   const unit = week.unit === 'min' ? 'minutes' : week.unit === 'km' ? 'km' : 'miles';
   const raceLen = pv.race && week.unit !== 'min' ? C.raceDistance[pv.race.distance][week.unit] : 0;
   const peak = Math.max(...season.filter(w => !w.raceWeek).map(E.longOf), 1), top = Math.max(peak, raceLen);
@@ -438,7 +440,7 @@ async function keep() {
   if (!CONFIG.keepUrl) return keepPanel('kept');
   keepPanel('saving');
   try {
-    const r = await fetch(CONFIG.keepUrl, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'keep', visit: VISIT, platform: phone(), version: S.plan.version, answers: S.plan.answers, ops: S.plan.ops, source: S.plan.source }) });
+    const r = await fetch(CONFIG.keepUrl, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'keep', visit: VISIT, platform: phone(), version: S.plan.version, answers: S.plan.answers, ops: S.plan.ops, source: S.plan.source, ad: S.plan.ad }) });
     if (!r.ok) throw new Error(String(r.status));
     const j = await r.json(); S.plan.token = j.token; S.plan.code = j.code; S.plan.sent = JSON.stringify(S.plan.ops); save(); keepPanel('kept');
   } catch { keepPanel('offline'); }
@@ -629,7 +631,7 @@ document.addEventListener('click', e => {
     if (!r.ok) { S.stop = { code: r.stop, race: first._n.race }; return render(); }
     S.plan.weeks.push(r.week); ui = { move: null, lit: null, toast: null, undo: null }; save(); if (r.week.n === 2) track('week_two'); if (r.week.n === 6) track('week_six'); return render({ fresh: true });
   }
-  if ('build' in d) { S.plan.answers.goal = 'farther'; const f = E.firstWeek(S.plan.answers); if (f.ok) { S.plan.ops = []; S.plan.weeks = [f.week]; S.plan.done = {}; } const had = S.plan.token; delete S.plan.token; delete S.plan.code; save(); render({ fresh: true }); return had ? keep() : undefined; } // other answers: a new code
+  if ('build' in d) { S.plan.answers.goal = 'farther'; S.plan.answers = E.keepable(S.plan.answers); const f = E.firstWeek(S.plan.answers); if (f.ok) { S.plan.ops = []; S.plan.weeks = [f.week]; S.plan.done = {}; } const had = S.plan.token; delete S.plan.token; delete S.plan.code; save(); render({ fresh: true }); return had ? keep() : undefined; } // other answers: a new code
   if ('change' in d) { // every answer reopens prefilled; the checks are asked again because they were never stored
     if (S.plan && S.plan.kept) return panel(`<h3>Change your answers?</h3><p>FORM will write a new first week from them. The one you kept is replaced.</p><div class="acts"><button class="pill" data-change-yes>Change them</button><button class="text" data-close>Keep my week</button></div>`);
     return startOver();
