@@ -1,6 +1,7 @@
 import {getAccessContext,renderDoorway} from '/private/auth.js';
 import {supabase} from '/private/supabase-client.js';
 import {start} from './studio.js';
+import {toMake} from './make.js';
 
 const gate=document.querySelector('#gate');
 function check({data,error}){if(error)throw error;return data}
@@ -34,5 +35,6 @@ async function openStudio(){
     },
     async media(row){return check(await bucket.download(path(row)))}
   });
+  toMake(async()=>check(await supabase.rpc('coach_to_make')));
 }
 openStudio().catch(()=>{gate.textContent='Studio could not load. Check your connection and reload.'});

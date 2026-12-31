@@ -2,7 +2,7 @@
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>Studio · FORM</title>
 <link rel="stylesheet" href="/coach/workspace-light.css?v=9">
-<link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="studio.css?v=2">
 <body class="coach-page">
 <header class="coachBar"><a class="coachBar__name" href="/coach/labs/">Coach Console</a>
 <nav class="coachSiteNav" aria-label="Coach workspace"><a href="/coach/ops/">Today</a><a href="/coach/labs/">Athletes</a><a href="/coach/studio/" aria-current="page">Studio</a><a href="/coach/console/">Programming</a><a href="/coach/miami/">Group sessions</a><a href="/coach/runs/">Runs</a></nav></header>
@@ -10,11 +10,15 @@
 <div id="gate">Opening Studio…</div>
 <section id="desk" hidden>
 <div class="row"><h1>Studio</h1><button id="add">＋ Add videos</button></div>
+<div class="two" id="tabs" hidden role="tablist" aria-label="Studio"><button role="tab" id="tab-videos" aria-controls="videos" aria-selected="true">Videos</button><button role="tab" id="tab-make" aria-controls="make" aria-selected="false">To make</button></div>
+<div id="videos" role="tabpanel" aria-labelledby="tab-videos">
 <input hidden id="files" multiple type="file" accept="video/mp4,video/quicktime,video/webm,.html">
 <div class="row filters"><input id="search" type="search" placeholder="Find a video or caption" aria-label="Search videos">
 <select id="format" aria-label="Format"><option>All formats</option><option>Story</option><option>Reel</option><option>Video</option></select>
 <select id="status" aria-label="Status"><option>All stages</option><option>Draft</option><option>Ready</option><option>Posted</option></select></div>
 <p id="count"></p><div id="grid"></div>
+</div>
+<div id="make" role="tabpanel" aria-labelledby="tab-make" hidden></div>
 </section></main>
 <dialog id="edit"><form id="editor">
 <div class="row"><h2>Video details</h2><button class="soft" type="button" id="close">Close</button></div>
