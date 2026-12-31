@@ -361,7 +361,7 @@ function dossierRosterHtml(activeSlug) {
 function coachWorkspaceNav() {
   return `<nav class="coachSiteNav" aria-label="Coach workspace">
     <a href="/coach/ops/">Today</a>
-    <a href="/coach/labs/" aria-current="page">Athletes</a>
+    <a href="/coach/labs/" aria-current="page">Athletes</a><a href="/coach/studio/">Studio</a>
     <a href="/coach/console/">Programming</a>
     <a href="/coach/miami/">Group sessions</a>
     <a href="/coach/runs/">Runs</a>
