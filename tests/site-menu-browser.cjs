@@ -59,7 +59,15 @@ function slug(route){return route.replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'
    return toggle;
   }
   for(const width of [375,390,768,1440])for(const route of routes){
-   await visit(route,width);if(width===390||width===1440)await page.screenshot({path:path.join(out,slug(route)+'-'+width+'-closed.png')});const label=route+' @ '+width;const toggle=await checkOpen(label);
+   await visit(route,width);
+   if(route==='/coaching/miami/'){
+    const photo=page.locator('.rd-hero img'),cta=page.locator('.rd-hero .rd-button');
+    await photo.evaluate(img=>img.decode());
+    check('Coaching photo loaded @ '+width,await photo.isVisible()&&await photo.evaluate(img=>img.naturalWidth>0));
+    const box=await cta.boundingBox();
+    check('Inquiry fits @ '+width,box&&box.x>=0&&box.x+box.width<=width+1&&await cta.getAttribute('href')==='/coaching/apply/');
+   }
+   if(width===390||width===1440)await page.screenshot({path:path.join(out,slug(route)+'-'+width+'-closed.png')});const label=route+' @ '+width;const toggle=await checkOpen(label);
    if(width===390||width===1440)await page.screenshot({path:path.join(out,slug(route)+'-'+width+'-open.png')});
    await page.keyboard.press('Escape');check(label+' Escape closes',await toggle.getAttribute('aria-expanded')==='false');
    check(label+' focus returns',await toggle.evaluate(e=>e===document.activeElement));
@@ -69,8 +77,10 @@ function slug(route){return route.replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'
   }
   for(const route of routes){await visit(route,390,2);await checkOpen(route+' @ 200%',2);await page.screenshot({path:path.join(out,slug(route)+'-zoom200-open.png')});await page.keyboard.press('Escape');}
   // Navigation and returning must never leave the page inert.
-  await visit('/form/');await page.locator('.sf-menu-toggle').click();await page.locator('#site-menu a[href="/forge-sculpt/"]').click();await page.waitForURL(origin+'/forge-sculpt/');
-  check('Menu link reaches Strength',await page.locator('h1').innerText()==='Build muscle\nwith a plan.');await page.goBack();check('Back restores page access',await page.evaluate(()=>[...document.body.children].filter(e=>e.id!=='site-menu'&&!/^(SCRIPT|STYLE|LINK)$/.test(e.tagName)).every(e=>!e.inert)));
+  await visit('/');await page.locator('.sf-menu-toggle').click();
+  check('Strength app absent from menu',await page.locator('#site-menu a[href="/forge-sculpt/"]').count()===0);
+  await page.locator('#site-menu a[href="/form/"]').click();await page.waitForURL(origin+'/form/');
+  check('Menu link reaches FORM',(await page.locator('h1').innerText()).includes('Run farther.'));await page.goBack();check('Back restores page access',await page.evaluate(()=>[...document.body.children].filter(e=>e.id!=='site-menu'&&!/^(SCRIPT|STYLE|LINK)$/.test(e.tagName)).every(e=>!e.inert)));
   // Both hash fallback and JavaScript direct links work away from the homepage.
   await page.goto(origin+'/library#site-menu');await page.waitForFunction(()=>document.querySelector('#site-menu').classList.contains('is-open'));await page.keyboard.press('Escape');
   check('Hash-opened menu closes cleanly',await page.locator('.sf-menu-toggle').getAttribute('aria-expanded')==='false');
