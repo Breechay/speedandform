@@ -98,7 +98,7 @@ function track(name, props) {
 }
 
 // ---------------------------------------------------------------- the questions
-const GOALS = [['first', 'run my first miles'], ['farther', 'run farther'], ['faster', 'run faster'], ['race', 'race'], ['lift', 'run and lift'], ['exploring', 'just look around']];
+const GOALS = [['first', 'run my first miles'], ['farther', 'run farther'], ['faster', 'run faster'], ['race', 'race'], ['lift', 'plan runs around my lifts'], ['exploring', 'just look around']];
 const runner = () => S.a.runsPerWeek > 0;
 const steps = () => ['goal', 'runs', runner() ? 'lately' : 'before', 'days', 'lifts', 'race', 'checks'];
 const opt = (group, value, label, pressed, icon = '') => `<button class="opt" data-set="${group}" data-v="${esc(value)}" aria-pressed="${pressed}">${icon}${esc(label)}</button>`;
@@ -131,7 +131,7 @@ const screens = {
     <h2>Could you jog for 20 minutes without stopping?</h2>${group('canJog20', [['yes', 'Yes'], ['unsure', 'Not sure'], ['no', 'No']], 'center')}`, 'topped')}`,
   days: () => `<h1 tabindex="-1">Which days can you run?</h1><p class="sub">Tap your days. Tap one twice for your longest.</p>${standing('day')}`,
   lifts: () => { const any = S.a.liftDays.length > 0, legs = S.lastLift === 'legs' || (!S.lastLift && S.a.legDays.length > 0);
-    return `<h1 tabindex="-1">Do you lift?</h1><p class="sub">Tap the days you lift. Tap again for legs, again for a class.</p>
+    return `<h1 tabindex="-1">Do you lift?</h1><p class="sub">Keep your own lifts. Tap once for a lift, twice for legs, three times for a class.</p>
     <div class="figure ${any ? 'lit' : ''}"><img src="./art/lift.webp" alt="" class="${legs ? '' : 'show'}"><img src="./art/legs.webp" alt="" class="${legs ? 'show' : ''}"></div>${standing('lift')}`; },
   race: () => {
     const km = S.a.unit === 'km', list = [['', 'None', 0], ['5k', '5K', km ? 5 : 3.1], ['10k', '10K', km ? 10 : 6.2], ['half', 'Half', km ? 21.1 : 13.1], ['marathon', 'Full', km ? 42.2 : 26.2]];
@@ -362,8 +362,8 @@ function reveal(first) {
 }
 function coverScreen() {
   return `${photo('./art/road.webp', 'Runners on the bridge, low sun', './art/road.webp 1267w, ./art/road-large.webp 1600w')}
-    <h1 tabindex="-1">Your first week, written for you.</h1><p class="sub">Seven questions. No account.</p>
-    <div class="foot"><a class="text" href="/form/try/">See the app</a><button class="pill" data-start>Start ${I.go}</button></div>`;
+    <h1 tabindex="-1">Your first week of running.</h1><p class="sub">Seven questions. No account.</p>
+    <div class="foot"><a class="text" href="/form/try/">See a sample week</a><button class="pill" data-start>Start ${I.go}</button></div>`;
 }
 function stopScreen() {
   const s = C.stop(S.stop.code, S.stop);
