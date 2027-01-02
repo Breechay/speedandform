@@ -25,7 +25,13 @@ function menuParent(html){
  }
  return null;
 }
-const expected=['/coaching/miami/','/form/','/forge-sculpt/','/plans/','/thursday','/runs/','/athletes/','/library','/contact'];
+const home=read('index.html');
+for(const html of [fragment,home])assert.doesNotMatch(html,/href=["']\/forge-sculpt(?:[/?#]|["'])|Strength app/i);
+assert.match(home,/class="home-hero-primary" href="\/coaching\/miami\/".*Work with me/);
+assert.match(home,/href="\/coaching\/strength\/"/);
+assert.doesNotMatch(home,/home-app-phone|THE CUE · WEEK 1/i);
+assert.equal(count(home,/href="\/form\/"[^>]*>See FORM/g),1);
+const expected=['/coaching/miami/','/form/','/plans/','/thursday','/runs/','/athletes/','/library','/contact'];
 for(const file of files){
  assert.ok(!privatePath.test(file),'Private/app execution routes excluded: '+file);
  const html=read(file);

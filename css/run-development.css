@@ -7,7 +7,7 @@
 .rd-hero.rd-wrap{position:relative;display:block;width:100%;max-width:none;height:clamp(600px,88vh,920px);min-height:0;padding:0;margin:0;isolation:isolate;overflow:hidden}
 .rd-media{margin-top:0;padding-top:clamp(40px,5vw,80px)}
 .rd-hero figure{position:absolute;inset:0;margin:0;z-index:0}
-.rd-hero figure img{width:100%;height:100%;max-height:none;object-fit:cover;object-position:58% 40%;border-radius:0;aspect-ratio:auto}
+.rd-hero figure img{width:100%;height:100%;max-height:none;object-fit:cover;object-position:58% 0%;border-radius:0;aspect-ratio:auto}
 .rd-hero figure::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(11,11,11,.9) 0%,rgba(11,11,11,.35) 45%,rgba(11,11,11,.05) 70%),linear-gradient(90deg,rgba(11,11,11,.55),rgba(11,11,11,0) 60%)}
 .rd-hero .rd-intro{position:absolute;z-index:1;left:max(24px,calc((100vw - 1280px)/2));right:24px;bottom:clamp(40px,7vw,100px);max-width:none}
 .rd-hero h1{font-size:clamp(96px,14vw,236px);line-height:.8;letter-spacing:-.075em;margin:0}
