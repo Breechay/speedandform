@@ -84,3 +84,24 @@ assert.equal(closed, 3);
 assert.deepEqual(JSON.parse(persistent).plan.done, {1:{Mon:true,Wed:true},2:{Tue:true}});
 assert.deepEqual(events, ['first_run']);
 console.log('Save failure, retry, reload, duplicate tap, prior progress and second week passed');
+
+// 'lift' is the existing mixed goal. Zero recent runs is valid for a returning runner.
+assert.match(app, /Your first week of running/);
+assert.match(app, /\['lift', 'plan runs around my lifts'\]/);
+assert.match(file('form/start/index.html'), /Plan your runs around your lifting days/);
+for (const unit of ['mi', 'km']) {
+  const liftDays = ['Mon', 'Wed', 'Fri'];
+  const days = ['Tue', 'Thu', 'Sat'];
+  const a = {safety:{adult:true}, goal:'lift', unit, today:'2027-01-04',
+    runsPerWeek:0, experience:'none', liftDays, legDays:['Mon'], days};
+  assert.equal(E.firstWeek({...a, days:[]}).stop, 'no_days');
+  const result = E.firstWeek(a);
+  assert.ok(result.ok);
+  const runs = E.runsOf(result.week);
+  assert.ok(runs.length && runs.every(run => days.includes(run.day)));
+  const markers = result.week.days.flatMap(day =>
+    day.items.filter(i => i.kind === 'lift').map(i => [day.day, i.legs]));
+  assert.deepEqual(markers, [['Mon', true], ['Wed', false], ['Fri', false]]);
+  assert.deepEqual(E.rebuild(JSON.parse(JSON.stringify(E.keepable(a)))).week, result.week);
+}
+console.log('Running scope, empty availability, existing lifts and replay passed in mi and km');
