@@ -22,10 +22,12 @@ const routes = [...new Set(internalHrefs.map(h => new URL(h, origin).pathname))]
   .sort();
 const expected = [
   '/', '/athletes/', '/runs/', '/photos/', '/track/', '/coaching/miami/',
-  '/coaching/apply/', '/plans/', '/form/', '/forge-sculpt/', '/thursday',
+  '/coaching/apply/', '/plans/', '/form/', '/coaching/strength/', '/thursday',
   '/library', '/contact', '/form-house', '/brand/', '/privacy.html',
   '/athlete/', '/labs/speed-that-endures/'
 ];
+assert.ok(!routes.some(p=>/^\/forge-sculpt\/?$/.test(p)), 'No public entry link to the Strength app');
+assert.ok(resolveRoute('/forge-sculpt/'), 'Existing subscribers retain their direct route');
 for (const p of expected) assert.ok(routes.includes(p), 'Homepage/menu/footer route: '+p);
 function resolveRoute(pathname) {
   const plain = decodeURIComponent(pathname);

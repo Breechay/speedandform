@@ -37,7 +37,7 @@ fs.mkdirSync(out,{recursive:true});
    await page.goto(origin+route);await page.evaluate(()=>document.fonts.ready);
    await noOverflow(route+' @ '+width);
    assert.equal(await page.locator('h1').count(),1,route+' has one focal heading');
-   assert.ok(await page.locator('header .sf-brand').isVisible(),route+' home door');
+   assert.ok(await page.locator(route==='/form/'?'header a.logo[href="/"]':'header .sf-brand').isVisible(),route+' home door');
    if(route==='/'&&[390,1440].includes(width)){await page.locator('.home-footer-emblem').scrollIntoViewIfNeeded();const emblemSrc=await page.locator('.home-footer-emblem img').getAttribute('src');assert.ok(emblemSrc&&emblemSrc.endsWith('.svg')&&fs.existsSync(path.join(root,emblemSrc.replace(/^\//,''))),'Footer links to a real local SVG emblem');await page.locator('.home-footer-integrated').screenshot({path:path.join(out,'home-footer-'+width+'.png')});await page.evaluate(()=>scrollTo(0,0));}
    if([390,1440].includes(width))await page.screenshot({path:path.join(out,(route.replaceAll('/','-').replace(/^-|-$/g,'')||'home')+'-'+width+'.png'),fullPage:true});
   }
@@ -78,7 +78,8 @@ fs.mkdirSync(out,{recursive:true});
  assert.ok(await page.locator('#site-menu.is-open').isVisible(),'Menu opens');assert.equal(await toggle.getAttribute('aria-expanded'),'true');
  assert.ok(await page.locator('.sf-menu-close').evaluate(e=>e===document.activeElement),'Focus moves into the menu');
  assert.equal(await page.locator('.sf-menu-first').getAttribute('href'),'/coaching/miami/','Run Development leads the menu');
- for(const href of ['/form/','/forge-sculpt/','/plans/','/thursday','/runs/','/athletes/','/library','/contact','mailto:brice@speedandform.com'])assert.ok(await page.locator('#site-menu a[href="'+href+'"]').count()>=1,'Menu contains reachable '+href);
+ assert.equal(await page.locator('#site-menu a[href="/forge-sculpt/"]').count(),0,'No Strength app menu link');
+ for(const href of ['/form/', '/plans/','/thursday','/runs/','/athletes/','/library','/contact','mailto:brice@speedandform.com'])assert.ok(await page.locator('#site-menu a[href="'+href+'"]').count()>=1,'Menu contains reachable '+href);
  await page.keyboard.press('Escape');assert.equal(await toggle.getAttribute('aria-expanded'),'false');assert.ok(await toggle.evaluate(e=>e===document.activeElement),'Focus returns to Menu');
  await page.keyboard.press('Space');assert.equal(await toggle.getAttribute('aria-expanded'),'true','Space opens the enhanced button');
  await page.waitForFunction(()=>document.activeElement.classList.contains('sf-menu-close'));await page.keyboard.press('Escape');
@@ -86,6 +87,7 @@ fs.mkdirSync(out,{recursive:true});
  assert.notEqual(await page.locator('#site-menu').getAttribute('aria-hidden'),'true','Hash navigation exposes the open dialog');
  await page.keyboard.press('Escape');assert.equal(await toggle.getAttribute('aria-expanded'),'false');assert.ok(!(await page.locator('#site-menu').isVisible()),'Closing the hash-opened menu hides the dialog');
  assert.equal(await page.locator('.home-hero-primary').first().getAttribute('href'),'/coaching/miami/');
+ assert.ok(await page.locator('.home-app-get[href="/form/"]').isVisible(),'See FORM leads to the app page');
  assert.equal(await page.locator('.intake-single a').first().getAttribute('href'),'/coaching/apply/');
  assert.equal(await page.locator('.home-media-card').count(),0,'No repeated public navigation cards');
  // Partial-width navigation remains usable on small phones, short screens and enlarged text.
