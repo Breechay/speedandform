@@ -61,7 +61,7 @@ const foods={
  Rice:{x:79,y:58,amount:'2 cups',line:'Fills your legs for tomorrow.',why:['Most nights',1,'Tonight',2,'cup','Tomorrow is 11 miles. This is what you run on.']},
  Turkey:{x:33,y:66,line:'Lean protein. You build and repair with it.'}
 };
-let food1='Rice',layer='',taps=0;
+let food1='Rice',layer='';
 const plate=()=>{const o=foods[food1],L=o[layer],icon=n=>`<i class="${L[4]}"></i>`.repeat(n);
  const doors=[['why','Why this much'],['know','Good to know']].filter(([d])=>o[d]&&d!==layer);if(layer)doors.push(['','Back']);
  return `<div class="platepage"><h4>Tap a food.</h4><div class="bowl"><img alt="A turkey taco bowl" src="./art/taco_bowl.webp">${Object.entries(foods).map(([k,f])=>`<button class="pill" data-food="${k}" aria-pressed="${k===food1||layer==='know'&&k===o.also}" style="left:${f.x}%;top:${f.y}%"><span>${k}</span></button>`).join('')}</div>
@@ -220,7 +220,6 @@ function render(keep=false){
 }
 const repaint=()=>{const f=document.activeElement?.dataset?.food;render(true);screen.querySelector('.bowl').style.animation='none';if(f)screen.querySelector(`[data-food="${f}"]`)?.focus({preventScroll:true})};
 // Once they have played, the invitation is about their week, not ours.
-document.addEventListener('click',e=>{if(e.target.closest('.stage button,.people button,.trials button')&&++taps===4)$('#keyword').textContent='Make a week yours'});
 function choose(k){
  if(k!==person)tstate='';
  extra=layer='';food1='Rice';person=k;index=workout=movement=emLift=page=0;longRun=false;

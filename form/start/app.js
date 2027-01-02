@@ -42,7 +42,13 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 // ---------------------------------------------------------------- state
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const SOURCES = ['reddit', 'instagram', 'search', 'site', 'track', 'friend', 'instagram_ad', 'search_ad', 'creator', 'test']; // test: our own walks, never counted as people
-function source() { const f = new URLSearchParams(location.search).get('from'); return SOURCES.includes(f) ? f : 'direct'; }
+function source() {
+  const q = new URLSearchParams(location.search);
+  const f = q.get('from');
+  if (SOURCES.includes(f)) return f;
+  if (!q.has('from') && q.get('utm_source') === 'google' && q.get('utm_medium') === 'profile') return 'search';
+  return 'direct';
+}
 const store = {
   get() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { return null; } },
   set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); return true; } catch { return false; } },
@@ -92,7 +98,7 @@ function track(name, props) {
 }
 
 // ---------------------------------------------------------------- the questions
-const GOALS = [['first', 'run my first miles'], ['farther', 'run farther'], ['faster', 'run faster'], ['race', 'race'], ['lift', 'run and lift'], ['exploring', 'just look around']];
+const GOALS = [['first', 'run my first miles'], ['farther', 'run farther'], ['faster', 'run faster'], ['race', 'race'], ['lift', 'plan runs around my lifts'], ['exploring', 'just look around']];
 const runner = () => S.a.runsPerWeek > 0;
 const steps = () => ['goal', 'runs', runner() ? 'lately' : 'before', 'days', 'lifts', 'race', 'checks'];
 const opt = (group, value, label, pressed, icon = '') => `<button class="opt" data-set="${group}" data-v="${esc(value)}" aria-pressed="${pressed}">${icon}${esc(label)}</button>`;
@@ -125,7 +131,7 @@ const screens = {
     <h2>Could you jog for 20 minutes without stopping?</h2>${group('canJog20', [['yes', 'Yes'], ['unsure', 'Not sure'], ['no', 'No']], 'center')}`, 'topped')}`,
   days: () => `<h1 tabindex="-1">Which days can you run?</h1><p class="sub">Tap your days. Tap one twice for your longest.</p>${standing('day')}`,
   lifts: () => { const any = S.a.liftDays.length > 0, legs = S.lastLift === 'legs' || (!S.lastLift && S.a.legDays.length > 0);
-    return `<h1 tabindex="-1">Do you lift?</h1><p class="sub">Tap the days you lift. Tap again for legs, again for a class.</p>
+    return `<h1 tabindex="-1">Do you lift?</h1><p class="sub">Keep your own lifts. Tap once for a lift, twice for legs, three times for a class.</p>
     <div class="figure ${any ? 'lit' : ''}"><img src="./art/lift.webp" alt="" class="${legs ? '' : 'show'}"><img src="./art/legs.webp" alt="" class="${legs ? 'show' : ''}"></div>${standing('lift')}`; },
   race: () => {
     const km = S.a.unit === 'km', list = [['', 'None', 0], ['5k', '5K', km ? 5 : 3.1], ['10k', '10K', km ? 10 : 6.2], ['half', 'Half', km ? 21.1 : 13.1], ['marathon', 'Full', km ? 42.2 : 26.2]];
@@ -356,8 +362,8 @@ function reveal(first) {
 }
 function coverScreen() {
   return `${photo('./art/road.webp', 'Runners on the bridge, low sun', './art/road.webp 1267w, ./art/road-large.webp 1600w')}
-    <h1 tabindex="-1">Your first week, written for you.</h1><p class="sub">Seven questions. No account.</p>
-    <div class="foot"><a class="text" href="/form/try/">See the app</a><button class="pill" data-start>Start ${I.go}</button></div>`;
+    <h1 tabindex="-1">Your first week of running.</h1><p class="sub">Seven questions. No account.</p>
+    <div class="foot"><a class="text" href="/form/try/">See a sample week</a><button class="pill" data-start>Start ${I.go}</button></div>`;
 }
 function stopScreen() {
   const s = C.stop(S.stop.code, S.stop);
@@ -400,6 +406,25 @@ function panel(html) {
 }
 function closePanel() { document.querySelectorAll('.dim,.panel').forEach(e => e.remove()); if (lastFocus && document.contains(lastFocus)) lastFocus.focus(); lastFocus = null; }
 
+function finishRun(day) {
+  const n = weekNow().n;
+  const prior = S.plan.done[n];
+  if (prior && prior[day]) return;
+  S.plan.done[n] = { ...prior, [day]: true };
+  // Completions live in browser storage. A plan link only carries edits.
+  if (!save()) {
+    if (prior) S.plan.done[n] = prior;
+    else delete S.plan.done[n];
+    const error = document.querySelector('.panel [data-save-error]');
+    error.textContent = 'This browser couldn’t save your run. Check your storage and tap “I did it” again.';
+    return;
+  }
+  if (n === 1 && Object.keys(S.plan.done[n]).length === 1) track('first_run');
+  closePanel();
+  ui.toast = null;
+  return again();
+}
+
 function openRun(day) {
   if (ui.move) { ui.move = null; paint(); }
   const week = weekNow(), item = week.days.find(d => d.day === day).items.find(i => i.kind === 'run' || i.kind === 'runwalk' || i.kind === 'own');
@@ -407,6 +432,7 @@ function openRun(day) {
   const dates = weekDates(first, week.n), reached = !dates || dates[DAYS.indexOf(day)] <= today();
   const steps = C.steps(item);
   panel(`<h3>${esc(C.title(item))}</h3>${steps ? `<ul class="steps">${steps.map(s => `<li>${esc(s)}</li>`).join('')}</ul><p>${esc(C.walkIt)}</p>` : `<p>${esc(C.detail(item))}</p>`}
+    <div role="alert" data-save-error></div>
     <div class="acts">${S.plan.kept && reached && !done ? `<button class="pill" data-done="${day}">I did it</button>` : ''}${!done ? `<button class="pill soft" data-move="${day}">Move it</button>` : ''}
     ${!done && first.ownWorkout && item.kind === 'run' && item.role === 'easy' ? `<button class="text" data-own="${day}">Make it my own workout</button>` : ''}
     ${!done ? `<button class="text" data-leave="${day}">Leave it out</button>` : ''}<button class="text" data-close>Close</button></div>`);
@@ -661,7 +687,7 @@ document.addEventListener('click', e => {
   if ('getform' in d) return track('get_form', {});
   if ('android' in d) return androidPanel();
   if ('androidSend' in d) return androidSend();
-  if (d.done) { const n = weekNow().n; (S.plan.done[n] = S.plan.done[n] || {})[d.done] = true; save(); if (n === 1 && Object.keys(S.plan.done[n]).length === 1) track('first_run'); closePanel(); ui.toast = null; return again(); }
+  if (d.done) return finishRun(d.done);
   if (d.felt || 'hurt' in d) {
     const first = firstOf(), week = weekNow(), runs = E.runsOf(week), done = S.plan.done[week.n] || {};
     const r = E.nextWeek(first, S.plan.weeks, { planned: runs.length, done: runs.filter(x => done[x.day]).length, felt: d.felt || null, hurt: 'hurt' in d });
